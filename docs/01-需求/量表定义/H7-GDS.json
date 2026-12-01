@@ -1,0 +1,331 @@
+{
+  "scaleCode": "H7-GDS",
+  "name": "老年抑郁量表（15 项）",
+  "version": "1.0",
+  "status": "active",
+  "category": 3,
+  "batch": 1,
+  "itemCount": 15,
+  "scoreRange": {
+    "min": 0,
+    "max": 15
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "gds_main",
+      "title": "自评条目",
+      "instruction": "被试只需回答「是」或「不是」。请选择过去一周内最适合你的答案。（回答为阴影者得分）",
+      "items": [
+        {
+          "code": "GDS.01",
+          "label": "你对你的生活基本满意吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.02",
+          "label": "你是否已经放弃了许多爱好与兴趣？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.03",
+          "label": "你是否觉得生活空虚？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.04",
+          "label": "你是否感到厌倦？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.05",
+          "label": "你是否大部分时间精力充沛？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.06",
+          "label": "你是否害怕会有不幸的事落到你头上？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.07",
+          "label": "你是否大部分时间感到幸福？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.08",
+          "label": "你是否经常感到孤立无援？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.09",
+          "label": "你是否愿意呆在家里而不愿去室外做些新鲜事？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.10",
+          "label": "你是否觉得记忆力比以前差？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.11",
+          "label": "你觉得现在活着很开心吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.12",
+          "label": "你是否觉得像现在这样活着毫无意义？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.13",
+          "label": "你觉得生活充满活力吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.14",
+          "label": "你是否觉得你的处境已毫无希望？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "GDS.15",
+          "label": "你是否觉得大多数人比你强得多？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不是",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "reverse",
+    "items": "*",
+    "reverseItems": [
+      "GDS.01",
+      "GDS.05",
+      "GDS.07",
+      "GDS.11",
+      "GDS.13"
+    ],
+    "norms": [
+      {
+        "type": "range",
+        "from": 0,
+        "to": 4,
+        "label": "正常"
+      },
+      {
+        "type": "range",
+        "from": 5,
+        "to": 8,
+        "label": "轻度抑郁"
+      },
+      {
+        "type": "range",
+        "from": 9,
+        "to": 11,
+        "label": "中度抑郁"
+      },
+      {
+        "type": "range",
+        "from": 12,
+        "to": 15,
+        "label": "重度抑郁"
+      }
+    ],
+    "description": "题干按 SCD 主表 H7 原文逐字录入，选项分值为原始分（是=1，不是=0）。反向计分只在一处定义：mode=reverse，由计分服务对 reverseItems 中的条目执行 1-原始分；条目本身不再带反向标记，避免二次取反。总分 = 各条目最终得分之和，范围 0–15。norms 仅用于参考显示，系统不作自动判定（客户答复 Q4）。"
+  }
+}

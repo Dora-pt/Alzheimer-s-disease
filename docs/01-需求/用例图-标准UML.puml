@@ -1,0 +1,57 @@
+@startuml 老年痴呆症量表输入系统-用例图
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EBF2FA
+  BorderColor #505050
+}
+
+actor "评定者\n(ASSESSOR)" as ASSESSOR
+actor "管理员\n(ADMIN)" as ADMIN
+actor "受试者\n(邀请码)" as SUBJECT
+actor "知情者\n(邀请码)" as INFORMANT
+
+rectangle "老年痴呆症量表输入系统" {
+  usecase "UC-01 登录" as UC01
+  usecase "UC-02 新建/维护受试者" as UC02
+  usecase "UC-03 登记知情者" as UC03
+  usecase "UC-04 新建访视" as UC04
+  usecase "UC-05 录入量表" as UC05
+  usecase "UC-06 图卡施测" as UC06
+  usecase "UC-07 计时施测" as UC07
+  usecase "UC-08 计分结果（二期）" as UC08
+  usecase "UC-09 查询记录" as UC09
+  usecase "UC-10 查看统计" as UC10
+  usecase "UC-11 导出数据" as UC11
+  usecase "UC-12 锁定访视" as UC12
+  usecase "UC-13 用户与码表管理" as UC13
+}
+
+ASSESSOR --> UC01
+ASSESSOR --> UC02
+ASSESSOR --> UC03
+ASSESSOR --> UC04
+ASSESSOR --> UC05
+ASSESSOR --> UC06
+ASSESSOR --> UC07
+ASSESSOR --> UC08
+ADMIN --> UC01
+ADMIN --> UC09
+ADMIN --> UC10
+ADMIN --> UC11
+ADMIN --> UC12
+ADMIN --> UC13
+
+' 邀请码填写：无账号，虚线关联
+SUBJECT ..> UC05 : 邀请码
+INFORMANT ..> UC05 : 邀请码
+
+UC06 ..> UC05 : <<extend>>
+UC07 ..> UC05 : <<extend>>
+
+legend right
+  实线＝关联
+  虚线＝经邀请码参与
+  虚线框＝二期用例
+endlegend
+@enduml

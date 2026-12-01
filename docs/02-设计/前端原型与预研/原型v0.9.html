@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认知评估系统 · 原型 v0.9</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='14' rx='2' fill='%232b4c7e'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #eef0f3;
+    --panel: #ffffff;
+    --line: #d9dde3;
+    --line-soft: #e7eaee;
+    --ink: #1f2733;
+    --ink-2: #5a6572;
+    --ink-3: #8a93a0;
+    --brand: #2b4c7e;
+    --brand-soft: #e8eef7;
+    --ok: #2f7d4f;
+    --ok-soft: #e9f3ec;
+    --warn: #b4443a;
+    --warn-soft: #f8ecea;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  button {
+    font-family: inherit; font-size: 13.5px; padding: 9px 16px;
+    border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.primary:hover { background: #244068; }
+  button.ghost:hover { background: #f2f4f7; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  input, select, textarea {
+    font-family: inherit; font-size: 14px;
+    border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+
+  /* ===== 桌面窗口外壳 ===== */
+  .app { max-width: 1240px; margin: 18px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(20,30,45,0.10); }
+  .titlebar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+  .titlebar .dots { display: flex; gap: 7px; }
+  .titlebar .dots span { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+  .titlebar h1 { font-size: 15px; font-weight: 600; }
+  .titlebar .tag { margin-left: auto; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+  .shell { display: grid; grid-template-columns: 210px 1fr; min-height: 640px; }
+  .sidebar { border-right: 1px solid var(--line); background: #fafbfc; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item { padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; display: flex; gap: 9px; align-items: center; }
+  .nav-item:hover { background: #f2f4f7; }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .nav-item .idx { font-size: 12px; color: var(--ink-3); width: 18px; }
+  .sidebar .user { margin-top: auto; padding: 12px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--ink-2); }
+
+  .main { padding: 22px 24px; }
+  .page-head { margin-bottom: 18px; }
+  .page-head h2 { font-size: 17px; }
+  .page-head .crumb { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+
+  .card { border: 1px solid var(--line); border-radius: var(--radius); }
+  .card-hd { padding: 14px 18px; border-bottom: 1px solid var(--line-soft); font-size: 14px; font-weight: 600; }
+
+  /* 状态徽章 */
+  .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+  .b-done { background: var(--ok-soft); color: var(--ok); }
+  .b-doing { background: var(--brand-soft); color: var(--brand); }
+  .b-todo { background: #f1f2f4; color: var(--ink-2); }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line-soft); padding: 11px 14px; text-align: left; }
+  th { background: #f7f8fa; color: var(--ink-2); font-weight: 600; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: #f7f9fc; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* ===== 登录页 ===== */
+  .layer { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 20; }
+  .layer.show { display: flex; }
+  .login-card { width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 36px rgba(20,30,45,0.14); padding: 30px 28px; }
+  .login-card h2 { font-size: 18px; margin-bottom: 6px; }
+  .login-card .sub { font-size: 13px; color: var(--ink-2); margin-bottom: 22px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--ink-2); }
+  .field input { width: 100%; }
+  .login-error { font-size: 12.5px; color: var(--warn); min-height: 18px; margin-top: 10px; }
+  .login-card .primary { width: 100%; margin-top: 8px; }
+
+  /* ===== 受试者详情 ===== */
+  .detail-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+  .info-list { padding: 16px 18px; }
+  .info-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--ink-2); }
+  .scale-list { padding: 8px 0; }
+  .scale-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line-soft); }
+  .scale-row:last-child { border-bottom: none; }
+  .scale-row .name { font-size: 14px; width: 120px; }
+  .scale-row .desc { font-size: 12.5px; color: var(--ink-2); flex: 1; }
+  .scale-row .ops { display: flex; gap: 8px; }
+
+  /* ===== 量表录入（MMSE） ===== */
+  .summary-bar { display: flex; gap: 24px; padding: 12px 18px; background: #f7f8fa; border: 1px solid var(--line-soft); border-radius: var(--radius); margin-bottom: 18px; font-size: 13px; }
+  .summary-bar .k { color: var(--ink-2); margin-right: 6px; }
+  .group { padding: 18px 18px 6px; border-bottom: 1px solid var(--line-soft); }
+  .group:last-of-type { border-bottom: none; }
+  .group-title { font-size: 13.5px; font-weight: 600; color: var(--brand); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .group-title::before { content: ""; width: 4px; height: 14px; background: var(--brand); border-radius: 2px; }
+  .item { margin-bottom: 16px; }
+  .item-label { font-size: 14px; margin-bottom: 8px; }
+  .item-label .score { color: var(--ink-2); font-size: 12px; margin-left: 6px; }
+  .options { display: flex; gap: 18px; flex-wrap: wrap; }
+  .option { display: flex; gap: 7px; align-items: center; font-size: 14px; cursor: pointer; }
+  .option input { width: 16px; height: 16px; accent-color: var(--brand); }
+  .item input[type="number"] { width: 120px; }
+  .qno { display: inline-block; min-width: 44px; color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .instruction { background: #f7f8fa; border-left: 3px solid var(--line); border-radius: 0 6px 6px 0; padding: 12px 14px; font-size: 13px; color: var(--ink-2); line-height: 1.8; margin-bottom: 16px; }
+
+  /* ===== BNT 计时页 ===== */
+  .bnt-grid { display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+  .bnt-stage { border: 1px solid var(--line); border-radius: var(--radius); background: #111418; padding: 24px; display: flex; flex-direction: column; align-items: center; }
+  .bnt-stage .card-box { width: min(340px, 70%); aspect-ratio: 4/3; background: #fff; border-radius: 10px; padding: 4%; box-shadow: 0 10px 40px rgba(0,0,0,0.45); }
+  .bnt-stage .card-box img { width: 100%; height: 100%; object-fit: contain; }
+  .bnt-stage .stage-no { color: #e8ebef; font-size: 14px; margin-bottom: 14px; }
+  .bnt-timer { color: #fff; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 16px 0; }
+  .bnt-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .bnt-controls button { background: #2a2f37; border-color: #3d444e; color: #e8ebef; }
+  .bnt-controls button.primary { background: var(--brand); border-color: var(--brand); }
+  .bnt-controls button.mark-ok { background: var(--ok); border-color: var(--ok); }
+  .bnt-controls button.mark-bad { background: var(--warn); border-color: var(--warn); }
+  .side-card { border: 1px solid var(--line); border-radius: var(--radius); }
+  .side-card .side-hd { padding: 12px 16px; border-bottom: 1px solid var(--line-soft); font-size: 13px; font-weight: 600; }
+  .side-card .side-bd { padding: 14px 16px; font-size: 13px; color: var(--ink-2); line-height: 1.9; }
+
+  /* ===== 查询页 ===== */
+  .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+  .filter-bar .f-item { display: flex; flex-direction: column; gap: 6px; }
+  .filter-bar .f-item label { font-size: 12.5px; color: var(--ink-2); }
+  .filter-bar input, .filter-bar select { min-width: 150px; }
+
+  /* ===== 填写模式 ===== */
+  .fill-layer { position: fixed; inset: 0; background: #f7f8fa; z-index: 30; display: none; flex-direction: column; }
+  .fill-layer.show { display: flex; }
+  .fill-wrap { max-width: 760px; margin: 0 auto; width: 100%; padding: 40px 28px; flex: 1; overflow-y: auto; }
+  .fill-code-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 36px 32px; max-width: 440px; margin: 10vh auto 0; }
+  .fill-code-card h2 { font-size: 20px; margin-bottom: 8px; }
+  .fill-code-card .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 24px; line-height: 1.7; }
+  .fill-code-card input { width: 100%; font-size: 18px; letter-spacing: 2px; }
+  .fill-code-card .primary { width: 100%; margin-top: 16px; font-size: 15px; padding: 12px; }
+  .fill-error { font-size: 13px; color: var(--warn); min-height: 20px; margin-top: 12px; }
+  .fill-scale { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px; }
+  .fill-scale h2 { font-size: 24px; margin-bottom: 6px; }
+  .fill-scale .sub { font-size: 15px; color: var(--ink-2); margin-bottom: 28px; }
+  .fill-scale .group-title { font-size: 18px; }
+  .fill-scale .item-label { font-size: 18px; }
+  .fill-scale .option { font-size: 18px; }
+  .fill-scale .option input { width: 20px; height: 20px; }
+  .fill-scale input[type="number"] { width: 150px; font-size: 18px; padding: 10px 12px; }
+  .font-control { display: flex; gap: 20px; align-items: center; margin-bottom: 24px; padding: 12px 16px; background: #f7f8fa; border: 1px solid var(--line-soft); border-radius: 8px; }
+  .font-control .fc-label { font-size: 14px; color: var(--ink-2); }
+  .font-control .option { font-size: 16px; }
+  .font-control.disabled { opacity: 0.5; pointer-events: none; }
+  .fill-scale.font-normal .group-title { font-size: 16px; }
+  .fill-scale.font-normal .item-label { font-size: 14px; }
+  .fill-scale.font-normal .option { font-size: 14px; }
+  .fill-scale.font-normal .option input { width: 16px; height: 16px; }
+  .fill-foot { margin-top: 28px; display: flex; justify-content: flex-end; }
+  .fill-foot button { font-size: 16px; padding: 12px 28px; }
+  .locked-mask { position: absolute; inset: 0; background: rgba(247,248,250,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .locked-mask.show { display: flex; }
+  .locked-mask .lock-title { font-size: 22px; font-weight: 600; }
+  .locked-mask .lock-sub { font-size: 14px; color: var(--ink-2); }
+
+  .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #1f2733; color: #fff; font-size: 13.5px; padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--line); }
+    .detail-grid, .bnt-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 登录层 ===== -->
+<div class="layer" id="layer-login">
+  <div class="login-card">
+    <h2>认知评估系统</h2>
+    <div class="sub">原型 v0.9 · 仅原型演示，不做身份鉴权</div>
+    <div class="field">
+      <label for="loginUser">用户名（任意输入）</label>
+      <input type="text" id="loginUser" placeholder="请输入用户名">
+    </div>
+    <div class="field">
+      <label for="loginPwd">密码（任意输入）</label>
+      <input type="password" id="loginPwd" placeholder="请输入密码">
+    </div>
+    <div class="field">
+      <label>角色（演示入口，不校验权限）</label>
+      <div class="options" style="margin-top:6px">
+        <label class="option"><input type="radio" name="loginRole" value="ASSESSOR" checked><span>评估者</span></label>
+        <label class="option"><input type="radio" name="loginRole" value="ADMIN"><span>ADMIN</span></label>
+      </div>
+    </div>
+    <button class="primary" id="btnLogin">进入原型</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ===== 应用外壳 ===== -->
+<div class="app" id="appShell" style="display:none">
+  <div class="titlebar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>认知评估系统</h1>
+    <span class="tag">原型 v0.9 · C/S 桌面窗口 · 鼠标操作</span>
+  </div>
+  <div class="shell">
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-item" data-view="subjects"><span class="idx">01</span>受试者列表</div>
+      <div class="nav-item" data-view="detail"><span class="idx">02</span>受试者详情</div>
+      <div class="nav-item" data-view="mmse"><span class="idx">03</span>MMSE 录入</div>
+      <div class="nav-item" data-view="bnt"><span class="idx">04</span>BNT 图卡计时</div>
+      <div class="nav-item" data-view="query"><span class="idx">05</span>记录查询</div>
+      <div class="nav-item" data-view="users"><span class="idx">06</span>用户管理</div>
+      <div class="user" id="sideUser">评估者：张医师<br>桌面客户端 · 已登录</div>
+    </nav>
+    <main class="main" id="main">
+      <!-- 视图由 JS 渲染 -->
+    </main>
+  </div>
+</div>
+
+<!-- ===== 填写模式层 ===== -->
+<div class="fill-layer" id="layer-fill">
+  <div class="fill-wrap" id="fillWrap"></div>
+  <div class="locked-mask" id="lockedMask">
+    <div class="lock-title">量表已提交并锁定</div>
+    <div class="lock-sub">提交后内容不可修改，如需更正请联系评估者。</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 样例数据 =====
+   一期实际量表范围：SCD（A/D/E 分期）、H1–H8、CDR、ADAS-cog。 */
+const SUBJECTS = [
+  { id: "S2026001", name: "王秀兰", gender: "女", age: 72, visit: "神经内科门诊", bed: "门诊 03 诊",
+    scales: [
+      { code: "SCD", name: "主观认知下降 SCD", state: "done", stage: "D" },
+      { code: "H1-H8", name: "记忆与情绪筛查 H1–H8", state: "doing" },
+      { code: "CDR", name: "临床痴呆评定 CDR", state: "todo" },
+      { code: "ADAS-cog", name: "认知量表 ADAS-cog", state: "todo" }
+    ] },
+  { id: "S2026002", name: "李建国", gender: "男", age: 68, visit: "记忆障碍门诊", bed: "门诊 07 诊",
+    scales: [
+      { code: "SCD", name: "主观认知下降 SCD", state: "doing", stage: "A" },
+      { code: "H1-H8", name: "记忆与情绪筛查 H1–H8", state: "todo" },
+      { code: "CDR", name: "临床痴呆评定 CDR", state: "todo" },
+      { code: "ADAS-cog", name: "认知量表 ADAS-cog", state: "todo" }
+    ] },
+  { id: "S2026003", name: "赵桂英", gender: "女", age: 75, visit: "神经内科住院", bed: "住院 12 床",
+    scales: [
+      { code: "SCD", name: "主观认知下降 SCD", state: "done", stage: "E" },
+      { code: "H1-H8", name: "记忆与情绪筛查 H1–H8", state: "done" },
+      { code: "CDR", name: "临床痴呆评定 CDR", state: "doing" },
+      { code: "ADAS-cog", name: "认知量表 ADAS-cog", state: "todo" }
+    ] },
+  { id: "S2026004", name: "陈德明", gender: "男", age: 70, visit: "记忆障碍门诊", bed: "门诊 02 诊",
+    scales: [
+      { code: "SCD", name: "主观认知下降 SCD", state: "todo", stage: "" },
+      { code: "H1-H8", name: "记忆与情绪筛查 H1–H8", state: "todo" },
+      { code: "CDR", name: "临床痴呆评定 CDR", state: "todo" },
+      { code: "ADAS-cog", name: "认知量表 ADAS-cog", state: "todo" }
+    ] }
+];
+
+/* 一期用户样例（P-08 用户管理 · ADMIN 职能；原型演示） */
+const USERS = [
+  { account: "admin", name: "系统管理员", role: "ADMIN", state: "启用" },
+  { account: "zhang.ys", name: "张医师", role: "ASSESSOR", state: "启用" },
+  { account: "li.nurse", name: "李护士", role: "ASSESSOR", state: "停用" }
+];
+
+// MMSE 录入页配置（元数据规范 v1.1 · H2-MMSE，条目码 MMSE.2.1–MMSE.2.30）
+const MMSE_YN = [{ code: "Y", label: "正确", score: 1 }, { code: "N", label: "错误", score: 0 }];
+const MMSE_NAMED = [{ code: "NAMED", label: "命名正确", score: 1 }, { code: "MISSED", label: "命名错误", score: 0 }];
+const MMSE_REPEAT = [{ code: "REPEAT", label: "复述正确", score: 1 }, { code: "FAIL", label: "复述错误", score: 0 }];
+
+const MMSE_CONFIG = {
+  scaleCode: "H2-MMSE",
+  name: "简明精神状态检查（MMSE）",
+  version: "1.0",
+  sections: [
+    { code: "orientation_time", title: "定向力（时间）", items: [
+      { code: "MMSE.2.1", label: "哪一年？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.2", label: "什么季节？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.3", label: "几月份？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.4", label: "几号？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.5", label: "星期几？", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "orientation_place", title: "定向力（地点）", items: [
+      { code: "MMSE.2.6", label: "什么城市？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.7", label: "城区？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.8", label: "街道？（单位附近的街道均算正确）", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.9", label: "第几层楼？", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.10", label: "什么地方？", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "registration", title: "即刻记忆（复述）", instruction: "现在我说三样东西，我说完后请您重复一遍并记住，过一会儿我还要问您。“皮球”、“国旗”、“树木”。请您重复（仔细说清楚，每样东西用一秒钟，如果受试者不能完全说出，可以重复，最多 6 遍，但以第一遍为得分依据）。", items: [
+      { code: "MMSE.2.11", label: "皮球", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.12", label: "国旗", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.13", label: "树木", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "attention_calc", title: "注意力与计算", instruction: "现在请您算一算，100 减去 7，所得的数再减 7，一直算下去，将每次的得数都告诉我，直到我说“停”为止（每一个正确答案 1 分；如果上一个错了，如 100-7=90，下一个对，如 90-7=83，第二个仍给分）。", items: [
+      { code: "MMSE.2.14", label: "100−7=93", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.15", label: "93−7=86", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.16", label: "86−7=79", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.17", label: "79−7=72", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.18", label: "72−7=65", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "recall", title: "延迟回忆", instruction: "刚才我让您记了三种东西，现在请您回忆一下是哪三种东西？", items: [
+      { code: "MMSE.2.19", label: "皮球", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.20", label: "国旗", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.21", label: "树木", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "language", title: "语言", items: [
+      { code: "MMSE.2.22", label: "（检查者出示手表）这叫什么？", type: "radio", required: true, options: MMSE_NAMED },
+      { code: "MMSE.2.23", label: "（检查者出示铅笔）这叫什么？", type: "radio", required: true, options: MMSE_NAMED },
+      { code: "MMSE.2.24", label: "我说一句话，说完以后您重复一遍，好吗？“大家齐心协力拉紧绳”", type: "radio", required: true, options: MMSE_REPEAT },
+      { code: "MMSE.2.25", label: "请您念一念这句话，并按这句话的意思去做：“请闭上您的眼睛”（念对并有闭眼睛的动作才给分）。", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "command3", title: "三步指令", instruction: "我给您一张纸，请您按我说的去做：“右手拿着这张纸，双手把它对折起来，放在您的左腿上”。现在开始。", items: [
+      { code: "MMSE.2.26", label: "右手拿纸", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.27", label: "双手对折", type: "radio", required: true, options: MMSE_YN },
+      { code: "MMSE.2.28", label: "放到左腿上", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "writing", title: "书写", instruction: "请您写一个完整的句子，要表达一定意义（由受试者自己写，正确语法和标点并非必须）；书写内容记入纸质记录。", items: [
+      { code: "MMSE.2.29", label: "书写句子（判定合格 / 不合格）", type: "radio", required: true, options: MMSE_YN }
+    ]},
+    { code: "drawing_copy", title: "结构模仿（画图）", instruction: "请您照着纸质表上的样子画出交叉五边形（必须画出 10 个角，2 个五边形交叉，交叉图形呈四边形方能得分，线条不平滑可以忽略）。", items: [
+      { code: "MMSE.2.30", label: "照样子画出交叉五边形（判定合格 / 不合格）", type: "radio", required: true, options: MMSE_YN }
+    ]}
+  ]
+};
+
+// BNT 图卡：本地占位（H5-BNT）；正式素材不入库、不外传。
+const BNT_CARD_VERSION = "BNT-CARD-PLACEHOLDER-v1.0";
+const BNT_CARDS = Array.from({ length: 30 }, (_, i) => ({
+  id: "BNT.C" + String(i + 1).padStart(2, "0"),
+  name: "图卡 " + String(i + 1).padStart(2, "0"),
+  version: BNT_CARD_VERSION
+}));
+
+// BNT 判定编码（按量表定义存储）
+const BNT_VERDICTS = {
+  SPONTANEOUS: { code: "SPONTANEOUS", label: "自发命名正确", score: 1 },
+  CUE_ASSISTED: { code: "CUE_ASSISTED", label: "提示后命名", score: 0 },
+  MISSED: { code: "MISSED", label: "未命名", score: 0 }
+};
+
+// 邀请码样例：一次性、默认 24h（REQ-INV-01）
+const INVITE_TTL_MIN = 1440;
+const INVITE_CODES = [
+  { code: "SCD-7K2M-2026", scope: ["SCD"], used: false, expiresAt: Date.now() + INVITE_TTL_MIN * 60 * 1000 }
+];
+
+const STATE = {
+  currentSubject: SUBJECTS[0],
+  mmseAnswers: {},
+  role: "ASSESSOR",
+  view: "subjects"
+};
+
+// 草稿本地存储（P0 · Q13）：填写中途自动保存，重进可恢复；提交成功后清除
+const DRAFT_FILL_KEY = "draft_fill";
+const draftMmseKey = id => "draft_mmse_" + id;
+function saveDraft(key, data) { try { localStorage.setItem(key, JSON.stringify({ at: new Date().toISOString(), data })); } catch (e) {} }
+function readDraft(key) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw).data : null; } catch (e) { return null; } }
+function clearDraft(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+const STATUS_MAP = { done: ["已完成", "b-done"], doing: ["进行中", "b-doing"], todo: ["未开始", "b-todo"] };
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+/* ===== 视图渲染 ===== */
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+
+function renderDetail() {
+  const s = STATE.currentSubject;
+  const scales = s.scales.map(sc => {
+    const [label, cls] = STATUS_MAP[sc.state];
+    const stage = sc.code === "SCD" && sc.stage ? `<span class="badge b-doing" style="margin-left:8px">分期 ${esc(sc.stage)}</span>` : "";
+    return `<div class="scale-row">
+      <div class="name">${esc(sc.code)}</div>
+      <div class="desc">${esc(sc.name)}</div>
+      <span class="badge ${cls}">${label}</span>${stage}
+      <div class="ops"><button class="ghost" disabled>一期原型未录入</button></div>
+    </div>`;
+  }).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>受试者详情</h2>
+      <div class="crumb">受试者列表 / ${esc(s.name)}（${s.id}）</div>
+    </div>
+    <div class="detail-grid">
+      <div class="card">
+        <div class="card-hd">基本信息</div>
+        <div class="info-list">
+          <div class="info-row"><span class="k">姓名</span><span>${esc(s.name)}</span></div>
+          <div class="info-row"><span class="k">性别</span><span>${s.gender}</span></div>
+          <div class="info-row"><span class="k">年龄</span><span>${s.age} 岁</span></div>
+          <div class="info-row"><span class="k">编号</span><span>${s.id}</span></div>
+          <div class="info-row"><span class="k">就诊信息</span><span>${esc(s.visit)}</span></div>
+          <div class="info-row"><span class="k">位置</span><span>${esc(s.bed)}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">一期评估状态</div>
+        <div class="scale-list">${scales}</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" data-enter="mmse">MMSE 录入（技术原型）</button>
+      <button class="ghost" data-enter="bnt">BNT 图卡计时（技术原型）</button>
+      <button class="ghost" data-back="subjects">返回列表</button>
+    </div>`;
+
+  $("main").querySelectorAll("[data-enter]").forEach(btn => {
+    btn.addEventListener("click", () => navigate(btn.dataset.enter));
+  });
+  $("main").querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.back)));
+}
+
+// P-06 受试者列表
+function renderSubjects() {
+  const rows = SUBJECTS.map(s => {
+    const scd = s.scales.find(x => x.code === "SCD");
+    const doing = s.scales.filter(x => x.state === "doing").length;
+    return `<tr class="clickable" data-id="${s.id}">
+      <td>${s.id}</td><td>${esc(s.name)}</td><td>${s.gender}</td><td>${s.age}</td>
+      <td>${scd && scd.stage ? "分期 " + esc(scd.stage) : "—"}</td>
+      <td>${esc(s.visit)}</td><td>${doing} 项进行中</td>
+    </tr>`;
+  }).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>受试者列表（P-06）</h2>
+      <div class="crumb">查看受试者基本信息与一期评估状态，点击进入详情</div>
+    </div>
+    <div class="card">
+      <table>
+        <colgroup><col style="width:16%"><col style="width:13%"><col style="width:10%"><col style="width:10%"><col style="width:16%"><col style="width:20%"><col style="width:15%"></colgroup>
+        <thead><tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>SCD 分期</th><th>就诊信息</th><th>进度</th></tr></thead>
+        <tbody id="subjectBody">${rows}</tbody>
+      </table>
+    </div>`;
+
+  $("subjectBody").querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      STATE.currentSubject = SUBJECTS.find(x => x.id === tr.dataset.id);
+      navigate("detail");
+    });
+  });
+}
+
+// P-08 用户管理（ADMIN 职能；原型演示）
+function renderUsers() {
+  const rows = USERS.map(u => `
+    <tr>
+      <td>${esc(u.account)}</td><td>${esc(u.name)}</td>
+      <td><span class="badge ${u.role === "ADMIN" ? "b-done" : "b-doing"}">${u.role}</span></td>
+      <td>${u.state}</td>
+      <td class="ops">
+        <button class="ghost" data-user="${esc(u.account)}" data-act="role">调整角色</button>
+        <button class="ghost" data-user="${esc(u.account)}" data-act="toggle">${u.state === "启用" ? "停用" : "启用"}</button>
+      </td>
+    </tr>`).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>用户管理（P-08 · ADMIN 职能）</h2>
+      <div class="crumb">账号、角色与启用状态维护；原型为样例数据</div>
+    </div>
+    <div class="card">
+      <div class="btn-row" style="margin-bottom:16px">
+        <button class="primary" id="userAdd">新增用户</button>
+      </div>
+      <table>
+        <colgroup><col style="width:22%"><col style="width:24%"><col style="width:18%"><col style="width:16%"><col style="width:20%"></colgroup>
+        <thead><tr><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  $("userAdd").addEventListener("click", () => toast("新增用户（原型演示）"));
+  $("main").querySelectorAll("[data-act]").forEach(b => {
+    b.addEventListener("click", () => toast(`${b.dataset.act === "role" ? "调整角色" : "启用 / 停用"}：${b.dataset.user}（原型演示）`));
+  });
+}
+
+function radioOpts(item) {
+  return item.options.map(opt => `
+    <label class="option"><input type="radio" name="${item.code}" value="${esc(opt.code)}"><span>${esc(opt.label)}</span></label>`).join("");
+}
+function qLabel(item) {
+  const no = item.code ? `<span class="qno">${esc(item.code.split(".").slice(1).join("."))}</span>` : "";
+  return `<div class="item-label">${no}${esc(item.label)}</div>`;
+}
+
+function mmseItemHtml(item) {
+  return `<div class="item">${qLabel(item)}<div class="options">${radioOpts(item)}</div></div>`;
+}
+
+function renderMMSE() {
+  const s = STATE.currentSubject;
+  const groups = MMSE_CONFIG.sections.map(g => `
+    <div class="group">
+      <div class="group-title">${esc(g.title)}</div>
+      ${g.instruction ? `<div class="instruction">${esc(g.instruction)}</div>` : ""}
+      ${g.items.map(mmseItemHtml).join("")}
+    </div>`).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>MMSE 录入</h2>
+      <div class="crumb">受试者详情 / MMSE 录入</div>
+    </div>
+    <div class="summary-bar">
+      <span><span class="k">受试者</span>${esc(s.name)}</span>
+      <span><span class="k">编号</span>${s.id}</span>
+      <span><span class="k">年龄</span>${s.age} 岁</span>
+      <span><span class="k">量表</span>${esc(MMSE_CONFIG.name)}（${esc(MMSE_CONFIG.scaleCode)} · v${esc(MMSE_CONFIG.version)}）</span>
+    </div>
+    <div class="card">${groups}</div>
+    <div class="btn-row">
+      <button class="primary" id="mmseSubmit">提交量表</button>
+      <button class="ghost" id="mmseSave">保存草稿</button>
+      <button class="ghost" data-back="detail">返回详情</button>
+    </div>`;
+
+  // 草稿恢复（P0 · Q13）：进入时回填上次未提交内容
+  const draft = readDraft(draftMmseKey(s.id));
+  STATE.mmseAnswers = draft ? draft.answers : {};
+  const persist = () => saveDraft(draftMmseKey(s.id), { answers: STATE.mmseAnswers });
+
+  MMSE_CONFIG.sections.forEach(g => g.items.forEach(item => {
+    const saved = STATE.mmseAnswers[item.code];
+    if (saved != null) { const r = document.querySelector(`input[name="${item.code}"][value="${saved}"]`); if (r) r.checked = true; }
+    document.querySelectorAll(`input[name="${item.code}"]`).forEach(r => r.addEventListener("change", () => { STATE.mmseAnswers[item.code] = r.value; persist(); }));
+  }));
+  $("mmseSubmit").addEventListener("click", () => { clearDraft(draftMmseKey(s.id)); toast("量表已提交（原型演示；一期不展示计分）"); navigate("detail"); });
+  $("mmseSave").addEventListener("click", () => { persist(); toast("草稿已保存，重进可恢复"); });
+  $("main").querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.back)));
+  if (draft) toast("已恢复上次未提交的草稿");
+}
+
+function renderQuery() {
+  const rows = SUBJECTS.map(s => {
+    const doing = s.scales.filter(x => x.state === "doing").map(x => x.code).join("、") || "—";
+    return `<tr class="clickable" data-id="${s.id}">
+      <td>${s.id}</td><td>${esc(s.name)}</td><td>${s.gender}</td><td>${s.age}</td>
+      <td>${esc(doing)}</td><td>${esc(s.visit)}</td>
+    </tr>`;
+  }).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>记录查询</h2>
+      <div class="crumb">按受试者 / 一期量表状态检索评估记录（一期不展示计分）</div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <div class="f-item"><label>姓名</label><input type="text" id="fName" placeholder="输入姓名"></div>
+        <div class="f-item"><label>编号</label><input type="text" id="fId" placeholder="输入编号"></div>
+        <div class="f-item"><label>量表类型</label>
+          <select id="fScale"><option value="">全部</option><option>SCD</option><option>H1-H8</option><option>CDR</option><option>ADAS-cog</option></select>
+        </div>
+        <button class="primary" id="fSearch">查询</button>
+        <button class="ghost" id="fReset">重置</button>
+      </div>
+      <table>
+        <colgroup><col style="width:17%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:24%"><col style="width:22%"></colgroup>
+        <thead><tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>进行中量表</th><th>就诊信息</th></tr></thead>
+        <tbody id="queryBody">${rows}</tbody>
+      </table>
+    </div>`;
+
+  $("queryBody").querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      STATE.currentSubject = SUBJECTS.find(x => x.id === tr.dataset.id);
+      navigate("detail");
+    });
+  });
+  $("fSearch").addEventListener("click", () => toast("已按条件筛选（原型演示，列表为样例数据）"));
+  $("fReset").addEventListener("click", () => { $("fName").value = ""; $("fId").value = ""; $("fScale").value = ""; });
+}
+
+function navigate(view) {
+  if (view === "users" && STATE.role !== "ADMIN") {
+    toast("用户管理为 ADMIN 职能，当前角色无权访问（原型演示）");
+    return;
+  }
+  STATE.view = view;
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === view));
+  if (view === "subjects") renderSubjects();
+  else if (view === "detail") renderDetail();
+  else if (view === "mmse") renderMMSE();
+  else if (view === "bnt") renderBNT();
+  else if (view === "query") renderQuery();
+  else if (view === "users") renderUsers();
+}
+/* ===== BNT 图卡计时视图 ===== */
+const BNT_TOTAL = 20000;
+STATE.bnt = { cur: 0, remaining: BNT_TOTAL, running: false, accStart: 0, rafId: null,
+  results: BNT_CARDS.map(() => ({ cardId: null, cardVersion: null, startedAt: null, endedAt: null, elapsed: null, isFullscreen: false, pauseCount: 0, interruptCount: 0, verdict: null })) };
+
+function bntPlaceholder(card, idx) {
+  const label = "占位图 " + String(idx + 1).padStart(2, "0") + " / 30";
+  return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">
+    <rect width="400" height="300" fill="#eceff1"/><rect x="18" y="18" width="364" height="264" rx="10" fill="none" stroke="#c2cad2" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="200" y="138" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="#7b8794">${label}</text>
+    <text x="200" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#9aa3ad">${card.id} · ${card.version}</text></svg>`;
+}
+
+function bntFmt(ms) { return (ms / 1000).toFixed(1) + "s"; }
+
+function renderBNT() {
+  const b = STATE.bnt;
+  const s = STATE.currentSubject;
+  const card = BNT_CARDS[b.cur];
+  const recordRows = b.results.map((r, i) => `
+    <tr><td>第 ${i + 1} 张</td><td>${BNT_CARDS[i].id}</td>
+    <td>${r.elapsed == null ? '<span style="color:var(--ink-3)">未计时</span>' : bntFmt(r.elapsed)}</td>
+    <td>${r.verdict ? r.verdict.label + "（" + r.verdict.code + "）" : '<span style="color:var(--ink-3)">未判定</span>'}</td>
+    <td>${(r.pauseCount || 0) + (r.interruptCount || 0)}</td></tr>`).join("");
+
+  $("main").innerHTML = `
+    <div class="page-head">
+      <h2>BNT 图卡计时</h2>
+      <div class="crumb">受试者详情 / 波士顿命名测验（H5-BNT）· ${esc(s.name)}（${s.id}）</div>
+    </div>
+    <div class="bnt-grid">
+      <div class="bnt-stage">
+        <div class="stage-no" id="bntNo">第 ${b.cur + 1} / ${BNT_CARDS.length} 张 · ${card.id}</div>
+        <div class="card-box" id="bntCard">${bntPlaceholder(card, b.cur)}</div>
+        <div class="bnt-timer" id="bntTimer">${bntFmt(b.remaining)}</div>
+        <div class="bnt-controls">
+          <button id="bntPrev">上一张</button>
+          <button class="primary" id="bntStart">开始计时</button>
+          <button id="bntPause" disabled>暂停</button>
+          <button id="bntReset">重置</button>
+          <button id="bntNext">下一张</button>
+          <button class="mark-ok" id="bntOk" disabled>自发命名正确</button>
+          <button id="bntCue" disabled>提示后命名</button>
+          <button class="mark-bad" id="bntBad" disabled>未命名</button>
+        </div>
+      </div>
+      <div>
+        <div class="side-card">
+          <div class="side-hd">本页说明</div>
+          <div class="side-bd">
+            图卡展示与计时能力由前端验证；本原型为交互示意。<br>
+            操作方式：鼠标点击；图卡为本地占位。<br>
+            每张图卡限时，到时自动提示；一期原型不展示计分。
+          </div>
+        </div>
+        <div class="side-card" style="margin-top:16px">
+          <div class="side-hd">图卡记录</div>
+          <table>
+            <colgroup><col style="width:18%"><col style="width:24%"><col style="width:22%"><col style="width:24%"><col style="width:12%"></colgroup>
+            <thead><tr><th>序号</th><th>图卡编码</th><th>用时</th><th>判定（编码）</th><th>中断</th></tr></thead>
+            <tbody>${recordRows}</tbody>
+          </table>
+        </div>
+        <div class="btn-row"><button class="ghost" data-back="detail">返回详情</button></div>
+      </div>
+    </div>`;
+
+  bindBnt();
+}
+
+function bntTick() {
+  const b = STATE.bnt;
+  if (!b.running) return;
+  const now = performance.now();
+  b.remaining = BNT_TOTAL - (now - b.accStart);
+  if (b.remaining <= 0) {
+    b.remaining = 0; bntStop();
+    const r = b.results[b.cur];
+    r.elapsed = BNT_TOTAL; r.endedAt = new Date().toISOString();
+    toast("时间到"); bntRefresh(); return;
+  }
+  $("bntTimer").textContent = bntFmt(b.remaining);
+  b.rafId = requestAnimationFrame(bntTick);
+}
+function bntStart() {
+  const b = STATE.bnt;
+  if (b.running) return;
+  const r = b.results[b.cur];
+  if (r.startedAt == null) { r.startedAt = new Date().toISOString(); r.cardId = BNT_CARDS[b.cur].id; r.cardVersion = BNT_CARDS[b.cur].version; }
+  b.running = true;
+  b.accStart = performance.now() - (BNT_TOTAL - b.remaining);
+  b.rafId = requestAnimationFrame(bntTick);
+  bntRefresh();
+}
+function bntPause() {
+  const b = STATE.bnt;
+  if (!b.running) return;
+  b.running = false; cancelAnimationFrame(b.rafId);
+  b.remaining = BNT_TOTAL - (performance.now() - b.accStart);
+  b.results[b.cur].pauseCount = (b.results[b.cur].pauseCount || 0) + 1;
+  bntRefresh();
+}
+function bntStop() { const b = STATE.bnt; b.running = false; cancelAnimationFrame(b.rafId); }
+function bntReset() { bntStop(); STATE.bnt.remaining = BNT_TOTAL; bntRefresh(); }
+function bntMark(key) {
+  const b = STATE.bnt; const r = b.results[b.cur];
+  if (r.elapsed == null) r.elapsed = Math.max(0, BNT_TOTAL - b.remaining);
+  if (r.endedAt == null) r.endedAt = new Date().toISOString();
+  r.cardId = BNT_CARDS[b.cur].id; r.cardVersion = BNT_CARDS[b.cur].version;
+  r.verdict = BNT_VERDICTS[key];
+  renderBNT();
+}
+function bntGo(i) {
+  const b = STATE.bnt;
+  if (b.running) bntPause();
+  const r = b.results[b.cur];
+  if (r.elapsed == null && b.remaining < BNT_TOTAL) { r.elapsed = Math.max(0, BNT_TOTAL - b.remaining); r.endedAt = new Date().toISOString(); }
+  b.cur = Math.max(0, Math.min(BNT_CARDS.length - 1, i));
+  b.remaining = BNT_TOTAL;
+  renderBNT();
+}
+function bntRefresh() {
+  const b = STATE.bnt;
+  const t = $("bntTimer"); if (t) t.textContent = bntFmt(b.remaining);
+  const st = $("bntStart"), pa = $("bntPause"), ok = $("bntOk"), cue = $("bntCue"), bad = $("bntBad"), pv = $("bntPrev"), nx = $("bntNext");
+  if (st) st.disabled = b.running;
+  if (pa) pa.disabled = !b.running;
+  if (pv) pv.disabled = b.cur <= 0;
+  if (nx) nx.disabled = b.cur >= BNT_CARDS.length - 1;
+  const judged = b.results[b.cur].verdict != null || b.remaining < BNT_TOTAL;
+  if (ok) ok.disabled = !judged; if (cue) cue.disabled = !judged; if (bad) bad.disabled = !judged;
+}
+function bindBnt() {
+  $("bntStart").addEventListener("click", bntStart);
+  $("bntPause").addEventListener("click", bntPause);
+  $("bntReset").addEventListener("click", bntReset);
+  $("bntPrev").addEventListener("click", () => bntGo(STATE.bnt.cur - 1));
+  $("bntNext").addEventListener("click", () => bntGo(STATE.bnt.cur + 1));
+  $("bntOk").addEventListener("click", () => bntMark("SPONTANEOUS"));
+  $("bntCue").addEventListener("click", () => bntMark("CUE_ASSISTED"));
+  $("bntBad").addEventListener("click", () => bntMark("MISSED"));
+  $("main").querySelectorAll("[data-back]").forEach(x => x.addEventListener("click", () => navigate(x.dataset.back)));
+  bntRefresh();
+}
+/* ===== 填写模式 ===== */
+const GDS_YN = [{ code: "Y", label: "是", score: 1 }, { code: "N", label: "否", score: 0 }];
+const FILL_CONFIG = {
+  scaleCode: "H7-GDS", name: "老年抑郁量表 GDS-15（节选）", version: "1.0",
+  sections: [
+    { code: "mood", title: "情绪自评", instruction: "请根据最近一周的情况作答；本节由受试者本人填写。", items: [
+      { code: "GDS.01", label: "你对生活基本满意吗？", type: "radio", required: true, options: GDS_YN },
+      { code: "GDS.02", label: "你是否放弃了很多活动和兴趣？", type: "radio", required: true, options: GDS_YN },
+      { code: "GDS.05", label: "你是否觉得生活空虚？", type: "radio", required: true, options: GDS_YN }
+    ]}
+  ]
+};
+const FILL_STATE = { answers: {}, locked: false, fontMode: "large" };
+
+function openFill() {
+  const draft = readDraft(DRAFT_FILL_KEY);
+  FILL_STATE.answers = draft ? draft.answers : {};
+  FILL_STATE.fontMode = draft && draft.fontMode ? draft.fontMode : "large";
+  FILL_STATE.locked = false;
+  $("lockedMask").classList.remove("show");
+  $("layer-fill").classList.add("show");
+  renderFillCode();
+}
+function closeFill() {
+  $("layer-fill").classList.remove("show");
+}
+
+function renderFillCode() {
+  $("fillWrap").innerHTML = `
+    <div class="fill-code-card">
+      <h2>量表填写</h2>
+      <div class="sub">请输入评估者提供的邀请码；邀请码一次性有效、默认 24 小时内有效。进入后仅可填写授权范围内的量表内容。</div>
+      <div class="field">
+        <label for="fillCode">邀请码</label>
+        <input type="text" id="fillCode" placeholder="输入评估者发放的邀请码">
+      </div>
+      <button class="primary" id="fillEnter">进入填写</button>
+      <div class="fill-error" id="fillError"></div>
+      <div style="margin-top:16px"><button class="ghost" id="fillCancel">返回登录</button></div>
+    </div>`;
+  $("fillEnter").addEventListener("click", () => {
+    const code = $("fillCode").value.trim();
+    const inv = INVITE_CODES.find(x => x.code === code);
+    if (!inv) { $("fillError").textContent = "邀请码无效，请核对后重试。"; return; }
+    if (inv.used) { $("fillError").textContent = "该邀请码已使用；邀请码为一次性，不可重复填写。"; return; }
+    if (Date.now() > inv.expiresAt) { $("fillError").textContent = "邀请码已过期（默认 24 小时有效），请向评估者重新申领。"; return; }
+    inv.used = true;
+    renderFillForm();
+  });
+  $("fillCancel").addEventListener("click", closeFill);
+  $("fillCode").addEventListener("keydown", e => { if (e.key === "Enter") $("fillEnter").click(); });
+}
+
+function renderFillForm() {
+  const groups = FILL_CONFIG.sections.map(g => `
+    <div class="group">
+      <div class="group-title">${esc(g.title)}</div>
+      ${g.instruction ? `<div class="instruction">${esc(g.instruction)}</div>` : ""}
+      ${g.items.map(item => `
+        <div class="item">
+          <div class="item-label">${esc(item.label)}</div>
+          <div class="options">
+            ${item.options.map(opt => `
+              <label class="option"><input type="radio" name="${esc(item.code)}" value="${esc(opt.code)}"><span>${esc(opt.label)}</span></label>`).join("")}
+          </div>
+        </div>`).join("")}
+    </div>`).join("");
+
+  const normal = FILL_STATE.fontMode === "normal";
+  $("fillWrap").innerHTML = `
+    <div class="fill-scale ${normal ? "font-normal" : ""}" id="fillScale">
+      <h2>${esc(FILL_CONFIG.name)}（${esc(FILL_CONFIG.scaleCode)} · v${esc(FILL_CONFIG.version)}）</h2>
+      <div class="sub">填写模式 · 提交后内容将锁定，不可修改。</div>
+      <div class="font-control" id="fontControl">
+        <span class="fc-label">字号</span>
+        <label class="option"><input type="radio" name="fontMode" value="normal" ${normal ? "checked" : ""}><span>标准字号</span></label>
+        <label class="option"><input type="radio" name="fontMode" value="large" ${!normal ? "checked" : ""}><span>大字号</span></label>
+      </div>
+      ${groups}
+      <div class="fill-foot"><button class="primary" id="fillSubmit">提交量表</button></div>
+    </div>`;
+
+  const persistFill = () => saveDraft(DRAFT_FILL_KEY, { answers: FILL_STATE.answers, fontMode: FILL_STATE.fontMode });
+  FILL_CONFIG.sections.forEach(g => g.items.forEach(item => {
+    const saved = FILL_STATE.answers[item.code];
+    if (saved != null) { const r = document.querySelector(`input[name="${item.code}"][value="${saved}"]`); if (r) r.checked = true; }
+    document.querySelectorAll(`input[name="${item.code}"]`).forEach(el => {
+      el.addEventListener("change", () => { FILL_STATE.answers[item.code] = el.value; persistFill(); });
+    });
+  }));
+  document.querySelectorAll("input[name='fontMode']").forEach(r => {
+    r.addEventListener("change", () => {
+      FILL_STATE.fontMode = r.value;
+      $("fillScale").classList.toggle("font-normal", r.value === "normal");
+      persistFill();
+    });
+  });
+  $("fillSubmit").addEventListener("click", () => {
+    const unanswered = FILL_CONFIG.sections.flatMap(g => g.items).some(i => FILL_STATE.answers[i.code] === undefined);
+    if (unanswered) { toast("还有题目未作答，请完成后再提交"); return; }
+    FILL_STATE.locked = true;
+    clearDraft(DRAFT_FILL_KEY);
+    $("fontControl").classList.add("disabled");
+    document.querySelectorAll("input[name='fontMode']").forEach(r => r.disabled = true);
+    $("lockedMask").classList.add("show");
+    toast("量表已提交并锁定");
+  });
+}
+/* ===== 启动与事件绑定 ===== */
+function enterApp() {
+  $("layer-login").classList.remove("show");
+  $("appShell").style.display = "block";
+  const roleName = STATE.role === "ADMIN" ? "系统管理员（ADMIN）" : "评估者（ASSESSOR）";
+  $("sideUser").innerHTML = roleName + "<br>桌面客户端 · 演示登录";
+  navigate("subjects");
+}
+
+$("btnLogin").addEventListener("click", () => {
+  STATE.role = document.querySelector("input[name='loginRole']:checked").value;
+  enterApp();
+});
+$("loginPwd").addEventListener("keydown", e => { if (e.key === "Enter") $("btnLogin").click(); });
+
+// 侧边导航
+document.querySelectorAll(".nav-item").forEach(n => {
+  n.addEventListener("click", () => navigate(n.dataset.view));
+});
+
+// 填写模式入口：登录页次要入口 + 外壳侧边栏入口
+const fillEntryLogin = document.createElement("div");
+fillEntryLogin.style.cssText = "margin-top:16px;text-align:center;";
+fillEntryLogin.innerHTML = `<a href="javascript:void(0)" id="loginFillEntry" style="font-size:13px;color:var(--brand);text-decoration:none">使用邀请码填写量表</a>`;
+document.querySelector(".login-card").appendChild(fillEntryLogin);
+$("loginFillEntry").addEventListener("click", openFill);
+
+const fillEntrySide = document.createElement("button");
+fillEntrySide.className = "ghost";
+fillEntrySide.style.cssText = "margin-top:10px;justify-content:flex-start;";
+fillEntrySide.textContent = "邀请码填写模式";
+$("sidebar").appendChild(fillEntrySide);
+fillEntrySide.addEventListener("click", openFill);
+
+// 默认展示登录层
+$("layer-login").classList.add("show");
+</script>
+</body>
+</html>
