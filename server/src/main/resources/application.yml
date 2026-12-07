@@ -1,0 +1,42 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ad-scale-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/adscale}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_uuid      # UUID 主键，不能 auto（auto=自增，与 gen_random_uuid 冲突）
+
+# JWT：必须经环境变量注入，无默认值；缺失或长度不足 32 字节时启动失败
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+app:
+  version: ${APP_VERSION:0.0.1}
+  cors:
+    # 仅本地前端开发服务器需要；生产为 Electron file:// 加载，不依赖 CORS
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:*}
+
+# Swagger：生产环境设 SPRINGDOC_ENABLED=false 关闭
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
+    path: /swagger-ui.html
