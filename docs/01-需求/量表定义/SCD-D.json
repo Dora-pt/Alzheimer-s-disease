@@ -1,0 +1,206 @@
+{
+  "scaleCode": "SCD-D",
+  "name": "SCD-Q9 主观记忆自评",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 9,
+  "scoreRange": {
+    "min": 0,
+    "max": 9
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "q9",
+      "title": "主观记忆自评（9 题）",
+      "instruction": "询问受试者本人，按最近情况作答。",
+      "items": [
+        {
+          "code": "SCD.D01",
+          "label": "你认为自己有记忆问题吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D02",
+          "label": "你回忆几天前的对话有困难吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D03",
+          "label": "你觉得自己近两年有记忆问题吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D04",
+          "label": "下列问题经常发生吗：忘记对个人来说重要的日期（如生日等）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "3",
+              "label": "经常",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "偶尔",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "从未",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D05",
+          "label": "下列问题经常发生吗：忘记常用号码",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "3",
+              "label": "经常",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "偶尔",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "从未",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D06",
+          "label": "总的来说，你是否认为自己对要做的事或要说的话容易忘记？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D07",
+          "label": "下列问题经常发生吗：到了商店忘记要买什么",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "3",
+              "label": "经常",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "偶尔",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "从未",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D08",
+          "label": "你认为自己的记忆力比几年前要差吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.D09",
+          "label": "你认为自己越来越记不住东西放哪儿了吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "按纸质表评分：是=1、否=0；经常=1、偶尔=0.5、从未=0。总分＝9 题之和，范围 0–9（可出现 0.5 分）。客户未给界值，norms 留空。"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "scaleCode": "H6-STT",
+  "name": "形状连线测验",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 8,
+  "scoreRange": {
+    "min": 0,
+    "max": 999
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "stt_a",
+      "title": "第一部分（数字顺序连线）",
+      "instruction": "计时从「开始」到画完终点；笔画中断、退回、提示次数均需记录。",
+      "items": [
+        {
+          "code": "STT.A.P1.SEC",
+          "label": "第一部分 练习题 用时",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "STT.A.P1.HINT",
+          "label": "第一部分 练习题 提示次数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "次"
+        },
+        {
+          "code": "STT.A.T1.SEC",
+          "label": "第一部分 测验题 用时",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "STT.A.T1.HINT",
+          "label": "第一部分 测验题 提示次数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "次"
+        }
+      ]
+    },
+    {
+      "code": "stt_b",
+      "title": "第二部分（数字与形状交替连线）",
+      "instruction": "数字与形状交替连线；提示次数单独记录，不计入错误。",
+      "items": [
+        {
+          "code": "STT.B.P1.SEC",
+          "label": "第二部分 练习题 用时",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "STT.B.P1.HINT",
+          "label": "第二部分 练习题 提示次数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "次"
+        },
+        {
+          "code": "STT.B.T1.SEC",
+          "label": "第二部分 测验题 用时",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "STT.B.T1.HINT",
+          "label": "第二部分 测验题 提示次数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "次"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "本量表记录用时（秒）与提示次数，不产生合计总分；异常判定按年龄分档的用时界值（A：70/80/100 秒；B：180/200/240 秒，对应 50–59/60–69/70–79 岁），属年龄分组，当前 norms 不支持，故 mode=none，一期不显示界值。"
+  }
+}

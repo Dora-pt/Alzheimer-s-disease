@@ -1,0 +1,74 @@
+{
+  "scaleCode": "H4-VFT",
+  "name": "词语流畅性测验",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 5,
+  "scoreRange": {
+    "min": 0,
+    "max": 99
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "vft",
+      "title": "动物词语流畅性",
+      "instruction": "请在 1 分钟内尽可能快地说出您知道的动物名字，说得越多越好。记录每 15 秒累计词数与全部词语。",
+      "items": [
+        {
+          "code": "VFT.T15",
+          "label": "第 15 秒累计词数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "VFT.T30",
+          "label": "第 30 秒累计词数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "VFT.T45",
+          "label": "第 45 秒累计词数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "VFT.T60",
+          "label": "第 60 秒累计词数（即总分）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "VFT.WORDS",
+          "label": "全部说出的词语（按顺序记录）",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "总分为 60 秒内说出的有效词数，由评定者记入 VFT.T60；分段时间用于观察流畅性衰减。界值按学历分档（初中 12 / 高中 13 / 大学 14），属学历分组，当前 norms 不支持，故 mode=none，一期不显示界值。"
+  }
+}

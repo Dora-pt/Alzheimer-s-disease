@@ -1,0 +1,1612 @@
+{
+  "scaleCode": "H3-AVLT",
+  "name": "听觉词语学习测验",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 2,
+  "itemCount": 87,
+  "scoreRange": {
+    "min": 0,
+    "max": 84
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "n1",
+      "title": "即刻回忆 第 1 遍",
+      "instruction": "逐个核对受试者是否说出该词；顺序不计。",
+      "items": [
+        {
+          "code": "AVLT.N1.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N1.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "n2",
+      "title": "即刻回忆 第 2 遍",
+      "instruction": "逐个核对受试者是否说出该词；顺序不计。",
+      "items": [
+        {
+          "code": "AVLT.N2.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N2.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "n3",
+      "title": "即刻回忆 第 3 遍",
+      "instruction": "逐个核对受试者是否说出该词；顺序不计。",
+      "items": [
+        {
+          "code": "AVLT.N3.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N3.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "n4",
+      "title": "延迟回忆 5 分钟",
+      "instruction": "逐个核对受试者是否说出该词；顺序不计。",
+      "items": [
+        {
+          "code": "AVLT.N4.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N4.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "n5",
+      "title": "延迟回忆 20 分钟",
+      "instruction": "逐个核对受试者是否说出该词；顺序不计。",
+      "items": [
+        {
+          "code": "AVLT.N5.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N5.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "回忆正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "未回忆出",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "n6",
+      "title": "分类线索回忆",
+      "instruction": "提示「花朵类」「职业类」「服饰类」，记录每类正确说出的个数，不计入总分。",
+      "items": [
+        {
+          "code": "AVLT.N6.C01",
+          "label": "花朵类（说出的个数）",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 4,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "AVLT.N6.C02",
+          "label": "职业类（说出的个数）",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 4,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "AVLT.N6.C03",
+          "label": "服饰类（说出的个数）",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 4,
+          "decimals": 0,
+          "unit": "个"
+        }
+      ]
+    },
+    {
+      "code": "n7",
+      "title": "再认（24 词）",
+      "instruction": "逐词朗读，请受试者判断是否在前面读过。前 12 词为目标词，后 12 词为干扰词，顺序可由系统随机。",
+      "items": [
+        {
+          "code": "AVLT.N7.W01",
+          "label": "大衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W02",
+          "label": "司机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W03",
+          "label": "海棠",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W04",
+          "label": "士兵",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W05",
+          "label": "长裤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W06",
+          "label": "手套",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W07",
+          "label": "玉兰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W08",
+          "label": "百合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W09",
+          "label": "木工",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W10",
+          "label": "头巾",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W11",
+          "label": "律师",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W12",
+          "label": "腊梅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 1
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W13",
+          "label": "纽扣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W14",
+          "label": "西装",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W15",
+          "label": "耳环",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W16",
+          "label": "杜鹃",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W17",
+          "label": "牡丹",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W18",
+          "label": "荷花",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W19",
+          "label": "军人",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W20",
+          "label": "主任",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W21",
+          "label": "衬衫",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W22",
+          "label": "皮鞋",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W23",
+          "label": "校长",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "AVLT.N7.W24",
+          "label": "玉米",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "OLD",
+              "label": "刚才读过",
+              "score": 0
+            },
+            {
+              "code": "NEW",
+              "label": "没读过",
+              "score": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "description": "12 个目标词，N1–N5 各 12 项（回忆正确记 1 分），N6 分类线索 3 项不计分，N7 再认 24 项（目标词答「读过」记 1 分，干扰词答「没读过」记 1 分）。总分＝N1–N5 之和（0–60）＋ N7 之和（0–24），范围 0–84。本量表的界值按年龄分档（50–59/60–69/70–79 岁回忆节点 5/4/3、再认 20/19/18），当前 norms 仅支持 education 与 range 两种形态，无法表达年龄分组，暂不填写；待规范支持分组后补充，一期不显示界值（客户答复 Q4）。"
+  }
+}

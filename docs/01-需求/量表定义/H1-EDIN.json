@@ -1,0 +1,279 @@
+{
+  "scaleCode": "H1-EDIN",
+  "name": "爱丁堡利手量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 7,
+  "batch": 1,
+  "itemCount": 10,
+  "scoreRange": {
+    "min": -50,
+    "max": 50
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "edin_main",
+      "title": "利手动作",
+      "instruction": "询问受试者完成下列动作时主要使用哪只手；双手均可时选「双手均可」。",
+      "items": [
+        {
+          "code": "EDIN.01",
+          "label": "第 1 项：写字",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.02",
+          "label": "第 2 项：画画",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.03",
+          "label": "第 3 项：扔东西",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.04",
+          "label": "第 4 项：用剪子",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.05",
+          "label": "第 5 项：刷牙",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.06",
+          "label": "第 6 项：用刀子",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.07",
+          "label": "第 7 项：用勺子",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.08",
+          "label": "第 8 项：梳头",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.09",
+          "label": "第 9 项：划火柴",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "EDIN.10",
+          "label": "第 10 项：打开瓶盖",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "L",
+              "label": "左手",
+              "score": -1
+            },
+            {
+              "code": "B",
+              "label": "双手均可",
+              "score": 0
+            },
+            {
+              "code": "R",
+              "label": "右手",
+              "score": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "formula",
+    "items": "*",
+    "formula": "(SUM) * 5",
+    "norms": [
+      {
+        "type": "range",
+        "from": -50,
+        "to": -41,
+        "label": "左利手"
+      },
+      {
+        "type": "range",
+        "from": -40,
+        "to": 40,
+        "label": "双利手"
+      },
+      {
+        "type": "range",
+        "from": 41,
+        "to": 50,
+        "label": "右利手"
+      }
+    ],
+    "description": "每项左手记 −1、双手均可记 0、右手记 +1，10 项求和后乘以 5，得分范围 −50～+50。小于 −40 为左利手，−40～+40 为双利手，大于 +40 为右利手。norms 仅用于参考显示，系统不作自动判定（客户答复 Q4）。"
+  }
+}
