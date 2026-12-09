@@ -1,0 +1,655 @@
+{
+  "scaleCode": "H2-MMSE",
+  "name": "简明精神状态检查",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 30,
+  "scoreRange": {
+    "min": 0,
+    "max": 30
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "orientation_time",
+      "title": "定向力（时间）",
+      "instruction": "现在是……（日期和星期差一天即为错误；回答正确记 1 分）",
+      "items": [
+        {
+          "code": "MMSE.2.1",
+          "label": "哪一年？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.2",
+          "label": "什么季节？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.3",
+          "label": "几月份？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.4",
+          "label": "几号？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.5",
+          "label": "星期几？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "orientation_place",
+      "title": "定向力（地点）",
+      "instruction": "本次测试所在地，而非平时熟悉的地方",
+      "items": [
+        {
+          "code": "MMSE.2.6",
+          "label": "什么城市？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.7",
+          "label": "城区？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.8",
+          "label": "街道？（单位附近的街道均算正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.9",
+          "label": "第几层楼？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.10",
+          "label": "什么地方？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "registration",
+      "title": "即刻记忆",
+      "instruction": "现在我说三样东西（皮球、国旗、树木），我说完后请您重复一遍并记住。每样东西用一秒钟，如不能完全说出可重复，最多 6 遍，但以第一遍为得分依据。",
+      "items": [
+        {
+          "code": "MMSE.2.11",
+          "label": "皮球",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.12",
+          "label": "国旗",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.13",
+          "label": "树木",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "attention_calc",
+      "title": "注意力和计算力",
+      "instruction": "100 减 7，所得数再减 7，一直算到我说停。每一个正确答案记 1 分；若上一项错而下一位按错误结果计算正确，仍给分。",
+      "items": [
+        {
+          "code": "MMSE.2.14",
+          "label": "100 − 7 = 93",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.15",
+          "label": "93 − 7 = 86",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.16",
+          "label": "86 − 7 = 79",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.17",
+          "label": "79 − 7 = 72",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.18",
+          "label": "72 − 7 = 65",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "recall",
+      "title": "延迟记忆",
+      "instruction": "刚才我让您记了三样东西，现在请您回忆一下是哪三样。",
+      "items": [
+        {
+          "code": "MMSE.2.19",
+          "label": "皮球",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.20",
+          "label": "国旗",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.21",
+          "label": "树木",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "naming",
+      "title": "命名",
+      "instruction": "出示实物后提问。",
+      "items": [
+        {
+          "code": "MMSE.2.22",
+          "label": "（出示手表）这叫什么？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.23",
+          "label": "（出示铅笔）这叫什么？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "repetition",
+      "title": "复述",
+      "instruction": "我说一句话，我说完以后您重复一遍：「大家齐心协力拉紧绳」。",
+      "items": [
+        {
+          "code": "MMSE.2.24",
+          "label": "复述「大家齐心协力拉紧绳」",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "comprehension",
+      "title": "阅读理解",
+      "instruction": "请您念一念这句话，并按意思去做。念对且有闭眼动作才给分。",
+      "items": [
+        {
+          "code": "MMSE.2.25",
+          "label": "朗读并执行「请闭上您的眼睛」",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "command3",
+      "title": "三步指令",
+      "instruction": "我给您一张纸，请您按我说的去做：「用右手拿着这张纸，双手把它对折起来，放在您的左腿上」。口令不间断，不理会打岔。",
+      "items": [
+        {
+          "code": "MMSE.2.26",
+          "label": "右手拿纸",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.27",
+          "label": "双手对折",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MMSE.2.28",
+          "label": "放到左腿上",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "writing",
+      "title": "书写",
+      "instruction": "请您写一个完整的句子，要表达一定意义。由受试者自己写，正确语法和标点并非必须。文盲不会写字的不给分。",
+      "items": [
+        {
+          "code": "MMSE.2.29",
+          "label": "写一个完整的句子",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "合格",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不合格",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "copying",
+      "title": "视空间能力",
+      "instruction": "请您照着这个样子把它画下来。必须画出 10 个角、2 个五边形交叉、交叉后成四边形方能得分；角不锐、边不直可忽略。",
+      "items": [
+        {
+          "code": "MMSE.2.30",
+          "label": "临摹两个交叉五边形",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "合格",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "不合格",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [
+      {
+        "type": "education",
+        "education": "文盲",
+        "threshold": 17
+      },
+      {
+        "type": "education",
+        "education": "1-6 年",
+        "threshold": 20
+      },
+      {
+        "type": "education",
+        "education": ">6 年",
+        "threshold": 24
+      }
+    ],
+    "description": "总分 = 30 个条目得分之和，范围 0–30。norms 仅用于界值参考显示，系统不作自动判定（客户答复 Q4）。"
+  }
+}
