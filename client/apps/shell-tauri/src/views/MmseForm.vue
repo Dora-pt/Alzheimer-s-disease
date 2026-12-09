@@ -1,97 +1,154 @@
 <template>
-  <div class="mmse-form" :class="fontSize === 'large' ? 'text-large' : 'text-normal'">
-    <header class="form-header">
-      <h2>{{ definition?.name ?? 'MMSE 量表评估' }}</h2>
-      <FontSizeSwitch v-model="fontSize" />
+  <div class="mmse-page">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">量表评估 · {{ definition?.scaleCode ?? 'MMSE' }}</p>
+        <h2>{{ definition?.name ?? '简明精神状态检查' }}</h2>
+        <div class="chip-row">
+          <span class="chip">版本 {{ definition?.version ?? '—' }}</span>
+          <span class="chip">{{ requiredTotal }} 项必填</span>
+          <span class="chip chip-muted">一期仅保存原始答案，不计分</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="font-label">字号</span>
+        <FontSizeSwitch v-model="fontSize" />
+      </div>
     </header>
-    <p v-if="definition" class="meta">
-      量表编码 {{ definition.scaleCode }} · 版本 {{ definition.version }} · 一期只保存原始答案，不计分、不展示分数
-    </p>
 
     <div v-if="issues.length" class="alert">
       <p class="alert-title">
-        元数据校验未通过，已阻止渲染：
+        元数据校验未通过，已阻止渲染
       </p>
-      <p v-for="issue in issues" :key="`${issue.code}-${issue.path}`">
+      <p v-for="issue in issues" :key="`${issue.code}-${issue.path}`" class="alert-line">
         [{{ issue.code }}] {{ issue.path }}：{{ issue.message }}
       </p>
     </div>
 
-    <template v-if="definition && !issues.length">
-      <template v-for="section in viewSections" :key="section.code">
-        <table v-if="section.table" class="layout-table">
-          <colgroup>
-            <col
-              v-for="(column, columnIndex) in section.table.columns"
-              :key="columnIndex"
-              :style="{ width: column.width }"
-            />
-          </colgroup>
-          <thead v-if="section.table.headerRows.length">
-            <tr v-for="(row, rowIndex) in section.table.headerRows" :key="rowIndex">
-              <th
-                v-for="(cell, cellIndex) in row"
-                :key="cellIndex"
-                :colspan="cell.colspan ?? 1"
-                :rowspan="cell.rowspan ?? 1"
-              >
-                {{ cell.text ?? '' }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
-              <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
-                <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
-                  <div v-show="isVisible(cell.itemDef)" class="cell-inner">
-                    <span v-if="cell.itemDef.required" class="required">*</span>
-                    <ItemControl
-                      :item="cell.itemDef"
-                      :model-value="answers[cell.itemDef.code]"
-                      @update:model-value="setAnswer(cell.itemDef.code, $event)"
-                    />
-                  </div>
-                </td>
-                <td v-else :colspan="cell.colspan ?? 1" class="cell-text">
+    <article
+      v-if="definition && !issues.length"
+      class="paper"
+      :class="fontSize === 'large' ? 'text-large' : 'text-normal'"
+    >
+      <header class="paper-head">
+        <div>
+          <p class="paper-kicker">H2 · MMSE</p>
+          <h3 class="paper-title">{{ definition.name }}</h3>
+          <p class="paper-sub">mini-mental state examination, MMSE</p>
+        </div>
+        <div class="paper-meta">
+          <span class="paper-code">{{ definition.scaleCode }}</span>
+          <span>v{{ definition.version }}</span>
+          <span>{{ itemTotal }} 项</span>
+        </div>
+      </header>
+
+      <div class="table-wrap">
+        <template v-for="(section, sectionIndex) in viewSections" :key="section.code">
+          <table v-if="section.table" class="layout-table">
+            <colgroup>
+              <col
+                v-for="(column, columnIndex) in section.table.columns"
+                :key="columnIndex"
+                :style="{ width: column.width }"
+              />
+            </colgroup>
+            <thead v-if="section.table.headerRows.length && sectionIndex === 0">
+              <tr v-for="(row, rowIndex) in section.table.headerRows" :key="rowIndex">
+                <th
+                  v-for="(cell, cellIndex) in row"
+                  :key="cellIndex"
+                  :colspan="cell.colspan ?? 1"
+                  :rowspan="cell.rowspan ?? 1"
+                >
                   {{ cell.text ?? '' }}
-                </td>
-              </template>
-            </tr>
-          </tbody>
-        </table>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(row, rowIndex) in section.table.rows"
+                :key="rowIndex"
+                :class="{ 'row-subhead': isSubhead(row) }"
+              >
+                <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
+                  <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
+                    <div v-show="isVisible(cell.itemDef)" class="cell-inner">
+                      <ItemControl
+                        :item="cell.itemDef"
+                        :model-value="answers[cell.itemDef.code]"
+                        @update:model-value="setAnswer(cell.itemDef.code, $event)"
+                      />
+                    </div>
+                  </td>
+                  <td
+                    v-else-if="cell.text"
+                    :colspan="cell.colspan ?? 1"
+                    :class="{
+                      'cell-note': (cell.colspan ?? 1) >= 3,
+                      'cell-code': cellIndex === 0 && (cell.colspan ?? 1) === 1,
+                      'cell-text': (cell.colspan ?? 1) < 3
+                    }"
+                  >
+                    {{ cell.text }}
+                  </td>
+                  <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
+                    <span
+                      v-if="rowHasItem(row) && cellIndex === row.cells.length - 1"
+                      class="score-box"
+                      aria-hidden="true"
+                    />
+                  </td>
+                </template>
+              </tr>
+            </tbody>
+          </table>
 
-        <section v-else class="section">
-          <h3>{{ section.title }}</h3>
-          <p v-if="section.instruction" class="instruction">
-            {{ section.instruction }}
-          </p>
+          <section v-else class="plain-section">
+            <h3>{{ section.title }}</h3>
+            <p v-if="section.instruction" class="instruction">
+              {{ section.instruction }}
+            </p>
 
-          <div
-            v-for="item in section.items"
-            v-show="isVisible(item)"
-            :key="item.code"
-            class="row"
-          >
-            <label class="label">
-              {{ item.label }}
-              <span v-if="item.required" class="required">*</span>
-            </label>
-            <ItemControl
-              :item="item"
-              :model-value="answers[item.code]"
-              @update:model-value="setAnswer(item.code, $event)"
-            />
-          </div>
-        </section>
-      </template>
-
-      <div class="actions">
-        <button type="button" @click="submit">
-          提交（一期不计分）
-        </button>
-        <span v-if="message" class="message">{{ message }}</span>
+            <div
+              v-for="item in section.items"
+              v-show="isVisible(item)"
+              :key="item.code"
+              class="plain-row"
+            >
+              <label class="plain-label">
+                {{ item.label }}
+                <span v-if="item.required" class="required">*</span>
+              </label>
+              <ItemControl
+                :item="item"
+                :model-value="answers[item.code]"
+                @update:model-value="setAnswer(item.code, $event)"
+              />
+            </div>
+          </section>
+        </template>
       </div>
-    </template>
+
+      <footer class="paper-foot">
+        <div class="progress-block">
+          <div class="progress-text">
+            <span>完成进度</span>
+            <strong>{{ answeredTotal }} / {{ requiredTotal }}</strong>
+          </div>
+          <div class="progress-track" role="progressbar" :aria-valuenow="progressPct" aria-valuemin="0" aria-valuemax="100">
+            <i class="progress-fill" :style="{ width: `${progressPct}%` }" />
+          </div>
+        </div>
+
+        <div class="foot-actions">
+          <span v-if="message" class="message" :class="{ 'is-error': !messageOk }">{{ message }}</span>
+          <button type="button" class="btn btn-primary" @click="submit">
+            提交量表
+          </button>
+        </div>
+      </footer>
+    </article>
   </div>
 </template>
 
@@ -123,6 +180,7 @@ const definition = ref<ScaleDefinition | null>(null)
 const issues = ref<ValidationIssue[]>([])
 const answers = ref<AnswerMap>({})
 const message = ref('')
+const messageOk = ref(true)
 const fontSize = ref<'normal' | 'large'>('normal')
 
 const setAnswer = (code: string, value: unknown) => {
@@ -161,6 +219,14 @@ const viewSections = computed(() =>
     }
   })
 )
+
+const rowHasItem = (row: ViewRow) => row.cells.some((cell) => !!cell.itemDef)
+
+// 纯文字且只占前两列的行是分组小标题（如「现在是」），与整行说明文字区分开
+const isSubhead = (row: ViewRow) =>
+  !rowHasItem(row) && (row.cells[0]?.colspan ?? 1) <= 2
+
+const itemTotal = computed(() => itemsByCode.value.size)
 
 // showIf 的受控求值器：只支持文档规定的 <条目 运算符 值> 与 && || ()
 type Token = { kind: 'id' | 'op' | 'lit' | 'paren' | 'logic'; text: string }
@@ -288,6 +354,30 @@ const isEmpty = (item: ScaleItem): boolean => {
   return value === undefined || value === null || String(value).trim() === ''
 }
 
+const requiredTotal = computed(() => {
+  let total = 0
+  for (const section of definition.value?.sections ?? []) {
+    for (const item of section.items) {
+      if (item.required && isVisible(item)) total += 1
+    }
+  }
+  return total
+})
+
+const answeredTotal = computed(() => {
+  let total = 0
+  for (const section of definition.value?.sections ?? []) {
+    for (const item of section.items) {
+      if (item.required && isVisible(item) && !isEmpty(item)) total += 1
+    }
+  }
+  return total
+})
+
+const progressPct = computed(() =>
+  requiredTotal.value === 0 ? 0 : Math.round((answeredTotal.value / requiredTotal.value) * 100)
+)
+
 // VR-04：条件不成立时清空已填值，避免残留脏数据（表格版式下单元格保留、内容清空）
 watch(
   answers,
@@ -317,6 +407,7 @@ const initAnswers = (scale: ScaleDefinition) => {
 
 const submit = () => {
   message.value = ''
+  messageOk.value = true
   const missing: string[] = []
   for (const section of definition.value?.sections ?? []) {
     for (const item of section.items) {
@@ -324,7 +415,10 @@ const submit = () => {
     }
   }
   if (missing.length > 0) {
-    message.value = `还有 ${missing.length} 项必填未完成：${missing.join('、')}`
+    const preview = missing.slice(0, 3).join('、')
+    const suffix = missing.length > 3 ? ' 等' : ''
+    messageOk.value = false
+    message.value = `还有 ${missing.length} 项必填未完成：${preview}${suffix}`
     return
   }
   message.value = '本地校验通过。一期仅保存原始答案、不计分；服务端提交接口尚未接入。'
@@ -352,36 +446,336 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.mmse-form { max-width: 900px; }
-.text-normal { font-size: 16px; }
-.text-large { font-size: 22px; }
-.form-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.meta { color: #868e96; font-size: 0.85rem; }
-.section { margin: 1.25rem 0; }
-.instruction { color: #495057; font-size: 0.9rem; }
-.row { margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.label { font-weight: 600; }
-.required { color: #c92a2a; }
+.mmse-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.font-label {
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+/* ---------- 纸质表单 ---------- */
+.paper {
+  --paper-font: 15px;
+  max-width: 1000px;
+  padding: clamp(24px, 3.6vw, 44px);
+  background: var(--paper);
+  border: 1px solid #e3e9e6;
+  border-radius: 14px;
+  box-shadow:
+    0 24px 56px -32px rgba(9, 45, 43, 0.35),
+    0 2px 8px rgba(9, 45, 43, 0.05);
+}
+
+.paper.text-large {
+  --paper-font: 19px;
+}
+
+.paper-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--brand-900);
+}
+
+.paper-kicker {
+  color: var(--brand-700);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.paper-title {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-900);
+}
+
+.paper-sub {
+  margin-top: 3px;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-400);
+}
+
+.paper-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 3px;
+  color: var(--ink-400);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.paper-code {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f7f9f8;
+  color: var(--ink-700);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 表格：严格对齐 PDF 版式 ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+
 .layout-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   table-layout: fixed;
-  margin: 1rem 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--paper-font);
+  color: #1a2523;
+  background: #fff;
 }
-.layout-table + .layout-table { margin-top: -1px; }
+
+.layout-table + .layout-table {
+  margin-top: -1px;
+}
+
 .layout-table th,
 .layout-table td {
-  border: 1px solid #adb5bd;
-  padding: 0.4rem 0.55rem;
+  padding: 9px 12px;
+  border: 1px solid #98a4a6;
   vertical-align: middle;
   text-align: left;
-  font-weight: normal;
+  font-weight: 400;
+  line-height: 1.6;
 }
-.layout-table .cell-text { white-space: pre-line; }
-.layout-table .cell-inner { display: flex; align-items: center; gap: 0.35rem; }
-.layout-table .cell-inner :deep(.options) { width: 100%; justify-content: space-around; }
-.alert { border: 1px solid #f03e3e; background: #fff5f5; padding: 0.75rem 1rem; border-radius: 6px; color: #c92a2a; }
-.alert-title { font-weight: 600; }
-.actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.message { color: #2b8a3e; }
+
+.layout-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  background: #f0f5f3;
+  color: #123f3a;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.layout-table tbody tr:hover td {
+  background: #fbfcfb;
+}
+
+.layout-table tbody tr.row-subhead td {
+  background: #f1f6f4;
+  font-weight: 700;
+  color: #24524c;
+}
+
+.layout-table tbody tr.row-subhead:hover td {
+  background: #ecf3f0;
+}
+
+.cell-code {
+  width: 8%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #33413d;
+  white-space: nowrap;
+}
+
+.cell-text {
+  white-space: pre-line;
+}
+
+.cell-note {
+  padding: 10px 14px;
+  background: #f7f9f8;
+  color: #47544f;
+  font-size: 0.94em;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.cell-empty {
+  text-align: center;
+}
+
+.score-box {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #8b9794;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.cell-control {
+  background: #fff;
+}
+
+/* 去掉左右内边距，让「正确 / 错误」两个选项与表头列严格对齐 */
+.cell-control:has(.radio-group) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cell-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cell-inner :deep(.options) {
+  width: 100%;
+}
+
+.required {
+  color: var(--danger);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.plain-section {
+  margin: 20px 0;
+}
+
+.plain-section h3 {
+  font-size: 16px;
+}
+
+.instruction {
+  margin: 6px 0 10px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.plain-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.plain-label {
+  font-weight: 600;
+}
+
+/* ---------- 页脚 ---------- */
+.paper-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.progress-block {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.progress-text strong {
+  color: var(--brand-800);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: #e8edeb;
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand-600), var(--brand-500));
+  transition: width 0.25s ease;
+}
+
+.foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.message {
+  color: var(--success);
+  font-size: 13px;
+  max-width: 460px;
+}
+
+.message.is-error {
+  color: var(--danger);
+}
+
+/* ---------- 元数据告警 ---------- */
+.alert {
+  max-width: 1000px;
+  padding: 14px 18px;
+  border: 1px solid #f3c2bd;
+  border-left: 4px solid var(--danger);
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: #8f1d14;
+  font-size: 13px;
+}
+
+.alert-title {
+  font-weight: 700;
+}
+
+.alert-line {
+  margin-top: 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .paper {
+    padding: 18px 14px;
+  }
+  .paper-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
 </style>

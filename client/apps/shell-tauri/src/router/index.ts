@@ -13,9 +13,20 @@ const routes = [
     name: 'Layout',
     component: () => import('../views/MainLayout.vue'),
     meta: { requiresAuth: true },
+    redirect: '/mmse',
     children: [
-      { path: 'bnt', name: 'BntTest', component: () => import('../views/BntTest.vue') },
-      { path: 'mmse', name: 'MmseForm', component: () => import('../views/MmseForm.vue') }
+      {
+        path: 'mmse',
+        name: 'MmseForm',
+        component: () => import('../views/MmseForm.vue'),
+        meta: { title: '量表评估', subtitle: 'MMSE 简明精神状态检查' }
+      },
+      {
+        path: 'bnt',
+        name: 'BntTest',
+        component: () => import('../views/BntTest.vue'),
+        meta: { title: '图卡测试', subtitle: 'BNT 看图命名 · 刺激图卡计时' }
+      }
     ]
   }
 ]
@@ -32,11 +43,11 @@ router.beforeEach((to) => {
     return '/login'
   }
   if (to.path === '/login' && auth.isLoggedIn) {
-    return '/bnt'
+    return '/mmse'
   }
   const roles = to.meta.roles as Role[] | undefined
   if (roles && roles.length > 0 && (!auth.role || !roles.includes(auth.role))) {
-    return '/bnt'
+    return '/mmse'
   }
   return true
 })

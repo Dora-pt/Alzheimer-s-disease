@@ -1,39 +1,55 @@
 <template>
-  <div v-if="item.type === 'radio'" class="options">
-    <label v-for="option in item.options ?? []" :key="option.code" class="option">
+  <div v-if="item.type === 'radio'" class="options radio-group">
+    <label
+      v-for="option in item.options ?? []"
+      :key="option.code"
+      class="option"
+      :class="{ checked: modelValue === option.code }"
+    >
       <input
         type="radio"
         :name="item.code"
         :checked="modelValue === option.code"
         @change="emit('update:modelValue', option.code)"
       />
-      {{ option.label }}
+      <span class="mark" aria-hidden="true" />
+      <span class="option-label">{{ option.label }}</span>
     </label>
   </div>
 
-  <div v-else-if="item.type === 'checkbox'" class="options">
-    <label v-for="option in item.options ?? []" :key="option.code" class="option">
+  <div v-else-if="item.type === 'checkbox'" class="options checkbox-group">
+    <label
+      v-for="option in item.options ?? []"
+      :key="option.code"
+      class="option"
+      :class="{ checked: isChecked(option.code) }"
+    >
       <input
         type="checkbox"
         :checked="isChecked(option.code)"
         @change="toggleCheck(option.code)"
       />
-      {{ option.label }}
+      <span class="mark square" aria-hidden="true" />
+      <span class="option-label">{{ option.label }}</span>
     </label>
   </div>
 
-  <input
-    v-else-if="item.type === 'number'"
-    type="number"
-    :min="item.min"
-    :max="item.max"
-    :step="numberStep"
-    :value="textValue"
-    @input="onInput"
-  />
+  <div v-else-if="item.type === 'number'" class="number-wrap">
+    <input
+      class="text-input number-input"
+      type="number"
+      :min="item.min"
+      :max="item.max"
+      :step="numberStep"
+      :value="textValue"
+      @input="onInput"
+    />
+    <span v-if="item.unit" class="unit">{{ item.unit }}</span>
+  </div>
 
   <textarea
     v-else-if="item.type === 'text'"
+    class="text-input text-area"
     :value="textValue"
     rows="3"
     @input="onInput"
@@ -41,6 +57,7 @@
 
   <input
     v-else-if="item.type === 'date'"
+    class="text-input"
     type="date"
     :value="textValue"
     @input="onInput"
@@ -48,6 +65,7 @@
 
   <input
     v-else-if="item.type === 'time'"
+    class="text-input"
     type="time"
     :value="textValue"
     @input="onInput"
@@ -67,6 +85,7 @@
         <th>{{ row.label }}</th>
         <td v-for="col in matrixConfig.cols" :key="col.code">
           <input
+            class="text-input"
             type="text"
             :value="matrixValue(row.code, col.code)"
             @input="onMatrixInput(row.code, col.code, $event)"
@@ -87,6 +106,7 @@
   <div v-else-if="item.type === 'card'" class="card-wrap">
     <CardViewer :label="item.label" />
     <textarea
+      class="text-input text-area"
       :value="textValue"
       rows="2"
       placeholder="输入受试者作答"
@@ -166,11 +186,186 @@ const timerDuration = computed(() => {
 </script>
 
 <style scoped>
-.options { display: flex; gap: 1rem; flex-wrap: wrap; }
-.option { display: inline-flex; gap: 0.25rem; align-items: center; }
-.matrix { border-collapse: collapse; }
-.matrix th, .matrix td { border: 1px solid #dee2e6; padding: 0.25rem 0.5rem; }
-.matrix input { width: 4rem; }
-.timer-wrap, .card-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
-.hint { color: #868e96; font-size: 0.85rem; }
+/* ---------- 选项组 ---------- */
+.options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 82px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #c5cfcc;
+  border-radius: 8px;
+  background: #fff;
+  color: #33413d;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.option:hover {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+.option.checked {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-weight: 600;
+  box-shadow: 0 0 0 2px rgba(20, 149, 138, 0.12);
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.mark {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #9aa6a3;
+  border-radius: 50%;
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option.checked .mark {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.mark.square {
+  border-radius: 4px;
+}
+
+.option.checked .mark.square {
+  box-shadow: none;
+  background:
+    linear-gradient(45deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%),
+    var(--brand-600);
+}
+
+/* 表格中「正确 / 错误」两列合并为一个单元格，用 12:13 网格让选项各自对准表头列 */
+.radio-group {
+  display: grid;
+  grid-template-columns: 12fr 13fr;
+  gap: 0;
+  justify-items: center;
+}
+
+.radio-group .option {
+  flex: none;
+  min-width: 78px;
+}
+
+.checkbox-group .option {
+  min-width: 96px;
+}
+
+/* ---------- 输入控件 ---------- */
+.text-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #c5cfcc;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-900);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(20, 149, 138, 0.13);
+}
+
+.text-area {
+  min-height: 64px;
+  padding: 8px 10px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.number-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.number-input {
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--ink-500);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+/* ---------- 矩阵 ---------- */
+.matrix {
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.matrix th,
+.matrix td {
+  border: 1px solid #d6dedb;
+  padding: 5px 8px;
+}
+
+.matrix thead th {
+  background: #f0f5f3;
+  font-weight: 600;
+}
+
+.matrix tbody th {
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink-700);
+}
+
+.matrix input {
+  width: 4.5rem;
+}
+
+/* ---------- 计时 / 图卡 ---------- */
+.timer-wrap,
+.card-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--ink-400);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
 </style>
