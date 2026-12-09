@@ -409,3 +409,35 @@ INSERT INTO dict (dict_type, dict_code, dict_label, sort) VALUES
     ('DICT_CALC_STATUS',  '1', '自动计分', 1),
     ('DICT_CALC_STATUS',  '2', '人工覆盖', 2),
     ('DICT_CALC_STATUS',  '3', '计分失败', 3);
+
+-- =============================================================
+-- V2 追加：操作事件表（TD-001 定稿，与 V2__add_operation_event.sql 同源）
+-- =============================================================
+CREATE TABLE operation_event (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    assessment_id   uuid         NOT NULL,
+    item_code       varchar(64),
+    event_type      varchar(32)  NOT NULL,
+    payload         jsonb,
+    client_event_id varchar(64),
+    occurred_at     timestamptz  NOT NULL,
+    received_at     timestamptz  NOT NULL DEFAULT now(),
+    CONSTRAINT fk_operation_event_assessment FOREIGN KEY (assessment_id) REFERENCES assessment(id),
+    CONSTRAINT ck_operation_event_type CHECK (event_type <> '')
+);
+
+CREATE INDEX idx_operation_event_assessment ON operation_event (assessment_id);
+CREATE INDEX idx_operation_event_type ON operation_event (event_type);
+CREATE UNIQUE INDEX uk_operation_event_client ON operation_event (assessment_id, client_event_id)
+    WHERE client_event_id IS NOT NULL;
+
+INSERT INTO dict (dict_type, dict_code, dict_label, sort) VALUES
+    ('DICT_OP_EVENT', 'CARD_SHOWN',            '图卡展示', 1),
+    ('DICT_OP_EVENT', 'TIMER_START',           '计时开始', 2),
+    ('DICT_OP_EVENT', 'TIMER_PAUSE',           '计时暂停', 3),
+    ('DICT_OP_EVENT', 'TIMER_RESUME',          '计时恢复', 4),
+    ('DICT_OP_EVENT', 'TIMER_TIMEOUT',         '计时超时', 5),
+    ('DICT_OP_EVENT', 'FOCUS_LOST',            '窗口失焦', 6),
+    ('DICT_OP_EVENT', 'FULLSCREEN_EXIT',       '退出全屏', 7),
+    ('DICT_OP_EVENT', 'VALUE_CLEARED_BY_RULE', '条件清空', 8),
+    ('DICT_OP_EVENT', 'INTERRUPT',             '中断', 9);
