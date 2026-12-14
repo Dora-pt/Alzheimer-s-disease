@@ -41,6 +41,17 @@ public class ApiResponse<T> {
         return r;
     }
 
+    /** 失败信封且需携带业务数据（如 409 冲突返回 currentVersion）。 */
+    public static <T> ApiResponse<T> errorWithData(String code, String message, T data) {
+        ApiResponse<T> r = new ApiResponse<>();
+        r.code = code;
+        r.message = message;
+        r.data = data;
+        r.traceId = MDC.get(TraceIdFilter.TRACE_ID);
+        r.fieldErrors = List.of();
+        return r;
+    }
+
     public String getCode() {
         return code;
     }

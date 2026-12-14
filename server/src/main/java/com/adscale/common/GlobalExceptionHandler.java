@@ -4,6 +4,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -60,6 +61,14 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleAccessDenied(AccessDeniedException e) {
         return ApiResponse.error("ACCESS_DENIED", "无权访问该资源");
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ApiResponse<Object>> handleBusiness(BusinessException e) {
+        ApiResponse<Object> body = e.getData() != null
+                ? ApiResponse.errorWithData(e.getCode(), e.getMessage(), e.getData())
+                : ApiResponse.error(e.getCode(), e.getMessage(), e.getFieldErrors());
+        return ResponseEntity.status(e.getStatus()).body(body);
     }
 
     @ExceptionHandler(Exception.class)

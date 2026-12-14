@@ -1,0 +1,210 @@
+package com.adscale.service;
+
+import com.adscale.common.BusinessException;
+import com.adscale.dto.AssessmentCreateRequest;
+import com.adscale.dto.OperationEventRequest;
+import com.adscale.dto.ResponseItem;
+import com.adscale.dto.ResponseSaveRequest;
+import com.adscale.entity.Assessment;
+import com.adscale.entity.ItemResponse;
+import com.adscale.entity.OperationEvent;
+import com.adscale.entity.Scale;
+import com.adscale.entity.Visit;
+import com.adscale.mapper.AssessmentMapper;
+import com.adscale.mapper.ItemResponseMapper;
+import com.adscale.mapper.OperationEventMapper;
+import com.adscale.security.SecurityUtils;
+import com.adscale.security.UserDetailsServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 量表实例 + 条目作答：乐观锁（assessmentVersion → 409）、幂等 upsert、操作事件上报。
+ */
+@Service
+@RequiredArgsConstructor
+public class AssessmentService {
+
+    private final AssessmentMapper assessmentMapper;
+    private final ItemResponseMapper itemResponseMapper;
+    private final OperationEventMapper operationEventMapper;
+    private final VisitService visitService;
+    private final ScaleService scaleService;
+    private final UserDetailsServiceImpl userDetailsService;
+    private final AuditService auditService;
+    private final ObjectMapper objectMapper;
+
+    @Transactional
+    public Assessment create(String visitId, AssessmentCreateRequest req) {
+        Visit visit = visitService.requireOwned(visitId);
+        Scale scale = scaleService.resolve(req.scaleCode(), req.scaleVersion());
+
+        Long dup = assessmentMapper.selectCount(new LambdaQueryWrapper<Assessment>()
+                .eq(Assessment::getVisitId, visitId).eq(Assessment::getScaleId, scale.getId()));
+        if (dup != null && dup > 0) {
+            throw BusinessException.badRequest("BAD_REQUEST", "该访视已存在此量表实例");
+        }
+
+        Assessment a = new Assessment();
+        a.setSubjectId(visit.getSubjectId());
+        a.setVisitId(visitId);
+        a.setScaleId(scale.getId());
+        a.setScaleVersion(scale.getScaleVersion());
+        a.setInformantId(req.informantId());
+        a.setFilledByRole(3);
+        a.setStatus(0);
+        a.setItemTotalCount(scale.getItemCount());
+        a.setItemDoneCount(0);
+        a.setVersion(1);
+        a.setCreatedBy(currentUserId());
+        a.setCreatedAt(LocalDateTime.now());
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.insert(a);
+        auditService.recordAccount("assessment", a.getId(), "INSERT", null, a);
+        return a;
+    }
+
+    public Assessment get(String id) {
+        return requireOwned(id);
+    }
+
+    public List<Assessment> list(String visitId) {
+        visitService.requireOwned(visitId);
+        LambdaQueryWrapper<Assessment> qw = new LambdaQueryWrapper<>();
+        qw.eq(Assessment::getVisitId, visitId).orderByAsc(Assessment::getCreatedAt);
+        return assessmentMapper.selectList(qw);
+    }
+
+    public List<ItemResponse> responses(String id) {
+        requireOwned(id);
+        LambdaQueryWrapper<ItemResponse> qw = new LambdaQueryWrapper<>();
+        qw.eq(ItemResponse::getAssessmentId, id);
+        return itemResponseMapper.selectList(qw);
+    }
+
+    @Transactional
+    public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
+        Assessment a = requireOwned(id);
+        checkVersion(a, req.assessmentVersion());
+        for (ResponseItem item : req.responses()) {
+            upsertItem(id, item);
+        }
+        a.setVersion(a.getVersion() + 1);
+        a.setItemDoneCount((int) countDone(id));
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.updateById(a);
+        return Map.of("assessmentVersion", a.getVersion());
+    }
+
+    @Transactional
+    public Map<String, Object> submit(String id, Integer requestVersion) {
+        Assessment a = requireOwned(id);
+        checkVersion(a, requestVersion);
+        a.setStatus(2);
+        a.setEndedAt(LocalDateTime.now());
+        a.setVersion(a.getVersion() + 1);
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.updateById(a);
+        auditService.recordAccount("assessment", a.getId(), "SUBMIT", null, a);
+        return Map.of("assessmentVersion", a.getVersion());
+    }
+
+    @Transactional
+    public Assessment lock(String id) {
+        Assessment a = requireOwned(id);
+        a.setStatus(3);
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.updateById(a);
+        auditService.recordAccount("assessment", a.getId(), "LOCK", null, a);
+        return a;
+    }
+
+    @Transactional
+    public void reportEvents(String id, List<OperationEventRequest> events) {
+        requireOwned(id);
+        for (OperationEventRequest e : events) {
+            Long exists = operationEventMapper.selectCount(new LambdaQueryWrapper<OperationEvent>()
+                    .eq(OperationEvent::getAssessmentId, id)
+                    .eq(OperationEvent::getClientEventId, e.clientEventId()));
+            if (exists != null && exists > 0) {
+                continue; // 幂等：重试不重复入库
+            }
+            OperationEvent ev = new OperationEvent();
+            ev.setAssessmentId(id);
+            ev.setClientEventId(e.clientEventId());
+            ev.setEventType(e.eventType());
+            ev.setItemCode(e.itemCode());
+            ev.setPayload(toJson(e.payload()));
+            ev.setOccurredAt(e.occurredAt());
+            ev.setReceivedAt(LocalDateTime.now());
+            operationEventMapper.insert(ev);
+        }
+    }
+
+    public Assessment requireOwned(String id) {
+        Assessment a = assessmentMapper.selectById(id);
+        if (a == null) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        visitService.requireOwned(a.getVisitId());
+        return a;
+    }
+
+    private void checkVersion(Assessment a, Integer requestVersion) {
+        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+    }
+
+    private void upsertItem(String assessmentId, ResponseItem item) {
+        ItemResponse existing = itemResponseMapper.selectOne(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, assessmentId)
+                .eq(ItemResponse::getItemCode, item.itemCode()));
+        boolean isNa = Boolean.TRUE.equals(item.isNa());
+        String valueJson = isNa ? null : toJson(item.value());
+        if (existing == null) {
+            ItemResponse ir = new ItemResponse();
+            ir.setAssessmentId(assessmentId);
+            ir.setItemCode(item.itemCode());
+            ir.setValue(valueJson);
+            ir.setOptionCode(item.optionCode());
+            ir.setIsNa(isNa);
+            ir.setNaNote(item.naNote());
+            ir.setEnteredBy(currentUserId());
+            ir.setRecordedAt(LocalDateTime.now());
+            ir.setUpdatedAt(LocalDateTime.now());
+            itemResponseMapper.insert(ir);
+        } else {
+            existing.setValue(valueJson);
+            existing.setOptionCode(item.optionCode());
+            existing.setIsNa(isNa);
+            existing.setNaNote(item.naNote());
+            existing.setEnteredBy(currentUserId());
+            existing.setUpdatedAt(LocalDateTime.now());
+            itemResponseMapper.updateById(existing);
+        }
+    }
+
+    private long countDone(String assessmentId) {
+        Long c = itemResponseMapper.selectCount(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, assessmentId));
+        return c == null ? 0 : c;
+    }
+
+    private String currentUserId() {
+        return userDetailsService.userIdOf(SecurityUtils.currentUsername());
+    }
+
+    @SneakyThrows
+    private String toJson(Object o) {
+        return o == null ? null : objectMapper.writeValueAsString(o);
+    }
+}

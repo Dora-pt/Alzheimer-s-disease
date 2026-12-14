@@ -16,7 +16,8 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * JWT 认证过滤器：解析 Authorization: Bearer <token>，写入 SecurityContext
+ * JWT 认证过滤器：解析 Authorization: Bearer <token>，写入 SecurityContext。
+ * principal 为 CurrentUser（含 username/siteId/roles），供机构隔离使用。
  */
 @Component
 @RequiredArgsConstructor
@@ -33,11 +34,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtUtil.parseToken(header.substring(7));
                 String username = claims.getSubject();
+                String siteId = claims.get("siteId", String.class);
                 List<String> roles = claims.get("roles", List.class);
                 List<SimpleGrantedAuthority> authorities = roles == null ? List.of()
                         : roles.stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList();
+                CurrentUser principal = new CurrentUser(username, siteId, roles);
                 UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(username, null, authorities);
+                        new UsernamePasswordAuthenticationToken(principal, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (Exception ignored) {
                 // token 无效则保持未认证，交由后续安全链处理

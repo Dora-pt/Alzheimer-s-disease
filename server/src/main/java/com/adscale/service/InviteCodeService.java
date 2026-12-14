@@ -1,0 +1,309 @@
+package com.adscale.service;
+
+import com.adscale.common.BusinessException;
+import com.adscale.dto.InviteCodeCreateRequest;
+import com.adscale.dto.OperationEventRequest;
+import com.adscale.dto.ResponseItem;
+import com.adscale.dto.ResponseSaveRequest;
+import com.adscale.entity.Assessment;
+import com.adscale.entity.InviteCode;
+import com.adscale.entity.ItemResponse;
+import com.adscale.entity.OperationEvent;
+import com.adscale.entity.Scale;
+import com.adscale.entity.Subject;
+import com.adscale.entity.Visit;
+import com.adscale.mapper.AssessmentMapper;
+import com.adscale.mapper.InviteCodeMapper;
+import com.adscale.mapper.ItemResponseMapper;
+import com.adscale.mapper.OperationEventMapper;
+import com.adscale.security.SecurityUtils;
+import com.adscale.security.UserDetailsServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 邀请码 + 填写模式（无账号）：生成/校验/进入/保存/提交；机构隔离经 subject/visit 归属。
+ */
+@Service
+@RequiredArgsConstructor
+public class InviteCodeService {
+
+    private static final char[] CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
+
+    private final InviteCodeMapper inviteCodeMapper;
+    private final AssessmentMapper assessmentMapper;
+    private final ItemResponseMapper itemResponseMapper;
+    private final OperationEventMapper operationEventMapper;
+    private final SubjectService subjectService;
+    private final VisitService visitService;
+    private final ScaleService scaleService;
+    private final UserDetailsServiceImpl userDetailsService;
+    private final AuditService auditService;
+    private final ObjectMapper objectMapper;
+    private final SecureRandom random = new SecureRandom();
+
+    @Transactional
+    public Map<String, Object> generate(InviteCodeCreateRequest req) {
+        subjectService.requireOwned(req.subjectId());
+        visitService.requireOwned(req.visitId());
+        InviteCode ic = new InviteCode();
+        ic.setCode(generateCode());
+        ic.setSiteId(SecurityUtils.currentSiteId());
+        ic.setSubjectId(req.subjectId());
+        ic.setVisitId(req.visitId());
+        ic.setInformantId(req.informantId());
+        ic.setAllowedSections(toJson(req.allowedSections()));
+        ic.setFillerType(req.fillerType());
+        ic.setStatus(0);
+        ic.setExpiresAt(req.expiresAt() == null ? LocalDateTime.now().plusHours(24) : req.expiresAt());
+        ic.setCreatedBy(currentUserId());
+        ic.setCreatedAt(LocalDateTime.now());
+        ic.setUpdatedAt(LocalDateTime.now());
+        inviteCodeMapper.insert(ic);
+        auditService.recordAccount("invite_code", ic.getId(), "INSERT", null, ic);
+        return Map.of("id", ic.getId(), "code", ic.getCode(), "expiresAt", ic.getExpiresAt());
+    }
+
+    public List<InviteCode> list(String subjectId) {
+        LambdaQueryWrapper<InviteCode> qw = new LambdaQueryWrapper<>();
+        qw.eq(InviteCode::getSiteId, SecurityUtils.currentSiteId());
+        if (subjectId != null && !subjectId.isBlank()) {
+            qw.eq(InviteCode::getSubjectId, subjectId);
+        }
+        qw.orderByDesc(InviteCode::getCreatedAt);
+        return inviteCodeMapper.selectList(qw);
+    }
+
+    @Transactional
+    public void revoke(String id) {
+        InviteCode ic = inviteCodeMapper.selectById(id);
+        if (ic == null || !SecurityUtils.currentSiteId().equals(ic.getSiteId())) {
+            throw BusinessException.notFound("邀请码不存在");
+        }
+        ic.setStatus(4);
+        ic.setUpdatedAt(LocalDateTime.now());
+        inviteCodeMapper.updateById(ic);
+        auditService.recordAccount("invite_code", ic.getId(), "REVOKE", null, ic);
+    }
+
+    public Map<String, Object> validate(String code) {
+        InviteCode ic = requireValid(code);
+        Subject s = subjectService.requireOwned(ic.getSubjectId());
+        return Map.of(
+                "subjectName", s.getName(),
+                "subjectNoMasked", SubjectService.mask(s.getSubjectNo()),
+                "allowedSections", parseJson(ic.getAllowedSections()),
+                "fillerType", ic.getFillerType(),
+                "expiresAt", ic.getExpiresAt(),
+                "valid", true);
+    }
+
+    @Transactional
+    public Map<String, Object> fillEnter(String code, String scaleCode) {
+        InviteCode ic = requireValid(code);
+        if (!allowed(ic, scaleCode)) {
+            throw BusinessException.inviteCodeInvalid();
+        }
+        Scale scale = scaleService.resolve(scaleCode, null);
+        Assessment a = locateOrCreate(ic, scale);
+        if (ic.getStatus() == 0) {
+            ic.setStatus(1); // 使用中
+            ic.setUsedAt(LocalDateTime.now());
+            ic.setUpdatedAt(LocalDateTime.now());
+            inviteCodeMapper.updateById(ic);
+        }
+        return Map.of(
+                "subjectName", subjectService.requireOwned(ic.getSubjectId()).getName(),
+                "scaleDefinition", scale.getDefinition(),
+                "assessmentId", a.getId(),
+                "assessmentVersion", a.getVersion(),
+                "responses", draftResponses(a.getId()));
+    }
+
+    @Transactional
+    public Map<String, Object> fillSave(String code, String assessmentId, ResponseSaveRequest req) {
+        InviteCode ic = requireValid(code);
+        Assessment a = assessmentMapper.selectById(assessmentId);
+        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        if (!a.getVersion().equals(req.assessmentVersion())) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        for (ResponseItem item : req.responses()) {
+            upsertFillItem(assessmentId, item);
+        }
+        a.setVersion(a.getVersion() + 1);
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.updateById(a);
+        return Map.of("assessmentVersion", a.getVersion());
+    }
+
+    @Transactional
+    public Map<String, Object> fillSubmit(String code, String assessmentId, Integer requestVersion) {
+        InviteCode ic = requireValid(code);
+        Assessment a = assessmentMapper.selectById(assessmentId);
+        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        if (!a.getVersion().equals(requestVersion)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        a.setStatus(2);
+        a.setEndedAt(LocalDateTime.now());
+        a.setVersion(a.getVersion() + 1);
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.updateById(a);
+        ic.setStatus(2); // 已提交，码失效
+        ic.setUpdatedAt(LocalDateTime.now());
+        inviteCodeMapper.updateById(ic);
+        auditService.recordInvite("assessment", a.getId(), "SUBMIT", ic.getId(), a);
+        return Map.of("assessmentVersion", a.getVersion());
+    }
+
+    @Transactional
+    public void fillEvents(String code, String assessmentId, List<OperationEventRequest> events) {
+        InviteCode ic = requireValid(code);
+        Assessment a = assessmentMapper.selectById(assessmentId);
+        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        for (OperationEventRequest e : events) {
+            Long exists = operationEventMapper.selectCount(new LambdaQueryWrapper<OperationEvent>()
+                    .eq(OperationEvent::getAssessmentId, assessmentId)
+                    .eq(OperationEvent::getClientEventId, e.clientEventId()));
+            if (exists != null && exists > 0) {
+                continue; // 幂等
+            }
+            OperationEvent ev = new OperationEvent();
+            ev.setAssessmentId(assessmentId);
+            ev.setClientEventId(e.clientEventId());
+            ev.setEventType(e.eventType());
+            ev.setItemCode(e.itemCode());
+            ev.setPayload(toJson(e.payload()));
+            ev.setOccurredAt(e.occurredAt());
+            ev.setReceivedAt(LocalDateTime.now());
+            operationEventMapper.insert(ev);
+        }
+    }
+
+    public InviteCode requireValid(String code) {
+        InviteCode ic = inviteCodeMapper.selectOne(new LambdaQueryWrapper<InviteCode>()
+                .eq(InviteCode::getCode, code));
+        if (ic == null) {
+            throw BusinessException.inviteCodeInvalid();
+        }
+        boolean usable = (ic.getStatus() == 0 || ic.getStatus() == 1)
+                && ic.getExpiresAt() != null && ic.getExpiresAt().isAfter(LocalDateTime.now());
+        if (!usable) {
+            throw BusinessException.inviteCodeInvalid();
+        }
+        return ic;
+    }
+
+    private boolean allowed(InviteCode ic, String scaleCode) {
+        List<String> sections = parseJsonList(ic.getAllowedSections());
+        return sections != null && sections.contains(scaleCode);
+    }
+
+    private Assessment locateOrCreate(InviteCode ic, Scale scale) {
+        Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                .eq(Assessment::getVisitId, ic.getVisitId())
+                .eq(Assessment::getScaleId, scale.getId()));
+        if (existing != null) {
+            return existing;
+        }
+        Visit visit = visitService.requireOwned(ic.getVisitId());
+        Assessment a = new Assessment();
+        a.setSubjectId(visit.getSubjectId());
+        a.setVisitId(ic.getVisitId());
+        a.setScaleId(scale.getId());
+        a.setScaleVersion(scale.getScaleVersion());
+        a.setFilledByRole(ic.getFillerType() == 1 ? 1 : 2);
+        a.setInformantId(ic.getInformantId());
+        a.setInviteCodeId(ic.getId());
+        a.setEnteredBy(null);
+        a.setStatus(0);
+        a.setItemTotalCount(scale.getItemCount());
+        a.setItemDoneCount(0);
+        a.setVersion(1);
+        a.setCreatedBy(ic.getCreatedBy());
+        a.setCreatedAt(LocalDateTime.now());
+        a.setUpdatedAt(LocalDateTime.now());
+        assessmentMapper.insert(a);
+        return a;
+    }
+
+    private List<ItemResponse> draftResponses(String assessmentId) {
+        return itemResponseMapper.selectList(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, assessmentId));
+    }
+
+    private void upsertFillItem(String assessmentId, ResponseItem item) {
+        ItemResponse existing = itemResponseMapper.selectOne(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, assessmentId)
+                .eq(ItemResponse::getItemCode, item.itemCode()));
+        boolean isNa = Boolean.TRUE.equals(item.isNa());
+        String valueJson = isNa ? null : toJson(item.value());
+        if (existing == null) {
+            ItemResponse ir = new ItemResponse();
+            ir.setAssessmentId(assessmentId);
+            ir.setItemCode(item.itemCode());
+            ir.setValue(valueJson);
+            ir.setOptionCode(item.optionCode());
+            ir.setIsNa(isNa);
+            ir.setNaNote(item.naNote());
+            ir.setEnteredBy(null);
+            ir.setRecordedAt(LocalDateTime.now());
+            ir.setUpdatedAt(LocalDateTime.now());
+            itemResponseMapper.insert(ir);
+        } else {
+            existing.setValue(valueJson);
+            existing.setOptionCode(item.optionCode());
+            existing.setIsNa(isNa);
+            existing.setNaNote(item.naNote());
+            existing.setUpdatedAt(LocalDateTime.now());
+            itemResponseMapper.updateById(existing);
+        }
+    }
+
+    private String generateCode() {
+        StringBuilder sb = new StringBuilder(12);
+        for (int i = 0; i < 12; i++) {
+            sb.append(CODE_CHARS[random.nextInt(CODE_CHARS.length)]);
+        }
+        return sb.toString();
+    }
+
+    private String currentUserId() {
+        return userDetailsService.userIdOf(SecurityUtils.currentUsername());
+    }
+
+    @SneakyThrows
+    private String toJson(Object o) {
+        return objectMapper.writeValueAsString(o);
+    }
+
+    @SneakyThrows
+    private Object parseJson(String json) {
+        return json == null ? null : objectMapper.readValue(json, Object.class);
+    }
+
+    @SneakyThrows
+    private List<String> parseJsonList(String json) {
+        if (json == null) {
+            return List.of();
+        }
+        return objectMapper.readValue(json, objectMapper.getTypeFactory()
+                .constructCollectionType(List.class, String.class));
+    }
+}
