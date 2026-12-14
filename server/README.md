@@ -2,7 +2,7 @@
 
 老年痴呆症量表输入系统的中心服务端：Spring Boot 3.3.5 / Java 17 / PostgreSQL 16 / Flyway / MyBatis-Plus。
 
-接口与错误契约见 `docs/02-设计/后端设计/04_接口清单v0.5.md`；字段与约束见 `docs/02-设计/后端设计/03_数据字典.md`（v1.4）。
+接口与错误契约见 `docs/02-设计/后端设计/04_接口清单v0.5.md`（接口清单 v0.6）；字段与约束见 `docs/02-设计/后端设计/03_数据字典.md`（v1.5）。
 
 ## 目录结构
 
@@ -11,15 +11,18 @@ server/
 ├── pom.xml
 └── src/
     ├── main/java/com/adscale/
-    │   ├── common/      统一响应 ApiResponse、字段错误、traceId 过滤器、全局异常出口
-    │   ├── config/      SecurityConfig（JWT 无状态 + CORS + 401/403 信封）
-    │   ├── controller/  AuthController、HealthController
-    │   ├── dto/         LoginRequest、LoginResponse
-    │   └── security/    JwtUtil、JwtAuthFilter、RestAuthEntryPoint、RestAccessDeniedHandler、UserDetailsServiceImpl
+    │   ├── common/      统一响应、全局异常出口、traceId 过滤、CryptoService（证件号 AES-GCM）
+    │   ├── config/      SecurityConfig（JWT 无状态 + CORS + 401/403 信封）、MybatisPlusConfig
+    │   ├── controller/  Auth、Health、Subject、Visit、Scale、Assessment、InviteCode、Fill、Informant
+    │   ├── dto/         请求/响应 DTO
+    │   ├── entity/      表实体
+    │   ├── mapper/      MyBatis-Plus Mapper
+    │   ├── service/     业务服务（机构隔离、乐观锁、邀请码、审计）
+    │   └── security/    JwtUtil、JwtAuthFilter、CurrentUser、SecurityUtils、UserDetailsServiceImpl 等
     ├── main/resources/
     │   ├── application.yml
-    │   └── db/migration/V1__init.sql    # Flyway 唯一建库来源
-    └── test/java/com/adscale/           # JwtUtil、AuthController 单测
+    │   └── db/migration/  V1__init.sql、V2__add_operation_event.sql、V3__seed_demo_data.sql
+    └── test/java/com/adscale/           # JwtUtil、AuthController、CryptoService 单测
 ```
 
 ## 环境变量
@@ -32,6 +35,7 @@ server/
 | `SERVER_PORT` | 否 | 默认 8080 |
 | `APP_VERSION` | 否 | 默认 `0.0.1`，经 `/api/v1/health` 返回供客户端比对 |
 | `APP_CORS_ORIGINS` | 否 | 默认 `http://localhost:*`，仅前端开发服务器需要 |
+| `APP_CRYPTO_KEY` | 否 | 受试者证件号 AES-GCM 密钥；未配置时由 `JWT_SECRET` 派生（仅本机开发兜底），生产必须显式配置 |
 | `SPRINGDOC_ENABLED` | 否 | 默认 `true`；生产设 `false` 关闭 Swagger |
 
 ## 本地启动（PowerShell）
@@ -43,7 +47,7 @@ createdb -U postgres adscale
 # 2. 注入密钥（示例为主机随机串，不要提交到仓库）
 $env:JWT_SECRET = "dev-only-secret-at-least-32-bytes-long"
 
-# 3. 启动；Flyway 自动执行 V1__init.sql
+# 3. 启动；Flyway 自动执行 V1、V2 迁移与 V3 演示种子
 mvn spring-boot:run
 ```
 
@@ -52,8 +56,8 @@ mvn spring-boot:run
 
 ## 数据库迁移
 
-- **唯一来源**：`src/main/resources/db/migration/V1__init.sql`，由 Flyway 管理。
-- `database/schema.sql` 是同源只读快照，仅供阅读/DBA 审阅，**勿手工修改**；结构变更请新增 `V2__*.sql`。
+- **唯一来源**：`src/main/resources/db/migration/`，由 Flyway 管理：V1 建表与种子、V2 操作事件表、V3 演示种子数据（仅本机开发）。
+- `database/schema.sql` 是同源只读快照，仅供阅读/DBA 审阅，**勿手工修改**；结构变更请新增 `V4__*.sql`。
 
 ## 占位账号（仅本机开发）
 
@@ -70,7 +74,7 @@ mvn spring-boot:run
 mvn test
 ```
 
-覆盖：JWT 密钥 fail-fast、token 中 `roles`/`siteId`、过期拒绝；登录成功/失败与参数校验的统一信封。
+覆盖：JWT 密钥 fail-fast、token 中 `roles`/`siteId`、过期拒绝；登录成功/失败与参数校验的统一信封；证件号加解密往返。
 
 ## 安全要求（与项目约束一致）
 

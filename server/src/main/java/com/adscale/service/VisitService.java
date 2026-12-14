@@ -94,6 +94,15 @@ public class VisitService {
         return v;
     }
 
+    /** 邀请码填写模式使用：校验访视存在且属于邀请码绑定的受试者。 */
+    public Visit requireExistsForSubject(String id, String subjectId) {
+        Visit v = visitMapper.selectById(id);
+        if (v == null || !v.getSubjectId().equals(subjectId)) {
+            throw BusinessException.notFound("访视不存在");
+        }
+        return v;
+    }
+
     private int nextVisitNo(String subjectId) {
         Long count = visitMapper.selectCount(new LambdaQueryWrapper<Visit>().eq(Visit::getSubjectId, subjectId));
         return count == null ? 0 : count.intValue();

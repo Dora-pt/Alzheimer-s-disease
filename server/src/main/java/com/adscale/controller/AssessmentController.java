@@ -67,7 +67,7 @@ public class AssessmentController {
 
     @PostMapping("/assessments/{id}/events")
     public ApiResponse<Void> events(@PathVariable String id,
-                                    @Valid @RequestBody List<OperationEventRequest> events) {
+                                    @Valid @RequestBody List<@Valid OperationEventRequest> events) {
         assessmentService.reportEvents(id, events);
         return ApiResponse.ok(null);
     }

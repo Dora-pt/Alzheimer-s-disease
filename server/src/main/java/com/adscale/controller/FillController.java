@@ -52,7 +52,7 @@ public class FillController {
     @PostMapping("/assessments/{assessmentId}/events")
     public ApiResponse<Void> events(@RequestHeader("X-Invite-Code") String code,
                                     @PathVariable String assessmentId,
-                                    @Valid @RequestBody List<OperationEventRequest> events) {
+                                    @Valid @RequestBody List<@Valid OperationEventRequest> events) {
         inviteCodeService.fillEvents(code, assessmentId, events);
         return ApiResponse.ok(null);
     }

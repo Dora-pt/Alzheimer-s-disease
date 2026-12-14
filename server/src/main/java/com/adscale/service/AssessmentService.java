@@ -16,6 +16,7 @@ import com.adscale.mapper.OperationEventMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -93,28 +94,50 @@ public class AssessmentService {
     @Transactional
     public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
         Assessment a = requireOwned(id);
-        checkVersion(a, req.assessmentVersion());
+        Integer expected = req.assessmentVersion();
+        if (expected == null || !a.getVersion().equals(expected)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        // 条件更新抢占版本号，保证并发同版本请求只有一个成功
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, id)
+                .eq(Assessment::getVersion, expected)
+                .set(Assessment::getVersion, expected + 1)
+                .set(Assessment::getUpdatedAt, LocalDateTime.now()));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(id));
+        }
         for (ResponseItem item : req.responses()) {
             upsertItem(id, item);
         }
-        a.setVersion(a.getVersion() + 1);
-        a.setItemDoneCount((int) countDone(id));
-        a.setUpdatedAt(LocalDateTime.now());
-        assessmentMapper.updateById(a);
-        return Map.of("assessmentVersion", a.getVersion());
+        assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, id)
+                .set(Assessment::getItemDoneCount, (int) countDone(id)));
+        return Map.of("assessmentVersion", expected + 1);
     }
 
     @Transactional
     public Map<String, Object> submit(String id, Integer requestVersion) {
         Assessment a = requireOwned(id);
-        checkVersion(a, requestVersion);
+        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        LocalDateTime now = LocalDateTime.now();
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, id)
+                .eq(Assessment::getVersion, requestVersion)
+                .set(Assessment::getVersion, requestVersion + 1)
+                .set(Assessment::getStatus, 2)
+                .set(Assessment::getEndedAt, now)
+                .set(Assessment::getUpdatedAt, now));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(id));
+        }
         a.setStatus(2);
-        a.setEndedAt(LocalDateTime.now());
-        a.setVersion(a.getVersion() + 1);
-        a.setUpdatedAt(LocalDateTime.now());
-        assessmentMapper.updateById(a);
+        a.setEndedAt(now);
+        a.setVersion(requestVersion + 1);
         auditService.recordAccount("assessment", a.getId(), "SUBMIT", null, a);
-        return Map.of("assessmentVersion", a.getVersion());
+        return Map.of("assessmentVersion", requestVersion + 1);
     }
 
     @Transactional
@@ -158,10 +181,12 @@ public class AssessmentService {
         return a;
     }
 
-    private void checkVersion(Assessment a, Integer requestVersion) {
-        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
-            throw BusinessException.versionConflict(a.getVersion());
+    private Integer latestVersion(String id) {
+        Assessment latest = assessmentMapper.selectById(id);
+        if (latest == null) {
+            throw BusinessException.notFound("量表实例不存在");
         }
+        return latest.getVersion();
     }
 
     private void upsertItem(String assessmentId, ResponseItem item) {

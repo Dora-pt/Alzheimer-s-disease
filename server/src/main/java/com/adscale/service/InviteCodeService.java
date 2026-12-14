@@ -19,6 +19,7 @@ import com.adscale.mapper.OperationEventMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -53,8 +54,27 @@ public class InviteCodeService {
 
     @Transactional
     public Map<String, Object> generate(InviteCodeCreateRequest req) {
-        subjectService.requireOwned(req.subjectId());
-        visitService.requireOwned(req.visitId());
+        Subject subject = subjectService.requireOwned(req.subjectId());
+        Visit visit = visitService.requireOwned(req.visitId());
+        if (!subject.getId().equals(visit.getSubjectId())) {
+            throw BusinessException.badRequest("BAD_REQUEST", "访视不属于该受试者");
+        }
+        if (req.fillerType() == null || (req.fillerType() != 1 && req.fillerType() != 2)) {
+            throw BusinessException.badRequest("VALIDATION_FAILED", "fillerType 只能为 1 或 2");
+        }
+        if (req.allowedSections() == null || req.allowedSections().isEmpty()) {
+            throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能为空");
+        }
+        for (String section : req.allowedSections()) {
+            if (section == null || section.isBlank()) {
+                throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
+            }
+            try {
+                scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                throw BusinessException.badRequest("VALIDATION_FAILED", "量表不存在：" + section);
+            }
+        }
         InviteCode ic = new InviteCode();
         ic.setCode(generateCode());
         ic.setSiteId(SecurityUtils.currentSiteId());
@@ -97,7 +117,10 @@ public class InviteCodeService {
 
     public Map<String, Object> validate(String code) {
         InviteCode ic = requireValid(code);
-        Subject s = subjectService.requireOwned(ic.getSubjectId());
+        Subject s = subjectService.requireExists(ic.getSubjectId());
+        if (!ic.getSiteId().equals(s.getSiteId())) {
+            throw BusinessException.inviteCodeInvalid();
+        }
         return Map.of(
                 "subjectName", s.getName(),
                 "subjectNoMasked", SubjectService.mask(s.getSubjectNo()),
@@ -113,6 +136,10 @@ public class InviteCodeService {
         if (!allowed(ic, scaleCode)) {
             throw BusinessException.inviteCodeInvalid();
         }
+        Subject subject = subjectService.requireExists(ic.getSubjectId());
+        if (!ic.getSiteId().equals(subject.getSiteId())) {
+            throw BusinessException.inviteCodeInvalid();
+        }
         Scale scale = scaleService.resolve(scaleCode, null);
         Assessment a = locateOrCreate(ic, scale);
         if (ic.getStatus() == 0) {
@@ -122,7 +149,7 @@ public class InviteCodeService {
             inviteCodeMapper.updateById(ic);
         }
         return Map.of(
-                "subjectName", subjectService.requireOwned(ic.getSubjectId()).getName(),
+                "subjectName", subject.getName(),
                 "scaleDefinition", scale.getDefinition(),
                 "assessmentId", a.getId(),
                 "assessmentVersion", a.getVersion(),
@@ -132,51 +159,58 @@ public class InviteCodeService {
     @Transactional
     public Map<String, Object> fillSave(String code, String assessmentId, ResponseSaveRequest req) {
         InviteCode ic = requireValid(code);
-        Assessment a = assessmentMapper.selectById(assessmentId);
-        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
-            throw BusinessException.notFound("量表实例不存在");
-        }
-        if (!a.getVersion().equals(req.assessmentVersion())) {
+        Assessment a = requireFillAssessment(ic, assessmentId);
+        Integer expected = req.assessmentVersion();
+        if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
+        }
+        // 条件更新抢占版本号，保证并发同版本请求只有一个成功
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, assessmentId)
+                .eq(Assessment::getVersion, expected)
+                .set(Assessment::getVersion, expected + 1)
+                .set(Assessment::getUpdatedAt, LocalDateTime.now()));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(assessmentId));
         }
         for (ResponseItem item : req.responses()) {
             upsertFillItem(assessmentId, item);
         }
-        a.setVersion(a.getVersion() + 1);
-        a.setUpdatedAt(LocalDateTime.now());
-        assessmentMapper.updateById(a);
-        return Map.of("assessmentVersion", a.getVersion());
+        return Map.of("assessmentVersion", expected + 1);
     }
 
     @Transactional
     public Map<String, Object> fillSubmit(String code, String assessmentId, Integer requestVersion) {
         InviteCode ic = requireValid(code);
-        Assessment a = assessmentMapper.selectById(assessmentId);
-        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
-            throw BusinessException.notFound("量表实例不存在");
-        }
-        if (!a.getVersion().equals(requestVersion)) {
+        Assessment a = requireFillAssessment(ic, assessmentId);
+        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
-        a.setStatus(2);
-        a.setEndedAt(LocalDateTime.now());
-        a.setVersion(a.getVersion() + 1);
-        a.setUpdatedAt(LocalDateTime.now());
-        assessmentMapper.updateById(a);
+        LocalDateTime now = LocalDateTime.now();
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, assessmentId)
+                .eq(Assessment::getVersion, requestVersion)
+                .set(Assessment::getVersion, requestVersion + 1)
+                .set(Assessment::getStatus, 2)
+                .set(Assessment::getEndedAt, now)
+                .set(Assessment::getUpdatedAt, now));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(assessmentId));
+        }
         ic.setStatus(2); // 已提交，码失效
-        ic.setUpdatedAt(LocalDateTime.now());
+        ic.setUpdatedAt(now);
         inviteCodeMapper.updateById(ic);
+        a.setStatus(2);
+        a.setEndedAt(now);
+        a.setVersion(requestVersion + 1);
         auditService.recordInvite("assessment", a.getId(), "SUBMIT", ic.getId(), a);
-        return Map.of("assessmentVersion", a.getVersion());
+        return Map.of("assessmentVersion", requestVersion + 1);
     }
 
     @Transactional
     public void fillEvents(String code, String assessmentId, List<OperationEventRequest> events) {
         InviteCode ic = requireValid(code);
-        Assessment a = assessmentMapper.selectById(assessmentId);
-        if (a == null || !a.getInviteCodeId().equals(ic.getId())) {
-            throw BusinessException.notFound("量表实例不存在");
-        }
+        requireFillAssessment(ic, assessmentId);
         for (OperationEventRequest e : events) {
             Long exists = operationEventMapper.selectCount(new LambdaQueryWrapper<OperationEvent>()
                     .eq(OperationEvent::getAssessmentId, assessmentId)
@@ -220,9 +254,14 @@ public class InviteCodeService {
                 .eq(Assessment::getVisitId, ic.getVisitId())
                 .eq(Assessment::getScaleId, scale.getId()));
         if (existing != null) {
+            if (existing.getInviteCodeId() == null) {
+                existing.setInviteCodeId(ic.getId());
+                existing.setUpdatedAt(LocalDateTime.now());
+                assessmentMapper.updateById(existing);
+            }
             return existing;
         }
-        Visit visit = visitService.requireOwned(ic.getVisitId());
+        Visit visit = visitService.requireExistsForSubject(ic.getVisitId(), ic.getSubjectId());
         Assessment a = new Assessment();
         a.setSubjectId(visit.getSubjectId());
         a.setVisitId(ic.getVisitId());
@@ -241,6 +280,22 @@ public class InviteCodeService {
         a.setUpdatedAt(LocalDateTime.now());
         assessmentMapper.insert(a);
         return a;
+    }
+
+    private Assessment requireFillAssessment(InviteCode ic, String assessmentId) {
+        Assessment a = assessmentMapper.selectById(assessmentId);
+        if (a == null || !ic.getId().equals(a.getInviteCodeId())) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        return a;
+    }
+
+    private Integer latestVersion(String assessmentId) {
+        Assessment latest = assessmentMapper.selectById(assessmentId);
+        if (latest == null) {
+            throw BusinessException.notFound("量表实例不存在");
+        }
+        return latest.getVersion();
     }
 
     private List<ItemResponse> draftResponses(String assessmentId) {
