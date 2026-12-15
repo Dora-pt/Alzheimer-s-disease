@@ -43,15 +43,6 @@
           <span class="nav-text">图卡测试</span>
           <span class="nav-tag">BNT</span>
         </router-link>
-
-        <router-link to="/fill" class="nav-item">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3V7z" />
-            <path d="M12 10v4" />
-          </svg>
-          <span class="nav-text">邀请码填写</span>
-          <span class="nav-tag">公开</span>
-        </router-link>
       </nav>
 
       <div class="sidebar-foot">

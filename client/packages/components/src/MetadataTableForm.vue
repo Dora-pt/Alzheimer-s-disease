@@ -34,6 +34,7 @@
                     name="control"
                     :item="cell.itemDef"
                     :value="modelValue[cell.itemDef.code]"
+                    :in-table="true"
                     :update="(value: unknown) => updateAnswer(cell.itemDef!.code, value)"
                   >
                     <span class="missing-control">未提供条目控件</span>
@@ -49,7 +50,37 @@
                   'cell-text': (cell.colspan ?? 1) < 3
                 }"
               >
-                {{ cell.text }}
+                <svg
+                  v-if="isPentagonFigure(cell.text)"
+                  class="cell-figure"
+                  viewBox="0 0 160 104"
+                  role="img"
+                  :aria-label="cell.text"
+                >
+                  <polygon
+                    points="16,44 42,22 66,36 60,64 26,64"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <polygon
+                    points="62,28 98,30 106,62 78,74 56,54"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <template v-else>
+                  <div
+                    v-for="(line, lineIndex) in cellLines(cell.text)"
+                    :key="lineIndex"
+                    :class="{ 'cell-line-lead': lineIndex > 0 && cellLines(cell.text).length > 1 }"
+                  >
+                    {{ line }}
+                  </div>
+                </template>
               </td>
               <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
                 <span
@@ -126,7 +157,12 @@ const emit = defineEmits<{
 }>()
 
 defineSlots<{
-  control(props: { item: ScaleItem; value: unknown; update: (value: unknown) => void }): unknown
+  control(props: {
+    item: ScaleItem
+    value: unknown
+    inTable?: boolean
+    update: (value: unknown) => void
+  }): unknown
 }>()
 
 const itemsByCode = computed(() => {
@@ -169,6 +205,8 @@ const isVisible = (item: ScaleItem) => props.isItemVisible(item)
 const rowHasItem = (row: ViewRow) => row.cells.some((cell) => !!cell.itemDef)
 const isSubhead = (row: ViewRow) =>
   !rowHasItem(row) && (row.cells[0]?.colspan ?? 1) <= 2
+const cellLines = (text: string) => text.split('\n')
+const isPentagonFigure = (text: string) => text.startsWith('（图示：')
 </script>
 
 <style scoped>
@@ -193,8 +231,8 @@ const isSubhead = (row: ViewRow) =>
 
 .metadata-table th,
 .metadata-table td {
-  padding: 9px 12px;
-  border: 1px solid #98a4a6;
+  padding: 7px 10px;
+  border: 1px solid #6c7779;
   vertical-align: middle;
   text-align: left;
   font-weight: 400;
@@ -205,33 +243,23 @@ const isSubhead = (row: ViewRow) =>
   position: sticky;
   top: 0;
   z-index: 2;
-  height: 40px;
-  background: #f0f5f3;
-  color: #123f3a;
-  font-family: var(--font-ui, sans-serif);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  height: 38px;
+  background: #fff;
+  color: #1a2523;
+  font-family: var(--font-serif, serif);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
   text-align: center;
 }
 
-.metadata-table tbody tr:hover td {
-  background: #fbfcfb;
-}
-
 .metadata-table tbody tr.row-subhead td {
-  background: #f1f6f4;
-  color: #24524c;
-  font-weight: 700;
-}
-
-.metadata-table tbody tr.row-subhead:hover td {
-  background: #ecf3f0;
+  font-weight: 400;
 }
 
 .cell-code {
   width: 8%;
-  color: #33413d;
+  color: #1a2523;
   text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -243,11 +271,26 @@ const isSubhead = (row: ViewRow) =>
 }
 
 .cell-note {
-  padding: 10px 14px;
-  background: #f7f9f8;
-  color: #47544f;
-  font-size: 0.94em;
+  padding: 8px 12px;
+  background: #fff;
+  color: #1a2523;
+  font-size: inherit;
   line-height: 1.7;
+}
+
+.cell-line-lead {
+  margin-top: 4px;
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.cell-figure {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  color: #1a2523;
 }
 
 .cell-empty {
@@ -267,16 +310,16 @@ const isSubhead = (row: ViewRow) =>
   background: #fff;
 }
 
-/* 去掉左右内边距，让「正确 / 错误」两个选项与表头列严格对齐 */
+/* 去掉内边距，让「1 / 0」选项格与表头列严格对齐 */
 .cell-control:has(.radio-group) {
-  padding-left: 0;
-  padding-right: 0;
+  padding: 0;
 }
 
 .cell-inner {
   display: flex;
   align-items: center;
   gap: 6px;
+  height: 100%;
 }
 
 .cell-inner :deep(.options) {

@@ -109,9 +109,9 @@
           {{ submitting ? '登录中…' : '登 录' }}
         </button>
 
-        <div class="entry-sep"><span>受邀填写</span></div>
+        <div class="entry-sep"><span>受试者 / 家属填写</span></div>
         <router-link to="/fill" class="btn btn-secondary btn-lg fill-entry">
-          使用邀请码进入填写
+          输入邀请码
         </router-link>
       </form>
 

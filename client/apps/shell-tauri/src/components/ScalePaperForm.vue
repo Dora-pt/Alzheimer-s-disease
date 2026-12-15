@@ -23,11 +23,12 @@
       :show-score-placeholder="!readonly"
       @update:model-value="emit('update:modelValue', $event)"
     >
-      <template #control="{ item, value, update }">
+      <template #control="{ item, value, update, inTable }">
         <ItemControl
           :item="item"
           :model-value="value"
           :disabled="readonly"
+          :variant="inTable ? 'paper-table' : 'default'"
           @update:model-value="update"
         />
       </template>

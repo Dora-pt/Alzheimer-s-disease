@@ -287,7 +287,7 @@
           <section v-if="selectedVisit" class="panel">
             <div class="panel-head">
               <h3 class="panel-title">邀请码</h3>
-              <span class="panel-hint">受邀者在「邀请码填写」页凭码作答，无需登录</span>
+              <span class="panel-hint">受邀者在登录页点「输入邀请码」凭码作答，无需账号</span>
             </div>
 
             <form class="invite-form" @submit.prevent="generateInvite">
@@ -341,7 +341,7 @@
 
             <div v-if="createdInvite" class="created-invite">
               <div>
-                <p class="created-label">新邀请码（仅本次展示，请转交受邀者）</p>
+                <p class="created-label">新邀请码（仅本次展示；请受邀者在登录页点「输入邀请码」后输入）</p>
                 <strong class="created-code">{{ createdInvite.code }}</strong>
                 <p class="created-exp">
                   有效期至 {{ formatDateTime(createdInvite.expiresAt) }}

@@ -1,5 +1,9 @@
 <template>
-  <div v-if="item.type === 'radio'" class="options radio-group">
+  <div
+    v-if="item.type === 'radio'"
+    class="options radio-group"
+    :class="{ 'paper-radio': variant === 'paper-table' }"
+  >
     <label
       v-for="option in item.options ?? []"
       :key="option.code"
@@ -11,10 +15,16 @@
         :name="item.code"
         :checked="modelValue === option.code"
         :disabled="disabled"
+        :aria-label="option.label"
         @change="emit('update:modelValue', option.code)"
       />
-      <span class="mark" aria-hidden="true" />
-      <span class="option-label">{{ option.label }}</span>
+      <template v-if="variant === 'paper-table'">
+        <span class="paper-digit">{{ option.score ?? option.label }}</span>
+      </template>
+      <template v-else>
+        <span class="mark" aria-hidden="true" />
+        <span class="option-label">{{ option.label }}</span>
+      </template>
     </label>
   </div>
 
@@ -136,8 +146,9 @@ const props = withDefaults(
     item: ScaleItem
     modelValue: unknown
     disabled?: boolean
+    variant?: 'default' | 'paper-table'
   }>(),
-  { disabled: false }
+  { disabled: false, variant: 'default' }
 )
 
 const emit = defineEmits<{
@@ -289,6 +300,48 @@ const timerDuration = computed(() => {
 .radio-group .option {
   flex: none;
   min-width: 78px;
+}
+
+/* 纸质表格版式：与 PDF 一致，格内只印分值 1 / 0，整格可点选 */
+.radio-group.paper-radio {
+  width: 100%;
+  height: 100%;
+  justify-items: stretch;
+}
+
+.paper-radio .option {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1a2523;
+  font-family: var(--font-serif, serif);
+  font-size: var(--paper-font, 15px);
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.paper-radio .option + .option {
+  border-left: 1px solid #6c7779;
+}
+
+.paper-radio .option:hover {
+  background: rgba(20, 149, 138, 0.06);
+}
+
+.paper-radio .option.checked {
+  background: rgba(20, 149, 138, 0.14);
+  color: #0d4f48;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--brand-600);
+}
+
+.paper-radio .option:has(input:focus-visible) {
+  outline-offset: -3px;
 }
 
 .checkbox-group .option {

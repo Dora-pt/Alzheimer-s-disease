@@ -36,9 +36,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
-const props = withDefaults(defineProps<{ durationSec?: number }>(), { durationSec: 20 })
+const props = withDefaults(
+  defineProps<{ durationSec?: number; autoStart?: boolean }>(),
+  { durationSec: 20, autoStart: false }
+)
 const emit = defineEmits<{
   (e: 'update:modelValue', elapsedSec: number): void
   (e: 'done', payload: { elapsedSec: number; timedOut: boolean }): void
@@ -123,6 +126,10 @@ const reset = () => {
   now.value = 0
   emitElapsed(0)
 }
+
+onMounted(() => {
+  if (props.autoStart) start()
+})
 
 onUnmounted(stopLoop)
 </script>
