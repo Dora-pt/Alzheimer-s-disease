@@ -15,7 +15,7 @@
           </svg>
         </span>
         <div class="brand-text">
-          <strong>认知评估平台</strong>
+          <strong>老年痴呆症<br class="brand-break" />量表输入系统</strong>
           <span>量表填写</span>
         </div>
       </div>
@@ -371,6 +371,10 @@ const backToCode = () => {
   color: var(--ink-400);
 }
 
+.brand-break {
+  display: none;
+}
+
 .staff-link {
   padding: 8px 16px;
   border: 1px solid var(--line-strong);
@@ -563,6 +567,9 @@ const backToCode = () => {
 @media (max-width: 640px) {
   .fill-top {
     padding: 14px 16px;
+  }
+  .brand-break {
+    display: inline;
   }
   .brand-text span {
     display: none;

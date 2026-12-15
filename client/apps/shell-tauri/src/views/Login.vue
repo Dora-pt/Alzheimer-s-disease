@@ -15,7 +15,7 @@
           </svg>
         </span>
         <div class="brand-name">
-          <strong>认知评估平台</strong>
+          <strong>老年痴呆症量表输入系统</strong>
           <span>Cognitive Assessment</span>
         </div>
       </header>

@@ -1,0 +1,1648 @@
+{
+  "scaleCode": "H5-BNT",
+  "name": "波士顿命名测验",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 90,
+  "scoreRange": {
+    "min": 0,
+    "max": 30
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "bnt",
+      "title": "波士顿命名（30 张图卡）",
+      "instruction": "指导语：“我现在给你看一些图片，请你告诉我这些图片是什么”。未能答出时给予语义提示（如「这是植物，还有别的名称没有？」）；仍不能回答则依次说出三个答案供受试者选择。每张图卡限时 20 秒；如实记录每个答案（答对=√，答错=X）。刺激图卡从受控本地目录加载，不入库、不进入导出与仓库。",
+      "items": [
+        {
+          "code": "BNT.02.NAM",
+          "label": "图卡 2「树」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.02.CUE",
+          "label": "图卡 2「树」· 提示后命名（提示：植物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.02.CHO",
+          "label": "图卡 2「树」· 三选一辨认（桃花 / 树 / 烟花）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.03.NAM",
+          "label": "图卡 3「笔」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.03.CUE",
+          "label": "图卡 3「笔」· 提示后命名（提示：用来书写）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.03.CHO",
+          "label": "图卡 3「笔」· 三选一辨认（吸管 / 原珠笔 / 笔）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.06.NAM",
+          "label": "图卡 6「剪刀」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.06.CUE",
+          "label": "图卡 6「剪刀」· 提示后命名（提示：工具）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.06.CHO",
+          "label": "图卡 6「剪刀」· 三选一辨认（剪刀 / 钳 / 匙羮）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.08.NAM",
+          "label": "图卡 8「花」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.08.CUE",
+          "label": "图卡 8「花」· 提示后命名（提示：植物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.08.CHO",
+          "label": "图卡 8「花」· 三选一辨认（蔬菜 / 草帽 / 花）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.09.NAM",
+          "label": "图卡 9「锯子」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.09.CUE",
+          "label": "图卡 9「锯子」· 提示后命名（提示：木工器材）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.09.CHO",
+          "label": "图卡 9「锯子」· 三选一辨认（机关枪 / 锯子 / 刀）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.12.NAM",
+          "label": "图卡 12「扫把」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.12.CUE",
+          "label": "图卡 12「扫把」· 提示后命名（提示：用来清洁）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.12.CHO",
+          "label": "图卡 12「扫把」· 三选一辨认（拖布 / 毛笔 / 扫把）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.14.NAM",
+          "label": "图卡 14「冬菇」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.14.CUE",
+          "label": "图卡 14「冬菇」· 提示后命名（提示：食物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.14.CHO",
+          "label": "图卡 14「冬菇」· 三选一辨认（冬菇 / 花菜 / 雨伞）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.15.NAM",
+          "label": "图卡 15「衣架」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.15.CUE",
+          "label": "图卡 15「衣架」· 提示后命名（提示：衣柜内有）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.15.CHO",
+          "label": "图卡 15「衣架」· 三选一辨认（屋顶 / 衣架 / 勾）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.16.NAM",
+          "label": "图卡 16「轮椅」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.16.CUE",
+          "label": "图卡 16「轮椅」· 提示后命名（提示：病人用）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.16.CHO",
+          "label": "图卡 16「轮椅」· 三选一辨认（大班椅 / 手推车 / 轮椅）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.17.NAM",
+          "label": "图卡 17「骆驼」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.17.CUE",
+          "label": "图卡 17「骆驼」· 提示后命名（提示：动物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.17.CHO",
+          "label": "图卡 17「骆驼」· 三选一辨认（骆驼 / 山 / 牛）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.21.NAM",
+          "label": "图卡 21「羽毛球拍」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.21.CUE",
+          "label": "图卡 21「羽毛球拍」· 提示后命名（提示：运动用品）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.21.CHO",
+          "label": "图卡 21「羽毛球拍」· 三选一辨认（乒乓球拍 / 羽毛球拍 / 镜子）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.22.NAM",
+          "label": "图卡 22「蜗牛」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.22.CUE",
+          "label": "图卡 22「蜗牛」· 提示后命名（提示：动物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.22.CHO",
+          "label": "图卡 22「蜗牛」· 三选一辨认（蜗牛 / 鱿鱼 / 蚬xian）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.24.NAM",
+          "label": "图卡 24「海马」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.24.CUE",
+          "label": "图卡 24「海马」· 提示后命名（提示：海洋生物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.24.CHO",
+          "label": "图卡 24「海马」· 三选一辨认（勾 / 鲍鱼 / 海马）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.25.NAM",
+          "label": "图卡 25「飞标」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.25.CUE",
+          "label": "图卡 25「飞标」· 提示后命名（提示：用来投掷）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.25.CHO",
+          "label": "图卡 25「飞标」· 三选一辨认（标靶 / 飞标 / 火箭）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.30.NAM",
+          "label": "图卡 30「口琴」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.30.CUE",
+          "label": "图卡 30「口琴」· 提示后命名（提示：乐器）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.30.CHO",
+          "label": "图卡 30「口琴」· 三选一辨认（口琴 / 冷气机 / 笛子）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.31.NAM",
+          "label": "图卡 31「犀牛」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.31.CUE",
+          "label": "图卡 31「犀牛」· 提示后命名（提示：动物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.31.CHO",
+          "label": "图卡 31「犀牛」· 三选一辨认（罐头刀 / 河马 / 犀牛）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.33.NAM",
+          "label": "图卡 33「冰屋」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.33.CUE",
+          "label": "图卡 33「冰屋」· 提示后命名（提示：用来居住）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.33.CHO",
+          "label": "图卡 33「冰屋」· 三选一辨认（冰屋 / 草房 / 坟墓）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.36.NAM",
+          "label": "图卡 36「仙人掌」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.36.CUE",
+          "label": "图卡 36「仙人掌」· 提示后命名（提示：植物）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.36.CHO",
+          "label": "图卡 36「仙人掌」· 三选一辨认（铁树 / 仙人掌 / 叉）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.37.NAM",
+          "label": "图卡 37「扶手电梯」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.37.CUE",
+          "label": "图卡 37「扶手电梯」· 提示后命名（提示：上下用）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.37.CHO",
+          "label": "图卡 37「扶手电梯」· 三选一辨认（切片面包 / 滑梯 / 扶手电梯）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.38.NAM",
+          "label": "图卡 38「竖琴」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.38.CUE",
+          "label": "图卡 38「竖琴」· 提示后命名（提示：乐器）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.38.CHO",
+          "label": "图卡 38「竖琴」· 三选一辨认（竖琴 / 落地灯 / 钢琴）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.42.NAM",
+          "label": "图卡 42「听诊器」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.42.CUE",
+          "label": "图卡 42「听诊器」· 提示后命名（提示：医生用）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.42.CHO",
+          "label": "图卡 42「听诊器」· 三选一辨认（耳筒 / 听诊器 / 血压计）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.43.NAM",
+          "label": "图卡 43「金字塔」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.43.CUE",
+          "label": "图卡 43「金字塔」· 提示后命名（提示：在埃及找到）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.43.CHO",
+          "label": "图卡 43「金字塔」· 三选一辨认（粽子 / 狮身人面像 / 金字塔）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.46.NAM",
+          "label": "图卡 46「漏斗」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.46.CUE",
+          "label": "图卡 46「漏斗」· 提示后命名（提示：倒水）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.46.CHO",
+          "label": "图卡 46「漏斗」· 三选一辨认（漏斗 / 雪糕筒 / 泵）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.47.NAM",
+          "label": "图卡 47「手风琴」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.47.CUE",
+          "label": "图卡 47「手风琴」· 提示后命名（提示：乐器）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.47.CHO",
+          "label": "图卡 47「手风琴」· 三选一辨认（口琴 / 手风琴 / 百叶窗）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.50.NAM",
+          "label": "图卡 50「圆规」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.50.CUE",
+          "label": "图卡 50「圆规」· 提示后命名（提示：绘画）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.50.CHO",
+          "label": "图卡 50「圆规」· 三选一辨认（药棉钳 / 尺子 / 圆规）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.52.NAM",
+          "label": "图卡 52「三脚架」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.52.CUE",
+          "label": "图卡 52「三脚架」· 提示后命名（提示：摄影用）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.52.CHO",
+          "label": "图卡 52「三脚架」· 三选一辨认（三脚架 / 机械手臂 / 画架）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.54.NAM",
+          "label": "图卡 54「钳」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.54.CUE",
+          "label": "图卡 54「钳」· 提示后命名（提示：用具）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.54.CHO",
+          "label": "图卡 54「钳」· 三选一辨认（锅铲 / 钳 / 独木舟）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.57.NAM",
+          "label": "图卡 57「花棚」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.57.CUE",
+          "label": "图卡 57「花棚」· 提示后命名（提示：公园有）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.57.CHO",
+          "label": "图卡 57「花棚」· 三选一辨认（棚架 / 垃圾筒 / 网）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.59.NAM",
+          "label": "图卡 59「量角器」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.59.CUE",
+          "label": "图卡 59「量角器」· 提示后命名（提示：文具）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.59.CHO",
+          "label": "图卡 59「量角器」· 三选一辨认（磅称 / 三角尺 / 量角器）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.60.NAM",
+          "label": "图卡 60「算盘」· 自发命名",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.60.CUE",
+          "label": "图卡 60「算盘」· 提示后命名（提示：计数用）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "BNT.60.CHO",
+          "label": "图卡 60「算盘」· 三选一辨认（计算器 / 算盘 / 门帘）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "总分 0–30：每张图卡 20 s 内正确命名计 1 分（自发命名或语义提示后命名正确均给分，语音提示与三选一辨认不计分）。本定义按原表逐卡记录自发命名（NAM）、提示后命名（CUE）、三选一辨认（CHO）三项，共 30 × 3 = 90 项。界值按学历分档（初中 19 / 高中 21 / 大学 22，小于等于节点为异常），属学历分组，当前 norms 不支持，故 mode=none，一期只记录、不计算、不显示界值。"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "scaleCode": "H8-MES",
+  "name": "记忆与执行功能量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 12,
+  "scoreRange": {
+    "min": 0,
+    "max": 100
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "mes_main",
+      "title": "记忆与执行功能量表（MES）",
+      "instruction": "第 1 题读出句子（不给受试者看），一口气读完、不中途回答提问；第 3 次回忆结束时告知「请把它记住，等会儿要请你回忆」。第 1、4、7 题句子相同，方括号内为 10 个要点，每个要点完全正确得 1 分、满分 10 分，要点次序颠倒不扣分：[李][小明]有[2只][灰色]的[小狗]，住在[永安][县][河西][镇][58号]。第 2 题正确举例 1 个得 1 分，满分 10 分。第 3、6 题满分 10 分，每个错误扣 1 分、扣完为止，并记录用时。第 5 题动作要领（不要读给受试者听）：①拇指连续接触另 4 指指尖；②拇指夹在食指和中指间——剪刀状；③手卷起来放在眼前——同侧耳朵上——嘴前；④划十字；⑤攥拳—掌缘—手平放；2 分=第一次动作正确，1 分=第 2 次动作正确，0 分=两次都不正确（右手、左手各 10 分）。",
+      "items": [
+        {
+          "code": "MES.N1",
+          "label": "第 1 题 即时回忆 N1（第 1 次）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.N2",
+          "label": "第 1 题 即时回忆 N2（第 2 次）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.N3",
+          "label": "第 1 题 即时回忆 N3（第 3 次）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.FLU",
+          "label": "第 2 题 流畅性：列举「厨房里有的东西」（30 秒）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.TAP1",
+          "label": "第 3 题 扣指（1）矛盾刺激（我敲二次，你敲一次；我敲一次，你敲二次）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.TAP1.SEC",
+          "label": "第 3 题 扣指（1）用时",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "MES.REC4",
+          "label": "第 4 题 短延迟回忆（第 4 次回忆，不再复述）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.HAND.R",
+          "label": "第 5 题 手指结构 右手（5 个动作）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.HAND.L",
+          "label": "第 5 题 手指结构 左手（5 个动作）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.TAP2",
+          "label": "第 6 题 扣指（2）敲-不敲（我敲一次，你也敲一次；我敲二次，你不敲）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        },
+        {
+          "code": "MES.TAP2.SEC",
+          "label": "第 6 题 扣指（2）用时",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 999,
+          "decimals": 0,
+          "unit": "秒"
+        },
+        {
+          "code": "MES.REC5",
+          "label": "第 7 题 长延迟回忆（第 5 次回忆）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "分"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "总分 0–100，由评定者按纸面评分规则逐项记入（第 1 题 30 + 第 2 题 10 + 第 3 题 10 + 第 4 题 10 + 第 5 题 20 + 第 6 题 10 + 第 7 题 10）；一期只保存、不计算，故 mode=none。界值：所有教育程度 75 分（操作说明 H8 原文）。"
+  }
+}

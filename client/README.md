@@ -1,4 +1,4 @@
-# 认知评估系统前端骨架（Tauri v0.2）
+# 老年痴呆症量表输入系统前端骨架（Tauri v0.2）
 
 Windows 桌面客户端骨架：Tauri v2 + Vue 3 + TypeScript + Vite，pnpm workspace。
 
@@ -6,7 +6,7 @@ Windows 桌面客户端骨架：Tauri v2 + Vue 3 + TypeScript + Vite，pnpm work
 
 ```
 apps/shell-tauri       桌面壳（Tauri v2 + Vue 应用）
-packages/renderer      元数据严格校验器（对齐《量表元数据规范 v1.5》）
+packages/renderer      元数据严格校验器（对齐《量表元数据规范 v1.8》）
 packages/components    图卡、计时、字号切换组件
 ```
 
