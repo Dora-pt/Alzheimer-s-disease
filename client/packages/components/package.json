@@ -1,7 +1,7 @@
 {
   "name": "@r4/components",
 
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "exports": {
     ".": {
@@ -15,6 +15,7 @@
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@r4/renderer": "workspace:*",
     "vue": "^3.5.46"
   },
   "devDependencies": {

@@ -249,6 +249,9 @@ importers:
 
   packages/components:
     dependencies:
+      '@r4/renderer':
+        specifier: workspace:*
+        version: link:../renderer
       vue:
         specifier: ^3.5.46
         version: 3.5.47(typescript@6.0.3)
