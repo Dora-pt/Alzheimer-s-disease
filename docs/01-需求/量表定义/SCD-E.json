@@ -1,0 +1,1208 @@
+{
+  "scaleCode": "SCD-E",
+  "name": "主观认知下降结构性问卷",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 54,
+  "filler": 4,
+  "sections": [
+    {
+      "code": "screen",
+      "title": "E1 初筛：自觉存在问题的方面",
+      "instruction": "受访者需即刻回答，逐项勾选；本组仅作访谈引导，不计分。",
+      "items": [
+        {
+          "code": "SCD.E1",
+          "label": "记忆力",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.E2",
+          "label": "语言 / 找词困难",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.E3",
+          "label": "组织能力 / 计划能力",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.E4",
+          "label": "注意力 / 专心",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.E5",
+          "label": "其他认知功能方面",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "subject_interview",
+      "title": "E2 受试者结构性访谈",
+      "instruction": "主要问题 1–5 回答“是”时追加 A–E 子问；主问题改为“否”时子问隐藏并清空（VR-04）。A–E 的编码值 0/1 供二期结构化判读，一期不计算。",
+      "items": [
+        {
+          "code": "SCD.EI.1",
+          "label": "你是否觉得你的记性变差了？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.EI.1.A",
+          "label": "如果是，你是否会担心？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.1 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.1.B",
+          "label": "如果是，你觉得什么时候情况变差的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "近 6 个月-2 年",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "超过 5 年",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.1 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.1.C",
+          "label": "如果是，你是否觉得这方面表现得比同龄人差？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.1 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.1.D",
+          "label": "如果是，你是否因为这些问题看过医生，或同医生谈过（来记忆门诊之前）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.1 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.1.E",
+          "label": "如果是，你第一次跟医生谈这些问题是什么时候？",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "月",
+          "allowNA": true,
+          "showIf": "SCD.EI.1 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.2",
+          "label": "你是否比以前更频繁地寻找合适的词？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.EI.2.A",
+          "label": "如果是，你是否会担心？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.2 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.2.B",
+          "label": "如果是，你觉得什么时候情况变差的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "近 6 个月-2 年",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "超过 5 年",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.2 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.2.C",
+          "label": "如果是，你是否觉得这方面表现得比同龄人差？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.2 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.2.D",
+          "label": "如果是，你是否因为这些问题看过医生，或同医生谈过（来记忆门诊之前）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.2 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.2.E",
+          "label": "如果是，你第一次跟医生谈这些问题是什么时候？",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "月",
+          "allowNA": true,
+          "showIf": "SCD.EI.2 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.3",
+          "label": "你是否感觉在做计划或有序地安排事情时越来越困难？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.EI.3.A",
+          "label": "如果是，你是否会担心？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.3 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.3.B",
+          "label": "如果是，你觉得什么时候情况变差的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "近 6 个月-2 年",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "超过 5 年",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.3 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.3.C",
+          "label": "如果是，你是否觉得这方面表现得比同龄人差？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.3 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.3.D",
+          "label": "如果是，你是否因为这些问题看过医生，或同医生谈过（来记忆门诊之前）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.3 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.3.E",
+          "label": "如果是，你第一次跟医生谈这些问题是什么时候？",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "月",
+          "allowNA": true,
+          "showIf": "SCD.EI.3 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.4",
+          "label": "如果你不专心做一件事情，是否比以前更容易犯错？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.EI.4.A",
+          "label": "如果是，你是否会担心？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.4 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.4.B",
+          "label": "如果是，你觉得什么时候情况变差的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "近 6 个月-2 年",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "超过 5 年",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.4 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.4.C",
+          "label": "如果是，你是否觉得这方面表现得比同龄人差？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.4 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.4.D",
+          "label": "如果是，你是否因为这些问题看过医生，或同医生谈过（来记忆门诊之前）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.4 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.4.E",
+          "label": "如果是，你第一次跟医生谈这些问题是什么时候？",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "月",
+          "allowNA": true,
+          "showIf": "SCD.EI.4 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5",
+          "label": "你是否意识到其他认知方面的问题？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.EI.5.A",
+          "label": "如果是，你是否会担心？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.5 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5.B",
+          "label": "如果是，你觉得什么时候情况变差的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "近 6 个月-2 年",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "超过 5 年",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.5 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5.C",
+          "label": "如果是，你是否觉得这方面表现得比同龄人差？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.5 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5.D",
+          "label": "如果是，你是否因为这些问题看过医生，或同医生谈过（来记忆门诊之前）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.EI.5 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5.E",
+          "label": "如果是，你第一次跟医生谈这些问题是什么时候？",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "月",
+          "allowNA": true,
+          "showIf": "SCD.EI.5 == 'Y'"
+        },
+        {
+          "code": "SCD.EI.5.T",
+          "label": "是哪些方面？",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.EI.5 == 'Y'"
+        }
+      ]
+    },
+    {
+      "code": "informant",
+      "title": "E3 知情者观察到的下降",
+      "instruction": "知情者可当着受访者的面回答；告知“无知情者”或“受访者不希望知情者提供信息”时，其余条目隐藏。",
+      "items": [
+        {
+          "code": "SCD.IN.0",
+          "label": "知情者情况",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "有知情者",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "无知情者",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "受访者不希望知情者提供信息",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.IN.1",
+          "label": "提供信息的知情者身份（只可选一个）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "配偶",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "孩子",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "兄弟姐妹",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "朋友",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "其他",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q1",
+          "label": "你是否觉得受访者的记性变差了？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q1.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q1 == 'Y'"
+        },
+        {
+          "code": "SCD.IN.Q2",
+          "label": "受访者是否比以前要找词困难？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q2.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q2 == 'Y'"
+        },
+        {
+          "code": "SCD.IN.Q3",
+          "label": "受访者是否越来越难做计划、有序安排事情？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q3.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q3 == 'Y'"
+        },
+        {
+          "code": "SCD.IN.Q4",
+          "label": "如果受访者不专心做一件事情，是否比以前更容易犯错？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q4.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q4 == 'Y'"
+        },
+        {
+          "code": "SCD.IN.Q5",
+          "label": "受访者在其他认知方面是否变差？是哪些方面？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q5.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q5 == 'Y'"
+        },
+        {
+          "code": "SCD.IN.Q6",
+          "label": "受访者行为或性格是否有变化？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.0 == '1'"
+        },
+        {
+          "code": "SCD.IN.Q6.A",
+          "label": "减退是从什么时候开始的？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "近 6 个月内",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "6 个月-2 年前",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "2-5 年内",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "5 年前",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "不清楚",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.IN.Q6 == 'Y'"
+        }
+      ]
+    },
+    {
+      "code": "additional",
+      "title": "E4 附加信息",
+      "items": [
+        {
+          "code": "SCD.AD.1",
+          "label": "是否存在其他已知导致认知障碍的病因？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.AD.2",
+          "label": "认知表现是否存在明显波动？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.AD.3",
+          "label": "认知主诉的出现形式",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "突然的",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "不知道",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "慢性的",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.AD.4",
+          "label": "认知损害的进展特点",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "迅速",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "不知道",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "缓慢",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "阶梯式",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "不评分。A 子问 0/1、B 与知情者 A 的 1–5 为结构化判读用编码，二期如启用判读规则再定义；一期只保存原始作答与 NA 标记。"
+  }
+}

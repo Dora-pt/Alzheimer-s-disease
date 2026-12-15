@@ -1,0 +1,1909 @@
+{
+  "scaleCode": "CDR",
+  "name": "临床痴呆评定量表",
+  "version": "0.1",
+  "status": "active",
+  "category": 5,
+  "batch": 1,
+  "itemCount": 96,
+  "scoreRange": {
+    "min": 0,
+    "max": 3
+  },
+  "filler": 3,
+  "sections": [
+    {
+      "code": "informant_memory",
+      "title": "知情者访谈 · 记忆",
+      "items": [
+        {
+          "code": "CDR.IM.01",
+          "label": "他/她有记忆或思维的问题吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.02",
+          "label": "假如是，这个问题是经常的吗（而不是偶尔出现）？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "CDR.IM.01 == 'Y'"
+        },
+        {
+          "code": "CDR.IM.03",
+          "label": "他/她能回忆起最近发生的事情吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.04",
+          "label": "他/她能记住短的购物清单吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.05",
+          "label": "在过去的一年中他/她记忆力有减退吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.06",
+          "label": "他/她的记忆状况是否几年前就严重到妨碍日常活动（或退休前活动）了？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.07",
+          "label": "他/她会完全忘记几周内的大事吗（如来访、出行、婚礼）？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "通常",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.08",
+          "label": "他/她经常忘记重要事情的确切细节吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "通常",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.09",
+          "label": "他/她经常完全忘记很早以前的重要事情吗（生日、结婚日期、就业单位）？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "通常",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IM.10",
+          "label": "一周以内的事件（地点、起止时间、参加者、如何到达）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.11",
+          "label": "一月以内的事件（地点、起止时间、参加者、如何到达）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.12",
+          "label": "他/她是什么时候出生的？",
+          "type": "date",
+          "required": true
+        },
+        {
+          "code": "CDR.IM.13",
+          "label": "他/她在什么地方出生的（省、市/县）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.14",
+          "label": "他/她最后就读的学校名称",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.15",
+          "label": "学校地点",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.16",
+          "label": "年级",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.17",
+          "label": "他/她主要的工作是什么（如无，配偶的主要工作）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.18",
+          "label": "他/她最后的主要工作是什么（如无，配偶的最后主要工作）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IM.19",
+          "label": "他/她（或配偶）何时退休、为什么",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "informant_orientation",
+      "title": "知情者访谈 · 定向力",
+      "items": [
+        {
+          "code": "CDR.IO.01",
+          "label": "当月日期",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.02",
+          "label": "月份",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.03",
+          "label": "年份",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.04",
+          "label": "星期几",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.05",
+          "label": "他/她判断时间关系有困难吗（过去互相关联的事情）？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.06",
+          "label": "在熟悉的街区能找到想去的地方",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.07",
+          "label": "在居住区以外能从一个地方到另一个地方",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IO.08",
+          "label": "在室内能找到想去的地方",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "informant_judgment",
+      "title": "知情者访谈 · 判断与解决问题",
+      "items": [
+        {
+          "code": "CDR.IJ.01",
+          "label": "总体评定他/她解决问题的能力",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "和以前一样好",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "不如以前好",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "一般",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "差",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "根本没有能力",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IJ.02",
+          "label": "处理少量钱财的能力（换零钱、找零钱）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "没有丧失",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有些丧失",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "严重丧失",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IJ.03",
+          "label": "处理复杂财务或生意交易的能力（收支平衡、付费）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "没有丧失",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有些丧失",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "严重丧失",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IJ.04",
+          "label": "处理家庭紧急情况的能力（水管渗漏、着火）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "和以前一样好",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "因为思维障碍不如以前好",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "严重丧失",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "由于其它原因不如以前好",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IJ.05",
+          "label": "能理解所处境况或别人对某一问题的解释吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IJ.06",
+          "label": "在社交场合或与他人交往时，行为适当吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "informant_social",
+      "title": "知情者访谈 · 社会活动",
+      "items": [
+        {
+          "code": "CDR.IS.01",
+          "label": "他/她仍在工作吗？（是→跳至第 3 题；不适用→跳至第 4 题）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不适用",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.02",
+          "label": "记忆或思维障碍是他/她决定退休的原因吗？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ],
+          "showIf": "CDR.IS.01 == '2'"
+        },
+        {
+          "code": "CDR.IS.03",
+          "label": "因为记忆或思维障碍，他/她在工作中有明显困难吗？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "无或很少",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "通常",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ],
+          "showIf": "CDR.IS.01 == '1'"
+        },
+        {
+          "code": "CDR.IS.04",
+          "label": "他/她过去骑自行车吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.05",
+          "label": "他/她现在骑自行车吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.06",
+          "label": "如果否，是否因为记忆力或思维问题？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "CDR.IS.05 == '2'"
+        },
+        {
+          "code": "CDR.IS.07",
+          "label": "假如仍坚持骑自行车，是否会因为思维能力不佳而出现问题或危险？",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "是",
+              "score": 0
+            }
+          ],
+          "showIf": "CDR.IS.05 == '1'"
+        },
+        {
+          "code": "CDR.IS.08",
+          "label": "能独立购买需要的东西吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "总是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时（购买有限数量、重复购买或忘记所需物品）",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少或从来不（每次购物均需陪同）",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.09",
+          "label": "在家庭以外能独立进行活动吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "总是（有意义的参加活动）",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有时（有限地或常规活动）",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "很少或从来不（没有帮助一般不能进行）",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "不详",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.10",
+          "label": "是否经常被带去参加家庭以外的社会活动？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.11",
+          "label": "不经意的观察会觉得他/她的行为异常吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.12",
+          "label": "他/她能很好地参加社交活动吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IS.13",
+          "label": "以上信息是否足以评定社会活动缺损程度？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "informant_home",
+      "title": "知情者访谈 · 家务与业余爱好",
+      "items": [
+        {
+          "code": "CDR.IH.01",
+          "label": "做家务的能力出现了什么变化",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IH.02",
+          "label": "还能把哪些事情做好",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IH.03",
+          "label": "从事业余爱好的能力有什么改变",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IH.04",
+          "label": "还能把哪些爱好的事情做好",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IH.05",
+          "label": "哪些家务和爱好再也无法做好",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.IH.06",
+          "label": "评定做家务的能力（第 4 题）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "没有丧失",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "部分丧失",
+              "score": 0.5
+            },
+            {
+              "code": "3",
+              "label": "严重丧失",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "code": "CDR.IH.07",
+          "label": "做家务的能力以下哪个答案最合适（第 5 题）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "在日常活动中功能正常",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "能进行日常活动，但达不到既往水平",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "能独立完成某些活动（吸尘器、做简单的饭）",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "仅能从事有限的活动（指导下洗盘子、摆碗筷）",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "缺乏有意义的功能（严密指导下可铺床）",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.IH.08",
+          "label": "以上信息是否足以评定家务与爱好损害程度？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "informant_selfcare",
+      "title": "知情者访谈 · 个人生活自理",
+      "items": [
+        {
+          "code": "CDR.IC.01",
+          "label": "穿衣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "独立完成",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有时系错扣子等",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "顺序错误，常忘记某一件",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "不能穿衣",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "CDR.IC.02",
+          "label": "清洁与修饰",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无需帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "需要敦促",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有时需要帮助",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "总是或几乎总是需要帮助",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "CDR.IC.03",
+          "label": "吃饭",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "干净，餐具适当",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "零乱，只用汤勺",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "只能吃简单的固体食物",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "完全依赖他人喂食",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "CDR.IC.04",
+          "label": "括约肌控制",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "控制正常",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有时尿床",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "经常尿床",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "大小便失禁",
+              "score": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "subject_memory",
+      "title": "受试者访谈 · 记忆",
+      "items": [
+        {
+          "code": "CDR.SM.01",
+          "label": "你在记忆或思维方面有问题吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SM.02",
+          "label": "一周以内的事件（复述知情者提到的事情）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.03",
+          "label": "一月以内的事件",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.04",
+          "label": "姓名与地址复述（张丹 / 北京市 / 王府井街 / 42 号，最多三遍）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.05",
+          "label": "你是什么时候出生的？",
+          "type": "date",
+          "required": true
+        },
+        {
+          "code": "CDR.SM.06",
+          "label": "你在什么地方出生的（省、市/县）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.07",
+          "label": "你最后就读的学校名称",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.08",
+          "label": "学校地点",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.09",
+          "label": "年级",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.10",
+          "label": "你主要的工作是什么（如无，配偶的主要工作）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.11",
+          "label": "你最后的主要工作是什么（如无，配偶的最后主要工作）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.12",
+          "label": "你（或配偶）何时退休、为什么",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "CDR.SM.13",
+          "label": "请重复刚才让您记住的名称和地址",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "subject_orientation",
+      "title": "受试者访谈 · 定向力",
+      "items": [
+        {
+          "code": "CDR.SO.01",
+          "label": "今天是几号？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.02",
+          "label": "今天是星期几？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.03",
+          "label": "现在是几月份？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.04",
+          "label": "今年是哪一年？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.05",
+          "label": "这个地方的名称是什么？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.06",
+          "label": "我们住在哪个城市或城镇？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.07",
+          "label": "现在几点了？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SO.08",
+          "label": "受试者知道陪他/她来的人是谁吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "subject_judgment",
+      "title": "受试者访谈 · 判断与解决问题",
+      "items": [
+        {
+          "code": "CDR.SJ.01",
+          "label": "萝卜和菜花有什么相似之处？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "蔬菜",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "吃的东西、生长的东西、能做饭的东西",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "回答不切题、不一样、买来的",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.02",
+          "label": "书桌和书架有什么相似之处？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "家具、办公家具、都是放书用的",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "木头的、有腿",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "回答不切题、不一样",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.03",
+          "label": "谎言和错误有什么区别？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "一个故意，一个无意",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "一个不好，一个好；或只解释一个",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "其他答案、差不多",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.04",
+          "label": "河流和运河有什么区别？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "一个天然，一个人工",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "其它答案",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.05",
+          "label": "1 元等于多少个 5 分？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.06",
+          "label": "六元七角五分等于多少个二角五分？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.07",
+          "label": "从 20 减去 3，再从每一个得数连续减 3，一直减下去",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "正确",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.08",
+          "label": "当你到达一个陌生的城市，如何找到你想去的一个单位？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "问路边的行人或警察，查地图，打 114 查询",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "其他不佳的答案",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "没有明确的反应",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "CDR.SJ.09",
+          "label": "对自身生活能力减退、处境以及为什么来做检查的理解程度",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "自知力好",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有部分自知力",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "无自知力",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "domain_scores",
+      "title": "六域评分",
+      "instruction": "每域按 0/0.5/1/2/3/9 评定；9 表示不详，CDR-SB 计算时剔除并按缺项提示。",
+      "items": [
+        {
+          "code": "CDR.MEM",
+          "label": "记忆",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        },
+        {
+          "code": "CDR.ORI",
+          "label": "定向力",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        },
+        {
+          "code": "CDR.JUD",
+          "label": "判断与解决问题",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        },
+        {
+          "code": "CDR.SOC",
+          "label": "社会事务",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        },
+        {
+          "code": "CDR.HOM",
+          "label": "家务与业余爱好",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        },
+        {
+          "code": "CDR.PER",
+          "label": "个人自理",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 正常",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度",
+              "score": 3
+            },
+            {
+              "code": "9",
+              "label": "9 不详",
+              "score": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "overall",
+      "title": "总体分级与 CDR-SB",
+      "instruction": "一期由评定者按纸面规则判定后录入，系统不计算；二期改由规则服务计算并可人工修正。",
+      "items": [
+        {
+          "code": "CDR.GLOBAL",
+          "label": "CDR 总体分级（global CDR）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "0",
+              "label": "0 健康",
+              "score": 0
+            },
+            {
+              "code": "0.5",
+              "label": "0.5 可疑痴呆",
+              "score": 0.5
+            },
+            {
+              "code": "1",
+              "label": "1 轻度痴呆",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "2 中度痴呆",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "3 重度痴呆",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "CDR.SB",
+          "label": "CDR 各域总分（sum of boxes，0–18）",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 18,
+          "decimals": 1
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "rule",
+    "norms": [],
+    "description": "六域各 0/0.5/1/2/3（9=不详）。CDR-SB = 六域之和（0–18，剔除 9）。总体分级：记忆为主项，其余 5 项为次要项；M=0.5 时 CDR 只能为 0.5 或 1；符合主项与多数次要项一致时取该值；M=0.5 且≥3 个次要项≥1 时取 1；M=0 且≥2 个次要项≥0.5 时取 0.5；M≥1 且多数次要项为 0 时取 0.5；不符合上述规则时按就近联合原则取与记忆最接近的次要项分值。一期只保存评定者录入值，不计算、不显示（客户答复 Q2/Q4）。"
+  }
+}

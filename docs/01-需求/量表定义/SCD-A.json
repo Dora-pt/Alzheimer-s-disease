@@ -1,0 +1,367 @@
+{
+  "scaleCode": "SCD-A",
+  "name": "一般资料",
+  "version": "1.0",
+  "status": "active",
+  "category": 1,
+  "batch": 1,
+  "itemCount": 18,
+  "filler": 1,
+  "sections": [
+    {
+      "code": "demographics",
+      "title": "A 一般资料",
+      "instruction": "A1–A8 与联系方式提交后同步受试者主档；A3 出生日期与 A2 年龄由系统互算。",
+      "items": [
+        {
+          "code": "SCD.A1",
+          "label": "性别",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "男",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "女",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A2",
+          "label": "年龄",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 120,
+          "decimals": 0,
+          "unit": "岁"
+        },
+        {
+          "code": "SCD.A3",
+          "label": "出生日期",
+          "type": "date",
+          "required": true
+        },
+        {
+          "code": "SCD.A4",
+          "label": "身高",
+          "type": "number",
+          "required": true,
+          "min": 30,
+          "max": 250,
+          "decimals": 1,
+          "unit": "cm"
+        },
+        {
+          "code": "SCD.A5",
+          "label": "体重",
+          "type": "number",
+          "required": true,
+          "min": 10,
+          "max": 300,
+          "decimals": 1,
+          "unit": "kg"
+        },
+        {
+          "code": "SCD.A6",
+          "label": "受教育程度（含职业教育及函授）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 30,
+          "decimals": 0,
+          "unit": "年"
+        },
+        {
+          "code": "SCD.A7",
+          "label": "职业",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "干部",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "工人",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "农民",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "个体商业人员",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "其他",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A7.1",
+          "label": "工作性质",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "脑力劳动者",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "体力劳动者",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "脑力+体力",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "其他",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A8",
+          "label": "婚姻状况",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "已婚（配偶健在）",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "未婚",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "离异",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "丧偶",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "再婚",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "social_support",
+      "title": "A9 社会支持",
+      "instruction": "本组条目存 item_response，用于随访比较，不并入受试者主档。",
+      "items": [
+        {
+          "code": "SCD.A9.1",
+          "label": "近一年来您和谁住在一起？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "一个人住",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "和家人一起住",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A9.2",
+          "label": "和您一起居住的有以下哪些人？（可多选）",
+          "type": "checkbox",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "配偶",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "子女",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "孙子女",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "父母",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "其他",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "NA",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A9.3",
+          "label": "您有健在的兄弟姐妹吗？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A9.4",
+          "label": "您有多少关系密切、可以得到支持和帮助的朋友？",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "一个也没有",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "1-2 个",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "3-5 个",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "6 个或 6 个以上",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.A9.5",
+          "label": "您与邻居的关系",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "相互之间从不关心，只是点头之交",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "遇到困难可能稍微关心",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "有些邻居很关心您",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "大多数邻居都很关心",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "contact",
+      "title": "联系方式与病例来源",
+      "items": [
+        {
+          "code": "SCD.PHONE1",
+          "label": "手机号码 1",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "rule": "VR-03"
+          }
+        },
+        {
+          "code": "SCD.PHONE2",
+          "label": "手机号码 2",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "rule": "VR-03"
+          }
+        },
+        {
+          "code": "SCD.WECHAT",
+          "label": "微信号",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "SCD.A10",
+          "label": "病例来源",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "社区",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "医院",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。A1–A8、A10、手机与微信同步到 subject 主档；A9.1–A9.5 存 item_response。封面 7 项（编号、姓名、身份证、地址、研究者、日期、诊断）属受试者/访视主档，不重复定义。"
+  }
+}
