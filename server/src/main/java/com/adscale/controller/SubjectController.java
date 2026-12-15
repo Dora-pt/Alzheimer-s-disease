@@ -35,8 +35,9 @@ public class SubjectController {
     public ApiResponse<Page<Subject>> list(@RequestParam(defaultValue = "1") int page,
                                            @RequestParam(defaultValue = "20") int size,
                                            @RequestParam(required = false) String name,
-                                           @RequestParam(required = false) String subjectNo) {
-        return ApiResponse.ok(subjectService.list(page, size, name, subjectNo));
+                                           @RequestParam(required = false) String subjectNo,
+                                           @RequestParam(required = false) String keyword) {
+        return ApiResponse.ok(subjectService.list(page, size, name, subjectNo, keyword));
     }
 
     @GetMapping("/{id}")

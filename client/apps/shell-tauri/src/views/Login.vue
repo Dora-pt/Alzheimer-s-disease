@@ -95,14 +95,24 @@
           </span>
         </label>
 
+        <div class="login-options">
+          <label class="remember">
+            <input v-model="remember" type="checkbox" :disabled="submitting" />
+            <span>记住用户名</span>
+          </label>
+        </div>
+
+        <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
-        <button type="submit" class="btn btn-primary btn-lg submit">登 录</button>
+        <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
+          {{ submitting ? '登录中…' : '登 录' }}
+        </button>
 
-        <p class="demo-note">
-          <span class="demo-dot" />
-          演示环境：输入任意非空账号密码即可进入；真实账号本周接入后端认证。
-        </p>
+        <div class="entry-sep"><span>受邀填写</span></div>
+        <router-link to="/fill" class="btn btn-secondary btn-lg fill-entry">
+          使用邀请码进入填写
+        </router-link>
       </form>
 
       <p class="legal">数据仅用于临床研究，传输与存储均按脱敏要求处理</p>
@@ -112,26 +122,66 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { ApiError } from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { describeError } from '../utils/format'
+
+const REMEMBER_KEY = 'adscale.rememberedUsername'
+
+const readRemembered = (): string => {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
 
 const auth = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 
-const username = ref('')
+const username = ref(readRemembered())
 const password = ref('')
+const remember = ref(username.value !== '')
 const showPassword = ref(false)
 const error = ref('')
+const submitting = ref(false)
+const expired = ref(route.query.expired === '1')
 
-const onLogin = () => {
+const onLogin = async () => {
   error.value = ''
+  expired.value = false
   if (!username.value || !password.value) {
     error.value = '请输入用户名和密码。'
     return
   }
-  // 骨架阶段使用示例会话；接入 /api/v1/auth/login 后替换为真实令牌
-  auth.login({ token: 'mock-session-001', role: 'ASSESSOR' })
-  router.push('/mmse')
+  if (submitting.value) return
+  submitting.value = true
+  try {
+    await auth.login(username.value, password.value)
+    try {
+      if (remember.value) localStorage.setItem(REMEMBER_KEY, username.value.trim())
+      else localStorage.removeItem(REMEMBER_KEY)
+    } catch {
+      // 存储不可用时忽略：仅影响“记住用户名”
+    }
+    const redirect =
+      typeof route.query.redirect === 'string' &&
+      route.query.redirect.startsWith('/') &&
+      !route.query.redirect.startsWith('//')
+        ? route.query.redirect
+        : '/subjects'
+    await router.replace(redirect)
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 401 || err.code === 'AUTH_BAD_CREDENTIALS')) {
+      error.value = '账号或密码错误'
+    } else {
+      error.value = describeError(err, '登录失败，请稍后重试')
+    }
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -413,31 +463,63 @@ const onLogin = () => {
   font-size: 13px;
 }
 
+.form-error.is-info {
+  margin-top: 22px;
+  border-color: #cfe6e1;
+  background: var(--brand-50);
+  color: var(--brand-800);
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-500);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand-600);
+}
+
 .submit {
   width: 100%;
-  margin-top: 26px;
+  margin-top: 22px;
   letter-spacing: 0.3em;
   text-indent: 0.3em;
 }
 
-.demo-note {
+.entry-sep {
   display: flex;
-  gap: 8px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--line);
-  color: var(--ink-500);
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 14px;
+  color: var(--ink-400);
   font-size: 12px;
-  line-height: 1.7;
 }
 
-.demo-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: var(--amber);
+.entry-sep::before,
+.entry-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.fill-entry {
+  width: 100%;
+  text-decoration: none;
 }
 
 .legal {

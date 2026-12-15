@@ -10,6 +10,7 @@
         type="radio"
         :name="item.code"
         :checked="modelValue === option.code"
+        :disabled="disabled"
         @change="emit('update:modelValue', option.code)"
       />
       <span class="mark" aria-hidden="true" />
@@ -27,6 +28,7 @@
       <input
         type="checkbox"
         :checked="isChecked(option.code)"
+        :disabled="disabled"
         @change="toggleCheck(option.code)"
       />
       <span class="mark square" aria-hidden="true" />
@@ -42,6 +44,7 @@
       :max="item.max"
       :step="numberStep"
       :value="textValue"
+      :disabled="disabled"
       @input="onInput"
     />
     <span v-if="item.unit" class="unit">{{ item.unit }}</span>
@@ -52,6 +55,7 @@
     class="text-input text-area"
     :value="textValue"
     rows="3"
+    :disabled="disabled"
     @input="onInput"
   />
 
@@ -60,6 +64,7 @@
     class="text-input"
     type="date"
     :value="textValue"
+    :disabled="disabled"
     @input="onInput"
   />
 
@@ -68,6 +73,7 @@
     class="text-input"
     type="time"
     :value="textValue"
+    :disabled="disabled"
     @input="onInput"
   />
 
@@ -88,6 +94,7 @@
             class="text-input"
             type="text"
             :value="matrixValue(row.code, col.code)"
+            :disabled="disabled"
             @input="onMatrixInput(row.code, col.code, $event)"
           />
         </td>
@@ -110,6 +117,7 @@
       :value="textValue"
       rows="2"
       placeholder="输入受试者作答"
+      :disabled="disabled"
       @input="onInput"
     />
   </div>
@@ -123,10 +131,14 @@ import { CardViewer, Timer20s } from '@r4/components'
 type MatrixRow = { code: string; label: string }
 type MatrixConfig = { rows?: MatrixRow[]; cols?: MatrixRow[] }
 
-const props = defineProps<{
-  item: ScaleItem
-  modelValue: unknown
-}>()
+const props = withDefaults(
+  defineProps<{
+    item: ScaleItem
+    modelValue: unknown
+    disabled?: boolean
+  }>(),
+  { disabled: false }
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: unknown): void

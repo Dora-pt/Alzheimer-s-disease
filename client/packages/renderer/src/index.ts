@@ -1016,3 +1016,22 @@ export function validateScaleDefinition(raw: unknown): ValidationResult {
 export function parseScaleDefinition(raw: unknown): ValidationResult {
   return validateScaleDefinition(raw)
 }
+
+export {
+  collectItems,
+  evaluateShowIf,
+  isItemVisible,
+  isEmptyAnswer,
+  initAnswers,
+  clearHiddenAnswers,
+  requiredProgress,
+  validateAnswers,
+  hydrateAnswers,
+  toResponseItems
+} from './form'
+export type {
+  AnswerMap,
+  ResponsePayload,
+  StoredResponse,
+  AnswerIssue
+} from './form'

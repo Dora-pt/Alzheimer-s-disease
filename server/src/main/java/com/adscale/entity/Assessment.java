@@ -1,6 +1,7 @@
 package com.adscale.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -17,6 +18,11 @@ public class Assessment {
     private String subjectId;
     private String visitId;
     private String scaleId;
+    /** 非持久化：接口返回时由 AssessmentService 回填，供前端加载量表定义与展示名称。 */
+    @TableField(exist = false)
+    private String scaleCode;
+    @TableField(exist = false)
+    private String scaleName;
     private String scaleVersion;
     private String raterId;
     private String informantId;

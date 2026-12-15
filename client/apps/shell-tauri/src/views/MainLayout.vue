@@ -23,13 +23,15 @@
       <nav class="nav">
         <p class="nav-label">评估工作</p>
 
-        <router-link to="/mmse" class="nav-item">
+        <router-link to="/subjects" class="nav-item">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
-            <path d="M8 7h8M8 11h8M8 15h5" />
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" />
+            <path d="M16 11.2a3 3 0 1 0-1.6-5.6" />
+            <path d="M17 14.3c2.4.4 4 2.2 4 4.7" />
           </svg>
-          <span class="nav-text">量表评估</span>
-          <span class="nav-tag">MMSE</span>
+          <span class="nav-text">受试者</span>
+          <span class="nav-tag">主档</span>
         </router-link>
 
         <router-link to="/bnt" class="nav-item">
@@ -41,14 +43,23 @@
           <span class="nav-text">图卡测试</span>
           <span class="nav-tag">BNT</span>
         </router-link>
+
+        <router-link to="/fill" class="nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3V7z" />
+            <path d="M12 10v4" />
+          </svg>
+          <span class="nav-text">邀请码填写</span>
+          <span class="nav-tag">公开</span>
+        </router-link>
       </nav>
 
       <div class="sidebar-foot">
         <div class="user">
-          <span class="avatar">{{ roleLabel.slice(0, 1) }}</span>
+          <span class="avatar">{{ auth.displayName.slice(0, 1) }}</span>
           <div class="user-text">
-            <strong>{{ roleLabel }}</strong>
-            <span>{{ siteLabel }}</span>
+            <strong>{{ auth.displayName }}</strong>
+            <span>{{ roleLabel }}<template v-if="siteLabel"> · {{ siteLabel }}</template></span>
           </div>
         </div>
         <button type="button" class="logout" aria-label="退出登录" @click="onLogout">
@@ -67,9 +78,9 @@
           <h1>{{ pageTitle }}</h1>
         </div>
         <div class="topbar-side">
-          <span class="status-pill">
+          <span class="status-pill" :class="online ? 'is-online' : 'is-offline'">
             <i class="status-dot" />
-            本地演示模式
+            {{ online ? '在线' : '离线 · 草稿本地暂存' }}
           </span>
           <span class="today">{{ today }}</span>
         </div>
@@ -85,15 +96,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useOnline } from '../composables/useOnline'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+const { online } = useOnline()
 
-const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '量表评估')
-const roleLabel = computed(() => (auth.role === 'ADMIN' ? '管理员' : '评估者'))
-const siteLabel = computed(() => auth.siteId ?? '本地演示')
+const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '受试者')
+const roleLabel = computed(() => (auth.isAdmin ? '管理员' : '评估者'))
+const siteLabel = computed(() => (auth.siteId ? `中心 ${auth.siteId.slice(0, 8)}` : ''))
 
 const today = new Date().toLocaleDateString('zh-CN', {
   month: 'long',
@@ -385,6 +398,24 @@ const onLogout = () => {
   color: #8a5a12;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill.is-online {
+  border-color: #bfe3d8;
+  background: #eef9f5;
+  color: var(--success);
+}
+
+.status-pill.is-online .status-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.16);
+}
+
+.status-pill.is-offline {
+  border-color: #e6dcc7;
+  background: #fbf7ee;
+  color: #8a5a12;
 }
 
 .status-dot {

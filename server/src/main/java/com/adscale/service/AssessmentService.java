@@ -13,6 +13,7 @@ import com.adscale.entity.Visit;
 import com.adscale.mapper.AssessmentMapper;
 import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
+import com.adscale.mapper.ScaleMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -26,6 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 量表实例 + 条目作答：乐观锁（assessmentVersion → 409）、幂等 upsert、操作事件上报。
@@ -37,6 +42,7 @@ public class AssessmentService {
     private final AssessmentMapper assessmentMapper;
     private final ItemResponseMapper itemResponseMapper;
     private final OperationEventMapper operationEventMapper;
+    private final ScaleMapper scaleMapper;
     private final VisitService visitService;
     private final ScaleService scaleService;
     private final UserDetailsServiceImpl userDetailsService;
@@ -46,6 +52,9 @@ public class AssessmentService {
     @Transactional
     public Assessment create(String visitId, AssessmentCreateRequest req) {
         Visit visit = visitService.requireOwned(visitId);
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
         Scale scale = scaleService.resolve(req.scaleCode(), req.scaleVersion());
 
         Long dup = assessmentMapper.selectCount(new LambdaQueryWrapper<Assessment>()
@@ -70,18 +79,21 @@ public class AssessmentService {
         a.setUpdatedAt(LocalDateTime.now());
         assessmentMapper.insert(a);
         auditService.recordAccount("assessment", a.getId(), "INSERT", null, a);
+        enrich(a);
         return a;
     }
 
     public Assessment get(String id) {
-        return requireOwned(id);
+        return enrich(requireOwned(id));
     }
 
     public List<Assessment> list(String visitId) {
         visitService.requireOwned(visitId);
         LambdaQueryWrapper<Assessment> qw = new LambdaQueryWrapper<>();
         qw.eq(Assessment::getVisitId, visitId).orderByAsc(Assessment::getCreatedAt);
-        return assessmentMapper.selectList(qw);
+        List<Assessment> list = assessmentMapper.selectList(qw);
+        enrichAll(list);
+        return list;
     }
 
     public List<ItemResponse> responses(String id) {
@@ -94,6 +106,7 @@ public class AssessmentService {
     @Transactional
     public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
         Assessment a = requireOwned(id);
+        ensureWritable(a);
         Integer expected = req.assessmentVersion();
         if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
@@ -119,6 +132,7 @@ public class AssessmentService {
     @Transactional
     public Map<String, Object> submit(String id, Integer requestVersion) {
         Assessment a = requireOwned(id);
+        ensureWritable(a);
         if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
@@ -147,7 +161,39 @@ public class AssessmentService {
         a.setUpdatedAt(LocalDateTime.now());
         assessmentMapper.updateById(a);
         auditService.recordAccount("assessment", a.getId(), "LOCK", null, a);
+        enrich(a);
         return a;
+    }
+
+    private Assessment enrich(Assessment a) {
+        if (a == null || a.getScaleId() == null) {
+            return a;
+        }
+        Scale scale = scaleMapper.selectById(a.getScaleId());
+        if (scale != null) {
+            a.setScaleCode(scale.getScaleCode());
+            a.setScaleName(scale.getScaleName());
+        }
+        return a;
+    }
+
+    private void enrichAll(List<Assessment> list) {
+        Set<String> scaleIds = list.stream()
+                .map(Assessment::getScaleId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (scaleIds.isEmpty()) {
+            return;
+        }
+        Map<String, Scale> byId = scaleMapper.selectBatchIds(scaleIds).stream()
+                .collect(Collectors.toMap(Scale::getId, Function.identity()));
+        for (Assessment a : list) {
+            Scale scale = byId.get(a.getScaleId());
+            if (scale != null) {
+                a.setScaleCode(scale.getScaleCode());
+                a.setScaleName(scale.getScaleName());
+            }
+        }
     }
 
     @Transactional
@@ -189,11 +235,29 @@ public class AssessmentService {
         return latest.getVersion();
     }
 
+    /** 访视锁定或量表已完成/已锁定后禁止再修改。 */
+    private void ensureWritable(Assessment a) {
+        Visit visit = visitService.requireOwned(a.getVisitId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
+        if (a.getStatus() != null && a.getStatus() >= 2) {
+            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已完成或已锁定，禁止修改");
+        }
+    }
+
     private void upsertItem(String assessmentId, ResponseItem item) {
         ItemResponse existing = itemResponseMapper.selectOne(new LambdaQueryWrapper<ItemResponse>()
                 .eq(ItemResponse::getAssessmentId, assessmentId)
                 .eq(ItemResponse::getItemCode, item.itemCode()));
         boolean isNa = Boolean.TRUE.equals(item.isNa());
+        if (!isNa && item.value() == null) {
+            // value=null 表示清空该条目（如 VR-04 条件隐藏），删除旧作答避免残留
+            if (existing != null) {
+                itemResponseMapper.deleteById(existing.getId());
+            }
+            return;
+        }
         String valueJson = isNa ? null : toJson(item.value());
         if (existing == null) {
             ItemResponse ir = new ItemResponse();

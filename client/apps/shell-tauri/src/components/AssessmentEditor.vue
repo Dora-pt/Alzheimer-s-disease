@@ -1,0 +1,580 @@
+<template>
+  <div class="editor">
+    <div v-if="props.readonly" class="alert alert-info banner" role="status">
+      <strong>{{ props.readonlyReason || '量表已完成或已锁定' }}</strong>
+      <span>当前为只读状态，不能修改或提交。</span>
+    </div>
+    <div v-else-if="submitted" class="alert alert-success banner" role="status">
+      <strong>量表已提交</strong>
+      <span>提交后量表已锁定，不可再修改。</span>
+    </div>
+
+    <div v-if="!online || saveState === 'offline'" class="alert alert-amber banner" role="status">
+      <strong>连接中断，已本地暂存草稿</strong>
+      <span v-if="draftSupported">作答已通过 Windows 加密暂存本地，恢复网络后会自动补传。</span>
+      <span v-else>当前环境不支持本地加密暂存，请不要关闭页面，尽快恢复网络。</span>
+    </div>
+
+    <div v-if="saveState === 'conflict'" class="alert alert-danger banner conflict" role="alert">
+      <div>
+        <strong>保存冲突：该量表已被他人更新（服务端版本 v{{ conflictVersion ?? '未知' }}）</strong>
+        <span>你的本地修改已暂存。重新加载将丢弃本地未同步的修改，并使用服务器最新数据。</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" @click="emit('reload')">
+        重新加载最新数据
+      </button>
+    </div>
+
+    <div v-if="restoreNotice" class="alert alert-info banner" role="status">{{ restoreNotice }}</div>
+    <div v-if="hiddenNotice" class="alert alert-info banner" role="status">{{ hiddenNotice }}</div>
+
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">量表录入 · {{ props.scaleCode }}</p>
+        <h2>{{ props.definition.name }}</h2>
+        <div class="chip-row">
+          <span class="chip">{{ props.subjectName }}</span>
+          <span class="chip">{{ props.visitLabel }}</span>
+          <span class="chip">量表版本 v{{ props.definition.version }}</span>
+          <span class="chip chip-muted">仅保存原始作答，界面不计分</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="font-label">字号</span>
+        <FontSizeSwitch v-model="fontSize" />
+      </div>
+    </header>
+
+    <div v-if="validationIssues.length" class="alert alert-danger validation-alert" role="alert">
+      <p class="validation-title">提交前校验未通过（{{ validationIssues.length }} 项）</p>
+      <ul class="validation-list">
+        <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
+          <code>{{ issue.itemCode }}</code>
+          <span>{{ issue.message }}</span>
+        </li>
+      </ul>
+      <p v-if="validationIssues.length > 8" class="validation-more">
+        另有 {{ validationIssues.length - 8 }} 项未列出，请补全后重新提交。
+      </p>
+    </div>
+
+    <div
+      v-if="submitMessage"
+      class="alert banner"
+      :class="submitOk ? 'alert-success' : 'alert-danger'"
+      role="status"
+    >
+      {{ submitMessage }}
+    </div>
+
+    <div class="action-bar panel">
+      <div class="bar-left">
+        <div class="save-status" :class="`is-${statusTone}`" role="status" aria-live="polite">
+          <span class="status-dot" />
+          <span>{{ statusLabel }}</span>
+        </div>
+        <div class="progress-block">
+          <div class="progress-text">
+            <span>必填完成</span>
+            <strong>{{ progress.answeredTotal }} / {{ progress.requiredTotal }}</strong>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            :aria-valuenow="progress.pct"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <i class="progress-fill" :style="{ width: `${progress.pct}%` }" />
+          </div>
+        </div>
+      </div>
+      <div class="bar-right">
+        <button
+          v-if="!isReadonly"
+          type="button"
+          class="btn btn-secondary"
+          :disabled="!canSaveNow"
+          @click="onSaveDraft"
+        >
+          保存草稿
+        </button>
+        <button
+          v-if="!isReadonly"
+          type="button"
+          class="btn btn-primary"
+          :disabled="submitting || saveState === 'conflict'"
+          @click="onRequestSubmit"
+        >
+          {{ submitting ? '提交中…' : '提交量表' }}
+        </button>
+      </div>
+    </div>
+
+    <ScalePaperForm
+      :definition="props.definition"
+      :model-value="answers"
+      :is-item-visible="isVisible"
+      :font-size="fontSize"
+      :readonly="isReadonly"
+      kicker="量表作答"
+      :subtitle="`${props.subjectName} · ${props.visitLabel}`"
+      @update:model-value="onAnswersUpdate"
+    />
+
+    <div v-if="confirmingSubmit" class="modal-backdrop" @click.self="closeConfirm">
+      <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">提交确认</p>
+            <h3 id="submit-confirm-title" class="modal-title">确认提交该量表？</h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="closeConfirm">×</button>
+        </div>
+        <p class="confirm-text">提交后量表将锁定，评估者和受邀者都不能再修改，请确认作答完整。</p>
+        <dl class="confirm-meta">
+          <div>
+            <dt>量表</dt>
+            <dd>{{ props.definition.name }} · v{{ props.definition.version }}</dd>
+          </div>
+          <div>
+            <dt>受试者</dt>
+            <dd>{{ props.subjectName }}</dd>
+          </div>
+          <div>
+            <dt>访视</dt>
+            <dd>{{ props.visitLabel }}</dd>
+          </div>
+          <div>
+            <dt>必填进度</dt>
+            <dd>{{ progress.answeredTotal }} / {{ progress.requiredTotal }} 项</dd>
+          </div>
+        </dl>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" :disabled="submitting" @click="closeConfirm">
+            再检查一下
+          </button>
+          <button type="button" class="btn btn-primary" :disabled="submitting" @click="confirmSubmit">
+            {{ submitting ? '提交中…' : '确认提交' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import type { AnswerIssue, AnswerMap, ScaleDefinition } from '@r4/renderer'
+import { FontSizeSwitch } from '@r4/components'
+import ScalePaperForm from './ScalePaperForm.vue'
+import { useAssessmentSession } from '../composables/useAssessmentSession'
+import { useScaleForm } from '../composables/useScaleForm'
+import { assessmentApi } from '../services/endpoints'
+import type { ItemResponse } from '../services/types'
+
+const props = withDefaults(
+  defineProps<{
+    assessmentId: string
+    scaleCode: string
+    scaleVersion: string
+    definition: ScaleDefinition
+    responses: ItemResponse[]
+    initialVersion: number
+    subjectName: string
+    visitLabel: string
+    readonly?: boolean
+    readonlyReason?: string
+  }>(),
+  { readonly: false, readonlyReason: '' }
+)
+
+const emit = defineEmits<{
+  (e: 'reload'): void
+}>()
+
+const {
+  answers,
+  setDefinition,
+  hydrate,
+  replaceAnswers,
+  isVisible,
+  progress,
+  hiddenNotice,
+  validate,
+  payload
+} = useScaleForm()
+
+setDefinition(props.definition)
+hydrate(props.responses)
+
+const initialSavedCodes = props.responses
+  .filter((item) => !item.isNa && item.value != null && item.value !== '' && item.value !== 'null')
+  .map((item) => item.itemCode)
+
+const {
+  readonly: lockedAfterSave,
+  submitted,
+  saveState,
+  saveError,
+  conflictVersion,
+  submitting,
+  online,
+  draftSupported,
+  statusText,
+  noteChange,
+  saveNow,
+  submitNow,
+  start
+} = useAssessmentSession({
+  assessmentId: props.assessmentId,
+  scaleCode: props.scaleCode,
+  scaleVersion: props.scaleVersion,
+  draftKey: `assessment-${props.assessmentId}`,
+  initialVersion: props.initialVersion,
+  initialSavedCodes,
+  readonly: props.readonly,
+  collectAnswers: () => answers.value,
+  replaceAnswers,
+  collectPayload: (previouslySaved) => payload(previouslySaved),
+  saveRemote: assessmentApi.saveResponses,
+  submitRemote: assessmentApi.submit
+})
+
+const isReadonly = computed(() => props.readonly || lockedAfterSave.value)
+const fontSize = ref<'normal' | 'large'>('normal')
+const validationIssues = ref<AnswerIssue[]>([])
+const submitMessage = ref('')
+const submitOk = ref(true)
+const confirmingSubmit = ref(false)
+const restoreNotice = ref('')
+
+const canSaveNow = computed(
+  () => !isReadonly.value && (saveState.value === 'dirty' || saveState.value === 'error')
+)
+
+const statusTone = computed(() => {
+  if (isReadonly.value) return 'locked'
+  if (!online.value || saveState.value === 'offline') return 'offline'
+  return saveState.value
+})
+
+const statusLabel = computed(() => {
+  if (isReadonly.value) return submitted.value ? '已提交' : '只读'
+  if (!online.value && saveState.value === 'idle') return '离线 · 改动将本地暂存'
+  return statusText.value
+})
+
+const onAnswersUpdate = (value: AnswerMap) => {
+  answers.value = value
+}
+
+let ready = false
+watch(
+  answers,
+  () => {
+    if (!ready) return
+    validationIssues.value = []
+    submitMessage.value = ''
+    noteChange()
+  },
+  { deep: true }
+)
+
+onMounted(async () => {
+  const restored = await start()
+  await nextTick()
+  ready = true
+  if (restored === 'restored') {
+    restoreNotice.value = online.value
+      ? '已从本地加密草稿恢复未保存的作答，正在同步到服务器…'
+      : '已从本地加密草稿恢复未保存的作答，联网后自动补传。'
+  } else if (restored === 'stale') {
+    restoreNotice.value = '检测到旧版本本地草稿，已丢弃并使用服务器最新数据。'
+  }
+})
+
+const onSaveDraft = async () => {
+  submitMessage.value = ''
+  const ok = await saveNow()
+  if (!ok && saveState.value === 'error') {
+    submitOk.value = false
+    submitMessage.value = saveError.value || '保存失败，请稍后重试'
+  }
+}
+
+const onRequestSubmit = () => {
+  submitMessage.value = ''
+  validationIssues.value = validate()
+  if (validationIssues.value.length > 0) return
+  confirmingSubmit.value = true
+}
+
+const closeConfirm = () => {
+  if (submitting.value) return
+  confirmingSubmit.value = false
+}
+
+const confirmSubmit = async () => {
+  const result = await submitNow()
+  confirmingSubmit.value = false
+  submitOk.value = result.ok
+  submitMessage.value = result.ok ? '提交成功，量表已锁定。' : result.message
+  if (result.ok) validationIssues.value = []
+}
+</script>
+
+<style scoped>
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.banner strong {
+  font-weight: 700;
+}
+
+.banner.conflict {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.banner.conflict > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.font-label {
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+.page-head {
+  margin-bottom: 0;
+}
+
+.validation-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.validation-title {
+  font-weight: 700;
+}
+
+.validation-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 12.5px;
+}
+
+.validation-list code {
+  margin-right: 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.validation-more {
+  font-size: 12.5px;
+}
+
+/* ---------- 固定操作条 ---------- */
+.action-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+.bar-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+  color: var(--ink-500);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-400);
+}
+
+.save-status.is-saving {
+  color: var(--amber);
+}
+.save-status.is-saving .status-dot {
+  background: var(--amber);
+  animation: pulse 1s ease-in-out infinite;
+}
+.save-status.is-saved {
+  color: var(--success);
+}
+.save-status.is-saved .status-dot {
+  background: var(--success);
+}
+.save-status.is-dirty {
+  color: var(--amber);
+}
+.save-status.is-dirty .status-dot {
+  background: var(--amber);
+}
+.save-status.is-offline {
+  color: var(--amber);
+}
+.save-status.is-offline .status-dot {
+  background: var(--amber);
+}
+.save-status.is-error,
+.save-status.is-conflict {
+  color: var(--danger);
+}
+.save-status.is-error .status-dot,
+.save-status.is-conflict .status-dot {
+  background: var(--danger);
+}
+.save-status.is-locked {
+  color: var(--ink-500);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.progress-block {
+  flex: 1;
+  min-width: 160px;
+  max-width: 300px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.progress-text strong {
+  color: var(--brand-800);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: #e8edeb;
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand-600), var(--brand-500));
+  transition: width 0.25s ease;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+/* ---------- 提交确认 ---------- */
+.confirm-text {
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.confirm-meta {
+  margin: 16px 0 0;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafcfb;
+}
+
+.confirm-meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.confirm-meta dt {
+  color: var(--ink-500);
+}
+
+.confirm-meta dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .action-bar {
+    top: 0;
+  }
+  .bar-left {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+}
+</style>

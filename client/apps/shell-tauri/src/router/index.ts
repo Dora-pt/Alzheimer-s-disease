@@ -9,17 +9,40 @@ const routes = [
     component: () => import('../views/Login.vue')
   },
   {
+    // P-07 填写模式：公开页，无导航，凭邀请码进入
+    path: '/fill',
+    name: 'FillEntry',
+    component: () => import('../views/FillEntryView.vue'),
+    meta: { title: '邀请码填写' }
+  },
+  {
+    path: '/mmse',
+    redirect: '/subjects'
+  },
+  {
     path: '/',
     name: 'Layout',
     component: () => import('../views/MainLayout.vue'),
     meta: { requiresAuth: true },
-    redirect: '/mmse',
+    redirect: '/subjects',
     children: [
       {
-        path: 'mmse',
-        name: 'MmseForm',
-        component: () => import('../views/MmseForm.vue'),
-        meta: { title: '量表评估', subtitle: 'MMSE 简明精神状态检查' }
+        path: 'subjects',
+        name: 'Subjects',
+        component: () => import('../views/SubjectsView.vue'),
+        meta: { title: '受试者', subtitle: '受试者主档 · 检索与新建' }
+      },
+      {
+        path: 'subjects/:id',
+        name: 'SubjectDetail',
+        component: () => import('../views/SubjectDetailView.vue'),
+        meta: { title: '受试者详情', subtitle: '访视 · 量表 · 邀请码' }
+      },
+      {
+        path: 'assessments/:id',
+        name: 'AssessmentForm',
+        component: () => import('../views/AssessmentFormView.vue'),
+        meta: { title: '量表录入', subtitle: '量表作答 · 自动保存' }
       },
       {
         path: 'bnt',
@@ -40,14 +63,15 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    return '/login'
+    const redirect = to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : undefined
+    return { path: '/login', query: redirect }
   }
   if (to.path === '/login' && auth.isLoggedIn) {
-    return '/mmse'
+    return '/subjects'
   }
   const roles = to.meta.roles as Role[] | undefined
   if (roles && roles.length > 0 && (!auth.role || !roles.includes(auth.role))) {
-    return '/mmse'
+    return '/subjects'
   }
   return true
 })

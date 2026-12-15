@@ -160,6 +160,7 @@ public class InviteCodeService {
     public Map<String, Object> fillSave(String code, String assessmentId, ResponseSaveRequest req) {
         InviteCode ic = requireValid(code);
         Assessment a = requireFillAssessment(ic, assessmentId);
+        ensureFillWritable(ic, a);
         Integer expected = req.assessmentVersion();
         if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
@@ -183,6 +184,7 @@ public class InviteCodeService {
     public Map<String, Object> fillSubmit(String code, String assessmentId, Integer requestVersion) {
         InviteCode ic = requireValid(code);
         Assessment a = requireFillAssessment(ic, assessmentId);
+        ensureFillWritable(ic, a);
         if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
@@ -298,6 +300,16 @@ public class InviteCodeService {
         return latest.getVersion();
     }
 
+    private void ensureFillWritable(InviteCode ic, Assessment a) {
+        Visit visit = visitService.requireExistsForSubject(ic.getVisitId(), ic.getSubjectId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
+        if (a.getStatus() != null && a.getStatus() >= 2) {
+            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已完成或已锁定，禁止修改");
+        }
+    }
+
     private List<ItemResponse> draftResponses(String assessmentId) {
         return itemResponseMapper.selectList(new LambdaQueryWrapper<ItemResponse>()
                 .eq(ItemResponse::getAssessmentId, assessmentId));
@@ -308,6 +320,13 @@ public class InviteCodeService {
                 .eq(ItemResponse::getAssessmentId, assessmentId)
                 .eq(ItemResponse::getItemCode, item.itemCode()));
         boolean isNa = Boolean.TRUE.equals(item.isNa());
+        if (!isNa && item.value() == null) {
+            // value=null 表示清空该条目（如 VR-04 条件隐藏），删除旧作答避免残留
+            if (existing != null) {
+                itemResponseMapper.deleteById(existing.getId());
+            }
+            return;
+        }
         String valueJson = isNa ? null : toJson(item.value());
         if (existing == null) {
             ItemResponse ir = new ItemResponse();

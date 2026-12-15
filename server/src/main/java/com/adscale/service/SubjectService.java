@@ -56,6 +56,10 @@ public class SubjectService {
     }
 
     public Page<Subject> list(int page, int size, String name, String subjectNo) {
+        return list(page, size, name, subjectNo, null);
+    }
+
+    public Page<Subject> list(int page, int size, String name, String subjectNo, String keyword) {
         LambdaQueryWrapper<Subject> qw = new LambdaQueryWrapper<>();
         qw.eq(Subject::getIsDeleted, false)
           .eq(Subject::getSiteId, SecurityUtils.currentSiteId());
@@ -64,6 +68,13 @@ public class SubjectService {
         }
         if (StringUtils.hasText(subjectNo)) {
             qw.eq(Subject::getSubjectNo, subjectNo);
+        }
+        if (StringUtils.hasText(keyword)) {
+            String kw = keyword.trim();
+            String kwUpper = kw.toUpperCase();
+            qw.and(w -> w.like(Subject::getName, kw)
+                    .or().like(Subject::getNamePy, kw)
+                    .or().like(Subject::getSubjectNo, kwUpper));
         }
         qw.orderByDesc(Subject::getCreatedAt);
         Page<Subject> result = subjectMapper.selectPage(new Page<>(page, size), qw);

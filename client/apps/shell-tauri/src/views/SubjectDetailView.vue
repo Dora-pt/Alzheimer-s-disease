@@ -1,0 +1,1296 @@
+<template>
+  <div class="detail-page">
+    <div class="back-row">
+      <router-link to="/subjects" class="back-link">← 返回受试者列表</router-link>
+    </div>
+
+    <div v-if="pageError" class="alert alert-danger" role="alert">{{ pageError }}</div>
+    <div v-else-if="loading" class="empty-state">正在加载受试者档案…</div>
+
+    <template v-else-if="subject">
+      <header class="info-head panel">
+        <div class="info-main">
+          <p class="eyebrow">受试者档案 · {{ subject.subjectNo }}</p>
+          <h2 class="subject-name">
+            {{ subject.name }}
+            <span class="badge badge-idle">
+              {{ subject.subjectStatus ? SUBJECT_STATUS_LABELS[subject.subjectStatus] ?? '—' : '—' }}
+            </span>
+          </h2>
+          <div class="info-chips">
+            <span class="chip">{{ GENDER_LABELS[subject.gender] ?? '—' }}</span>
+            <span class="chip">{{ subjectAge == null ? '年龄未知' : `${subjectAge} 岁` }}</span>
+            <span class="chip">
+              教育：{{ subject.eduLevel ? EDU_LABELS[subject.eduLevel] ?? '—' : '—'
+              }}{{ subject.educationYears != null ? ` · ${subject.educationYears} 年` : '' }}
+            </span>
+            <span class="chip chip-muted">诊断代码 {{ subject.diagnosisCode ?? '—' }}</span>
+          </div>
+        </div>
+        <dl class="info-grid">
+          <div>
+            <dt>出生日期</dt>
+            <dd>{{ formatDate(subject.birthDate) }}</dd>
+          </div>
+          <div>
+            <dt>入组日期</dt>
+            <dd>{{ formatDate(subject.enrollDate) }}</dd>
+          </div>
+          <div>
+            <dt>联系电话</dt>
+            <dd>{{ subject.phone || '—' }}</dd>
+          </div>
+          <div>
+            <dt>证件号（脱敏）</dt>
+            <dd>{{ subject.idCardNo || '—' }}</dd>
+          </div>
+          <div class="wide">
+            <dt>备注</dt>
+            <dd>{{ subject.remark || '—' }}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <div class="detail-grid">
+        <!-- 左列：访视时间线 + 知情者 -->
+        <div class="col-left">
+          <section class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">访视记录</h3>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                :disabled="showVisitForm"
+                @click="openVisitForm"
+              >
+                + 新建访视
+              </button>
+            </div>
+
+            <form v-if="showVisitForm" class="inline-form" @submit.prevent="submitVisit">
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">访视类型<span class="req">*</span></span>
+                  <select v-model.number="visitForm.visitType" class="select">
+                    <option :value="1">基线访视</option>
+                    <option :value="2">随访访视</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">访视日期<span class="req">*</span></span>
+                  <input v-model="visitForm.visitDate" class="input" type="date" />
+                </label>
+                <label v-if="visitForm.visitType === 2" class="field">
+                  <span class="field-label">计划随访日期</span>
+                  <input v-model="visitForm.plannedFollowupDate" class="input" type="date" />
+                </label>
+              </div>
+              <p v-if="visitError" class="alert alert-danger form-alert">{{ visitError }}</p>
+              <div class="form-actions">
+                <button type="button" class="btn btn-ghost btn-sm" :disabled="visitSaving" @click="showVisitForm = false">
+                  取消
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm" :disabled="visitSaving">
+                  {{ visitSaving ? '保存中…' : '保存访视' }}
+                </button>
+              </div>
+            </form>
+
+            <ul v-if="visits.length" class="timeline">
+              <li v-for="visit in visits" :key="visit.id">
+                <button
+                  type="button"
+                  class="timeline-item"
+                  :class="{ active: visit.id === selectedVisitId }"
+                  @click="selectedVisitId = visit.id"
+                >
+                  <span class="timeline-dot" :class="{ locked: visit.status === 3 }" />
+                  <span class="timeline-body">
+                    <span class="timeline-title">
+                      第 {{ (visit.visitNo ?? 0) + 1 }} 次访视
+                      <span class="timeline-type">{{ VISIT_TYPE_LABELS[visit.visitType] ?? '访视' }}</span>
+                    </span>
+                    <span class="timeline-meta">
+                      {{ formatDate(visit.visitDate) }}
+                      <template v-if="visit.ageAtVisit != null"> · {{ visit.ageAtVisit }} 岁</template>
+                    </span>
+                  </span>
+                  <span v-if="visit.status === 3" class="badge badge-locked">已锁定</span>
+                </button>
+              </li>
+            </ul>
+            <p v-else class="empty-state">暂无访视记录，请先新建访视。</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">知情者</h3>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                :disabled="showInformantForm"
+                @click="openInformantForm"
+              >
+                + 添加知情者
+              </button>
+            </div>
+
+            <form v-if="showInformantForm" class="inline-form" @submit.prevent="submitInformant">
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">姓名</span>
+                  <input v-model.trim="informantForm.name" class="input" type="text" placeholder="选填" />
+                </label>
+                <label class="field">
+                  <span class="field-label">与受试者关系<span class="req">*</span></span>
+                  <select v-model="informantForm.relationCode" class="select">
+                    <option v-for="(label, code) in RELATION_LABELS" :key="code" :value="code">
+                      {{ label }}
+                    </option>
+                  </select>
+                </label>
+                <label class="check-field">
+                  <input v-model="informantForm.liveTogether" type="checkbox" />
+                  <span>与受试者同住</span>
+                </label>
+                <label class="check-field">
+                  <input v-model="informantForm.isPrimary" type="checkbox" />
+                  <span>主要知情者</span>
+                </label>
+              </div>
+              <p v-if="informantError" class="alert alert-danger form-alert">{{ informantError }}</p>
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  :disabled="informantSaving"
+                  @click="showInformantForm = false"
+                >
+                  取消
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm" :disabled="informantSaving">
+                  {{ informantSaving ? '保存中…' : '保存知情者' }}
+                </button>
+              </div>
+            </form>
+
+            <ul v-if="informants.length" class="informant-list">
+              <li v-for="person in informants" :key="person.informantId" class="informant-item">
+                <div>
+                  <strong>{{ person.name || '未填写姓名' }}</strong>
+                  <span class="informant-sub">
+                    {{ RELATION_LABELS[person.relationCode] ?? person.relationCode }}
+                    <template v-if="person.liveTogether"> · 同住</template>
+                  </span>
+                </div>
+                <span v-if="person.isPrimary" class="chip">主要知情者</span>
+              </li>
+            </ul>
+            <p v-else class="empty-state">暂未登记知情者。</p>
+          </section>
+        </div>
+
+        <!-- 右列：选中访视的量表 + 邀请码 -->
+        <div class="col-right">
+          <section v-if="selectedVisit" class="panel">
+            <div class="visit-head">
+              <div>
+                <p class="eyebrow">访视详情</p>
+                <h3 class="visit-title">
+                  第 {{ (selectedVisit.visitNo ?? 0) + 1 }} 次访视 · {{ VISIT_TYPE_LABELS[selectedVisit.visitType] ?? '访视' }}
+                </h3>
+                <p class="visit-sub">
+                  访视日期 {{ formatDate(selectedVisit.visitDate) }}
+                  <template v-if="selectedVisit.ageAtVisit != null"> · 访视年龄 {{ selectedVisit.ageAtVisit }} 岁</template>
+                  <template v-if="selectedVisit.plannedFollowupDate">
+                    · 计划随访 {{ formatDate(selectedVisit.plannedFollowupDate) }}
+                  </template>
+                </p>
+              </div>
+              <div class="visit-side">
+                <span class="badge" :class="isVisitLocked(selectedVisit) ? 'badge-locked' : 'badge-draft'">
+                  {{ isVisitLocked(selectedVisit) ? '已锁定' : '进行中' }}
+                </span>
+                <template v-if="auth.isAdmin && !isVisitLocked(selectedVisit)">
+                  <button
+                    v-if="!confirmingLock"
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    @click="confirmingLock = true"
+                  >
+                    锁定访视
+                  </button>
+                  <span v-else class="lock-confirm">
+                    <span>锁定后不可修改</span>
+                    <button type="button" class="btn btn-primary btn-sm" :disabled="lockSaving" @click="lockVisit">
+                      {{ lockSaving ? '锁定中…' : '确认锁定' }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" :disabled="lockSaving" @click="confirmingLock = false">
+                      取消
+                    </button>
+                  </span>
+                </template>
+              </div>
+            </div>
+            <p v-if="lockError" class="alert alert-danger form-alert">{{ lockError }}</p>
+
+            <div class="panel-head assessment-head">
+              <h4 class="sub-title">量表评估</h4>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                :disabled="isVisitLocked(selectedVisit)"
+                @click="openScaleModal"
+              >
+                + 新增量表
+              </button>
+            </div>
+
+            <div v-if="assessmentsError" class="alert alert-danger">{{ assessmentsError }}</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>量表</th>
+                    <th>状态</th>
+                    <th>完成度</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody v-if="assessments.length">
+                  <tr v-for="item in assessments" :key="item.id">
+                    <td>
+                      <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
+                      <span class="cell-sub">{{ item.scaleCode }} · v{{ item.scaleVersion }}</span>
+                    </td>
+                    <td>
+                      <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
+                        {{ assessmentStatus(item).text }}
+                      </span>
+                    </td>
+                    <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
+                    <td>
+                      <router-link :to="`/assessments/${item.id}`" class="link">
+                        {{ assessmentActionLabel(item) }}
+                      </router-link>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
+              <p v-else-if="!assessments.length" class="empty-state">
+                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建量表。' : '该访视暂无量表，点击「新增量表」开始录入。' }}
+              </p>
+            </div>
+          </section>
+
+          <section v-if="selectedVisit" class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">邀请码</h3>
+              <span class="panel-hint">受邀者在「邀请码填写」页凭码作答，无需登录</span>
+            </div>
+
+            <form class="invite-form" @submit.prevent="generateInvite">
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">填写者类型</span>
+                  <select v-model.number="inviteForm.fillerType" class="select">
+                    <option :value="1">受试者本人</option>
+                    <option :value="2">知情者</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">有效期</span>
+                  <select v-model.number="inviteForm.expireHours" class="select">
+                    <option :value="2">2 小时</option>
+                    <option :value="24">24 小时</option>
+                    <option :value="72">72 小时</option>
+                  </select>
+                </label>
+                <label v-if="inviteForm.fillerType === 2 && informants.length" class="field span-2">
+                  <span class="field-label">绑定知情者</span>
+                  <select v-model="inviteForm.informantId" class="select">
+                    <option value="">不绑定</option>
+                    <option v-for="person in informants" :key="person.informantId" :value="person.informantId">
+                      {{ person.name || '未填写姓名' }}（{{ RELATION_LABELS[person.relationCode] ?? person.relationCode }}）
+                    </option>
+                  </select>
+                </label>
+                <div class="field span-2">
+                  <span class="field-label">允许填写的量表<span class="req">*</span></span>
+                  <div class="scale-checks">
+                    <label v-for="scale in scales" :key="scale.scaleCode" class="scale-check">
+                      <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
+                      <span>{{ scale.scaleName }} <em>{{ scale.scaleCode }}</em></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <p v-if="inviteError" class="alert alert-danger form-alert">{{ inviteError }}</p>
+              <div class="form-actions">
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-sm"
+                  :disabled="inviteSaving || isVisitLocked(selectedVisit)"
+                >
+                  {{ inviteSaving ? '生成中…' : '生成邀请码' }}
+                </button>
+                <span v-if="isVisitLocked(selectedVisit)" class="panel-hint">访视已锁定，不能生成</span>
+              </div>
+            </form>
+
+            <div v-if="createdInvite" class="created-invite">
+              <div>
+                <p class="created-label">新邀请码（仅本次展示，请转交受邀者）</p>
+                <strong class="created-code">{{ createdInvite.code }}</strong>
+                <p class="created-exp">
+                  有效期至 {{ formatDateTime(createdInvite.expiresAt) }}
+                </p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" @click="copyCode('new', createdInvite.code)">
+                {{ copiedKey === 'new' ? '已复制' : '复制邀请码' }}
+              </button>
+            </div>
+
+            <div v-if="codesError" class="alert alert-danger">{{ codesError }}</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>邀请码</th>
+                    <th>填写者</th>
+                    <th>量表</th>
+                    <th>状态</th>
+                    <th>有效期至</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody v-if="subjectInviteCodes.length">
+                  <tr v-for="ic in subjectInviteCodes" :key="ic.id">
+                    <td class="mono">{{ ic.code }}</td>
+                    <td>{{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}</td>
+                    <td>{{ allowedScaleNames(ic.allowedSections) }}</td>
+                    <td>
+                      <span class="badge" :class="inviteBadgeClass(ic.status)">
+                        {{ INVITE_STATUS_LABELS[ic.status] ?? '—' }}
+                      </span>
+                    </td>
+                    <td>{{ formatDateTime(ic.expiresAt) }}</td>
+                    <td class="ops">
+                      <button
+                        v-if="ic.status === 0 || ic.status === 1"
+                        type="button"
+                        class="link-btn"
+                        @click="copyCode(ic.id, ic.code)"
+                      >
+                        {{ copiedKey === ic.id ? '已复制' : '复制' }}
+                      </button>
+                      <template v-if="ic.status === 0 || ic.status === 1">
+                        <button
+                          v-if="revokingId !== ic.id"
+                          type="button"
+                          class="link-btn danger"
+                          @click="revokingId = ic.id"
+                        >
+                          作废
+                        </button>
+                        <button
+                          v-else
+                          type="button"
+                          class="link-btn danger"
+                          :disabled="revoking"
+                          @click="revokeInvite(ic.id)"
+                        >
+                          {{ revoking ? '作废中…' : '确认作废' }}
+                        </button>
+                        <button
+                          v-if="revokingId === ic.id"
+                          type="button"
+                          class="link-btn"
+                          @click="revokingId = ''"
+                        >
+                          取消
+                        </button>
+                      </template>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="!subjectInviteCodes.length" class="empty-state">暂无邀请码。</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </template>
+
+    <!-- 新增量表弹窗 -->
+    <div v-if="showScaleModal" class="modal-backdrop" @click.self="showScaleModal = false">
+      <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="pick-scale-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">第 {{ selectedVisit ? (selectedVisit.visitNo ?? 0) + 1 : '—' }} 次访视</p>
+            <h3 id="pick-scale-title" class="modal-title">选择量表</h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="showScaleModal = false">×</button>
+        </div>
+        <p v-if="scaleError" class="alert alert-danger form-alert">{{ scaleError }}</p>
+        <ul v-if="availableScales.length" class="scale-pick-list">
+          <li v-for="scale in availableScales" :key="scale.scaleCode">
+            <button
+              type="button"
+              class="scale-pick"
+              :disabled="creatingAssessment"
+              @click="createAssessment(scale)"
+            >
+              <span>
+                <strong>{{ scale.scaleName }}</strong>
+                <span class="cell-sub">{{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项</span>
+              </span>
+              <span class="link">开始录入 →</span>
+            </button>
+          </li>
+        </ul>
+        <p v-else class="empty-state">本访视已包含全部可用量表。</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import {
+  assessmentApi,
+  informantApi,
+  inviteApi,
+  scaleApi,
+  subjectApi,
+  visitApi
+} from '../services/endpoints'
+import type {
+  Assessment,
+  Informant,
+  InviteCodeInfo,
+  InviteGenerateResult,
+  ScaleSummary,
+  Subject,
+  Visit
+} from '../services/types'
+import { useAuthStore } from '../stores/auth'
+import {
+  assessmentStatus,
+  calcAge,
+  describeError,
+  EDU_LABELS,
+  FILLER_TYPE_LABELS,
+  formatDate,
+  formatDateTime,
+  GENDER_LABELS,
+  INVITE_STATUS_LABELS,
+  localDateTimeAfterHours,
+  localToday,
+  RELATION_LABELS,
+  SUBJECT_STATUS_LABELS,
+  VISIT_TYPE_LABELS
+} from '../utils/format'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+const subjectId = computed(() => String(route.params.id))
+
+const subject = ref<Subject | null>(null)
+const visits = ref<Visit[]>([])
+const informants = ref<Informant[]>([])
+const scales = ref<ScaleSummary[]>([])
+const selectedVisitId = ref('')
+const assessments = ref<Assessment[]>([])
+const subjectInviteCodes = ref<InviteCodeInfo[]>([])
+
+const loading = ref(true)
+const pageError = ref('')
+const assessmentsLoading = ref(false)
+const assessmentsError = ref('')
+const codesError = ref('')
+
+const selectedVisit = computed(
+  () => visits.value.find((visit) => visit.id === selectedVisitId.value) ?? null
+)
+const subjectAge = computed(() =>
+  subject.value ? calcAge(subject.value.birthDate, selectedVisit.value?.visitDate ?? null) : null
+)
+
+const isVisitLocked = (visit: Visit): boolean => visit.status === 3
+
+const assessmentActionLabel = (item: Assessment): string => {
+  const tone = assessmentStatus(item).tone
+  if (tone === 'locked' || tone === 'done') return '查看'
+  if (tone === 'draft') return '继续'
+  return '录入'
+}
+
+const loadAssessments = async () => {
+  const visitId = selectedVisitId.value
+  assessmentsError.value = ''
+  if (!visitId) {
+    assessments.value = []
+    return
+  }
+  assessmentsLoading.value = true
+  try {
+    const list = await assessmentApi.list(visitId)
+    if (visitId === selectedVisitId.value) assessments.value = list
+  } catch (err) {
+    if (visitId === selectedVisitId.value) {
+      assessmentsError.value = describeError(err, '加载量表列表失败')
+      assessments.value = []
+    }
+  } finally {
+    if (visitId === selectedVisitId.value) assessmentsLoading.value = false
+  }
+}
+
+const loadInviteCodes = async () => {
+  codesError.value = ''
+  try {
+    subjectInviteCodes.value = await inviteApi.list(subjectId.value)
+  } catch (err) {
+    codesError.value = describeError(err, '加载邀请码失败')
+  }
+}
+
+const loadAll = async () => {
+  loading.value = true
+  pageError.value = ''
+  try {
+    const [s, v, inf, sc] = await Promise.all([
+      subjectApi.get(subjectId.value),
+      visitApi.list(subjectId.value),
+      informantApi.list(subjectId.value),
+      scaleApi.list()
+    ])
+    subject.value = s
+    visits.value = v
+    informants.value = inf
+    scales.value = sc
+    if (!selectedVisitId.value || !v.some((visit) => visit.id === selectedVisitId.value)) {
+      selectedVisitId.value = v.length ? v[v.length - 1].id : ''
+    }
+    await Promise.all([loadAssessments(), loadInviteCodes()])
+  } catch (err) {
+    pageError.value = describeError(err, '加载受试者详情失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(selectedVisitId, () => {
+  confirmingLock.value = false
+  lockError.value = ''
+  void loadAssessments()
+})
+
+onMounted(() => void loadAll())
+
+// ---------- 新建访视 ----------
+const showVisitForm = ref(false)
+const visitSaving = ref(false)
+const visitError = ref('')
+const visitForm = reactive({
+  visitType: 1,
+  visitDate: localToday(),
+  plannedFollowupDate: ''
+})
+
+const openVisitForm = () => {
+  visitForm.visitType = visits.value.length ? 2 : 1
+  visitForm.visitDate = localToday()
+  visitForm.plannedFollowupDate = ''
+  visitError.value = ''
+  showVisitForm.value = true
+}
+
+const submitVisit = async () => {
+  visitError.value = ''
+  if (!visitForm.visitDate) {
+    visitError.value = '请选择访视日期。'
+    return
+  }
+  visitSaving.value = true
+  try {
+    const ageAtVisit = subject.value ? calcAge(subject.value.birthDate, visitForm.visitDate) : null
+    const created = await visitApi.create(subjectId.value, {
+      visitType: visitForm.visitType,
+      visitDate: visitForm.visitDate,
+      ageAtVisit,
+      plannedFollowupDate:
+        visitForm.visitType === 2 && visitForm.plannedFollowupDate
+          ? visitForm.plannedFollowupDate
+          : null
+    })
+    visits.value = await visitApi.list(subjectId.value)
+    selectedVisitId.value = created.id
+    showVisitForm.value = false
+  } catch (err) {
+    visitError.value = describeError(err, '新建访视失败')
+  } finally {
+    visitSaving.value = false
+  }
+}
+
+// ---------- 锁定访视（仅 ADMIN） ----------
+const confirmingLock = ref(false)
+const lockSaving = ref(false)
+const lockError = ref('')
+
+const lockVisit = async () => {
+  if (!selectedVisit.value) return
+  lockError.value = ''
+  lockSaving.value = true
+  try {
+    const updated = await visitApi.lock(selectedVisit.value.id)
+    visits.value = visits.value.map((visit) => (visit.id === updated.id ? updated : visit))
+    confirmingLock.value = false
+    await loadAssessments()
+  } catch (err) {
+    lockError.value = describeError(err, '锁定访视失败')
+  } finally {
+    lockSaving.value = false
+  }
+}
+
+// ---------- 新增量表 ----------
+const showScaleModal = ref(false)
+const creatingAssessment = ref(false)
+const scaleError = ref('')
+
+const availableScales = computed(() => {
+  const used = new Set(assessments.value.map((item) => item.scaleCode))
+  return scales.value.filter((scale) => !used.has(scale.scaleCode))
+})
+
+const openScaleModal = () => {
+  scaleError.value = ''
+  showScaleModal.value = true
+}
+
+const createAssessment = async (scale: ScaleSummary) => {
+  if (!selectedVisit.value) return
+  creatingAssessment.value = true
+  scaleError.value = ''
+  try {
+    const created = await assessmentApi.create(selectedVisit.value.id, {
+      scaleCode: scale.scaleCode,
+      scaleVersion: scale.scaleVersion
+    })
+    showScaleModal.value = false
+    await router.push(`/assessments/${created.id}`)
+  } catch (err) {
+    scaleError.value = describeError(err, '新增量表失败')
+  } finally {
+    creatingAssessment.value = false
+  }
+}
+
+// ---------- 知情者 ----------
+const showInformantForm = ref(false)
+const informantSaving = ref(false)
+const informantError = ref('')
+const informantForm = reactive({
+  name: '',
+  relationCode: '1',
+  liveTogether: false,
+  isPrimary: false
+})
+
+const openInformantForm = () => {
+  informantForm.name = ''
+  informantForm.relationCode = '1'
+  informantForm.liveTogether = false
+  informantForm.isPrimary = false
+  informantError.value = ''
+  showInformantForm.value = true
+}
+
+const submitInformant = async () => {
+  informantError.value = ''
+  if (!informantForm.relationCode) {
+    informantError.value = '请选择与受试者的关系。'
+    return
+  }
+  informantSaving.value = true
+  try {
+    // 后端 phoneCipher 尚未实现加密，界面暂不采集知情者电话，避免明文入库
+    await informantApi.create(subjectId.value, {
+      name: informantForm.name || null,
+      relationCode: informantForm.relationCode,
+      liveTogether: informantForm.liveTogether,
+      isPrimary: informantForm.isPrimary
+    })
+    informants.value = await informantApi.list(subjectId.value)
+    showInformantForm.value = false
+  } catch (err) {
+    informantError.value = describeError(err, '保存知情者失败')
+  } finally {
+    informantSaving.value = false
+  }
+}
+
+// ---------- 邀请码 ----------
+const inviteSaving = ref(false)
+const inviteError = ref('')
+const createdInvite = ref<InviteGenerateResult | null>(null)
+const inviteForm = reactive({
+  fillerType: 1,
+  expireHours: 24,
+  informantId: '',
+  allowed: [] as string[]
+})
+const copiedKey = ref('')
+const revokingId = ref('')
+const revoking = ref(false)
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+const copyCode = async (key: string, code: string) => {
+  try {
+    await navigator.clipboard.writeText(code)
+    copiedKey.value = key
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      copiedKey.value = ''
+    }, 2000)
+  } catch {
+    copiedKey.value = ''
+  }
+}
+
+const generateInvite = async () => {
+  inviteError.value = ''
+  if (!selectedVisit.value) return
+  if (isVisitLocked(selectedVisit.value)) {
+    inviteError.value = '访视已锁定，不能生成邀请码。'
+    return
+  }
+  if (!inviteForm.allowed.length) {
+    inviteError.value = '请至少选择一项允许填写的量表。'
+    return
+  }
+  inviteSaving.value = true
+  try {
+    const result = await inviteApi.generate({
+      subjectId: subjectId.value,
+      visitId: selectedVisit.value.id,
+      informantId:
+        inviteForm.fillerType === 2 && inviteForm.informantId ? inviteForm.informantId : null,
+      allowedSections: [...inviteForm.allowed],
+      fillerType: inviteForm.fillerType,
+      expiresAt: localDateTimeAfterHours(inviteForm.expireHours)
+    })
+    createdInvite.value = result
+    await loadInviteCodes()
+  } catch (err) {
+    inviteError.value = describeError(err, '生成邀请码失败')
+  } finally {
+    inviteSaving.value = false
+  }
+}
+
+const revokeInvite = async (id: string) => {
+  revoking.value = true
+  codesError.value = ''
+  try {
+    await inviteApi.revoke(id)
+    revokingId.value = ''
+    await loadInviteCodes()
+  } catch (err) {
+    codesError.value = describeError(err, '作废邀请码失败')
+  } finally {
+    revoking.value = false
+  }
+}
+
+const parseAllowed = (raw: string): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.map((entry) => String(entry)) : []
+  } catch {
+    return []
+  }
+}
+
+const allowedScaleNames = (raw: string): string => {
+  const codes = parseAllowed(raw)
+  if (!codes.length) return '—'
+  return codes
+    .map((code) => scales.value.find((scale) => scale.scaleCode === code)?.scaleName ?? code)
+    .join('、')
+}
+
+const inviteBadgeClass = (status: number): string => {
+  if (status === 2) return 'badge-done'
+  if (status === 1) return 'badge-draft'
+  if (status === 0) return 'badge-idle'
+  return 'badge-locked'
+}
+</script>
+
+<style scoped>
+.back-row {
+  margin-bottom: 14px;
+}
+
+.back-link {
+  color: var(--ink-500);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  color: var(--brand-700);
+}
+
+.info-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.info-main .eyebrow {
+  color: var(--brand-700);
+}
+
+.subject-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 25px;
+  color: var(--ink-900);
+}
+
+.info-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.info-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.info-grid dt {
+  color: var(--ink-400);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+
+.info-grid dd {
+  margin: 2px 0 0;
+  color: var(--ink-700);
+  font-size: 13.5px;
+  word-break: break-word;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.55fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.col-left,
+.col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel-head .panel-title {
+  margin-bottom: 0;
+}
+
+.panel-hint {
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.inline-form {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: #fafcfb;
+}
+
+.form-alert {
+  margin-top: 12px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 访视时间线 */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.timeline-item:hover {
+  background: var(--brand-50);
+}
+
+.timeline-item.active {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+
+.timeline-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(20, 149, 138, 0.15);
+}
+
+.timeline-dot.locked {
+  background: #6b8198;
+  box-shadow: 0 0 0 3px rgba(107, 129, 152, 0.16);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.timeline-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.timeline-type {
+  margin-left: 4px;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.timeline-meta {
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+/* 知情者 */
+.check-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+  height: 38px;
+  color: var(--ink-700);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.check-field input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand-600);
+}
+
+.informant-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.informant-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e7edeb;
+  border-radius: 10px;
+}
+
+.informant-item strong {
+  font-size: 13.5px;
+}
+
+.informant-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+/* 访视详情 */
+.visit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.visit-title {
+  margin-top: 5px;
+  font-size: 18px;
+  color: var(--ink-900);
+}
+
+.visit-sub {
+  margin-top: 4px;
+  color: var(--ink-500);
+  font-size: 12.5px;
+}
+
+.visit-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.lock-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assessment-head {
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.sub-title {
+  font-size: 14px;
+  color: var(--ink-700);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--ink-700);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* 邀请码 */
+.invite-form {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid #e7edeb;
+  border-radius: 10px;
+  background: #fafcfb;
+}
+
+.scale-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scale-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.scale-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand-600);
+}
+
+.scale-check em {
+  color: var(--ink-400);
+  font-style: normal;
+  font-size: 11.5px;
+}
+
+.created-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-300);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eef9f6, #f7fbfa);
+}
+
+.created-label {
+  color: var(--brand-800);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.created-code {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  color: var(--brand-900);
+}
+
+.created-exp {
+  margin-top: 4px;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.ops {
+  white-space: nowrap;
+}
+
+.link-btn {
+  padding: 0;
+  margin-right: 10px;
+  border: none;
+  background: none;
+  color: var(--brand-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.link-btn.danger {
+  color: var(--danger);
+}
+
+.link-btn:disabled {
+  opacity: 0.55;
+  text-decoration: none;
+}
+
+/* 选择量表弹窗 */
+.scale-pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scale-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.scale-pick:hover:not(:disabled) {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+
+.scale-pick strong {
+  font-size: 14.5px;
+  color: var(--ink-900);
+}
+
+@media (max-width: 1020px) {
+  .info-head {
+    grid-template-columns: 1fr;
+  }
+  .info-grid {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

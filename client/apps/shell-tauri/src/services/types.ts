@@ -1,0 +1,197 @@
+export type Role = 'ADMIN' | 'ASSESSOR'
+
+export type LoginResult = {
+  token: string
+  username: string
+  realName: string | null
+  roles: string[]
+  siteId: string | null
+}
+
+export type ScaleSummary = {
+  scaleCode: string
+  scaleName: string
+  scaleVersion: string
+  itemCount: number
+}
+
+export type ScaleDetail = {
+  scaleCode: string
+  scaleName: string
+  scaleVersion: string
+  definition: unknown
+}
+
+export type PageResult<T> = {
+  records: T[]
+  total: number
+  size: number
+  current: number
+  pages?: number
+}
+
+export type Subject = {
+  id: string
+  subjectNo: string
+  siteId: string
+  name: string
+  namePy?: string | null
+  gender: number
+  birthDate?: string | null
+  idCardNo?: string | null
+  phone?: string | null
+  phone2?: string | null
+  wechat?: string | null
+  educationYears?: number | null
+  eduLevel?: number | null
+  occupation?: number | null
+  workType?: number | null
+  maritalStatus?: number | null
+  address?: string | null
+  heightCm?: number | null
+  weightKg?: number | null
+  caseSource?: number | null
+  diagnosisCode?: number | null
+  subjectStatus?: number | null
+  enrollDate?: string | null
+  remark?: string | null
+  version?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type SubjectPayload = {
+  name: string
+  namePy?: string | null
+  gender: number
+  birthDate?: string | null
+  idCardNo?: string | null
+  phone?: string | null
+  educationYears?: number | null
+  eduLevel?: number | null
+  diagnosisCode?: number | null
+  subjectStatus?: number | null
+  enrollDate?: string | null
+  remark?: string | null
+}
+
+export type Visit = {
+  id: string
+  subjectId: string
+  visitType: number
+  visitNo: number
+  visitDate: string
+  ageAtVisit?: number | null
+  plannedFollowupDate?: string | null
+  status?: number | null
+  version?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type VisitPayload = {
+  visitType: number
+  visitDate: string
+  ageAtVisit?: number | null
+  plannedFollowupDate?: string | null
+}
+
+export type Informant = {
+  informantId: string
+  subjectId: string
+  name?: string | null
+  relationCode: string
+  liveTogether?: boolean | null
+  isPrimary?: boolean | null
+  createdAt?: string
+}
+
+export type InformantPayload = {
+  name?: string | null
+  relationCode: string
+  liveTogether?: boolean | null
+  isPrimary?: boolean | null
+}
+
+export type Assessment = {
+  id: string
+  subjectId: string
+  visitId: string
+  scaleId: string
+  scaleCode?: string | null
+  scaleName?: string | null
+  scaleVersion: string
+  raterId?: string | null
+  informantId?: string | null
+  filledByRole?: number | null
+  status: number
+  itemDoneCount: number
+  itemTotalCount: number
+  version: number
+  startedAt?: string | null
+  endedAt?: string | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type ItemResponse = {
+  id?: string
+  assessmentId?: string
+  itemCode: string
+  value?: string | null
+  optionCode?: string | null
+  isNa?: boolean | null
+  naNote?: string | null
+}
+
+export type InviteCodeInfo = {
+  id: string
+  code: string
+  siteId?: string
+  subjectId: string
+  visitId: string
+  informantId?: string | null
+  allowedSections: string
+  fillerType: number
+  status: number
+  expiresAt?: string | null
+  usedAt?: string | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type InviteValidateResult = {
+  subjectName: string
+  subjectNoMasked: string
+  allowedSections: string[]
+  fillerType: number
+  expiresAt?: string | null
+  valid: boolean
+}
+
+export type InviteGeneratePayload = {
+  subjectId: string
+  visitId: string
+  informantId?: string | null
+  allowedSections: string[]
+  fillerType: number
+  expiresAt?: string | null
+}
+
+export type InviteGenerateResult = {
+  id: string
+  code: string
+  expiresAt?: string | null
+}
+
+export type FillEnterResult = {
+  subjectName: string
+  scaleDefinition: string
+  assessmentId: string
+  assessmentVersion: number
+  responses: ItemResponse[]
+}
+
+export type SaveResponsesResult = {
+  assessmentVersion: number
+}

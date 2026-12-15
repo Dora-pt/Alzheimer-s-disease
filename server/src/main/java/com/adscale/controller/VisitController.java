@@ -1,8 +1,10 @@
 package com.adscale.controller;
 
 import com.adscale.common.ApiResponse;
+import com.adscale.common.BusinessException;
 import com.adscale.dto.VisitRequest;
 import com.adscale.entity.Visit;
+import com.adscale.security.SecurityUtils;
 import com.adscale.service.VisitService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +47,9 @@ public class VisitController {
 
     @PostMapping("/visits/{id}/lock")
     public ApiResponse<Visit> lock(@PathVariable String id) {
+        if (!SecurityUtils.hasRole("ADMIN")) {
+            throw BusinessException.accessDenied();
+        }
         return ApiResponse.ok(visitService.lock(id));
     }
 }
