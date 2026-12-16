@@ -150,7 +150,7 @@ public class InviteCodeService {
         }
         return Map.of(
                 "subjectName", subject.getName(),
-                "scaleDefinition", scale.getDefinition(),
+                "scaleDefinition", scaleService.internalDefinitionJson(scale),
                 "assessmentId", a.getId(),
                 "assessmentVersion", a.getVersion(),
                 "responses", draftResponses(a.getId()));

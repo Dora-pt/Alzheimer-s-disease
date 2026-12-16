@@ -21,6 +21,7 @@ public class ScaleService {
 
     private final ScaleMapper scaleMapper;
     private final ObjectMapper objectMapper;
+    private final ScaleDefinitionAdapter scaleDefinitionAdapter;
 
     public List<Map<String, Object>> list() {
         LambdaQueryWrapper<Scale> qw = new LambdaQueryWrapper<>();
@@ -37,11 +38,31 @@ public class ScaleService {
     /** 按 version 取定义；不传 version 返回当前生效版本。 */
     public Map<String, Object> get(String scaleCode, String version) {
         Scale s = resolve(scaleCode, version);
+        Object definition = parseJson(s.getDefinition());
+        if (definition instanceof Map<?, ?> map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> defMap = (Map<String, Object>) map;
+            definition = scaleDefinitionAdapter.apply(defMap, s);
+        }
         return Map.of(
                 "scaleCode", s.getScaleCode(),
                 "scaleName", s.getScaleName(),
                 "scaleVersion", s.getScaleVersion(),
-                "definition", parseJson(s.getDefinition()));
+                "definition", definition);
+    }
+
+    /** 返回内部 v1.8 格式的定义 JSON：统一格式自动转换，已是内部格式原样返回。 */
+    @SneakyThrows
+    public String internalDefinitionJson(Scale s) {
+        Object definition = parseJson(s.getDefinition());
+        if (definition instanceof Map<?, ?> map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> defMap = (Map<String, Object>) map;
+            if (scaleDefinitionAdapter.isNormalized(defMap)) {
+                return objectMapper.writeValueAsString(scaleDefinitionAdapter.toInternal(defMap, s));
+            }
+        }
+        return s.getDefinition();
     }
 
     public List<String> versions(String scaleCode) {
