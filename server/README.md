@@ -30,7 +30,7 @@ server/
 | 变量 | 必填 | 说明 |
 |---|---|---|
 | `JWT_SECRET` | **是** | JWT 签名密钥，≥32 字节；未配置或过短时启动失败 |
-| `DB_URL` | 否 | 默认 `jdbc:postgresql://localhost:5432/adscale` |
+| `DB_URL` | 否 | 默认 `jdbc:postgresql://localhost:5432/adscale?stringtype=unspecified`（保留该参数，uuid/jsonb 列依赖它接收字符串参数） |
 | `DB_USERNAME` / `DB_PASSWORD` | 否 | 默认 `postgres` / `postgres`（仅本机开发） |
 | `SERVER_PORT` | 否 | 默认 8080 |
 | `APP_VERSION` | 否 | 默认 `0.0.1`，经 `/api/v1/health` 返回供客户端比对 |

@@ -5,7 +5,8 @@ spring:
   application:
     name: ad-scale-backend
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/adscale}
+    # stringtype=unspecified：实体主键/JSON 字段为 String 绑定到 uuid/jsonb 列，需由 PG 按列类型推断
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/adscale?stringtype=unspecified}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
