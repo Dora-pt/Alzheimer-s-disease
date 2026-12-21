@@ -254,6 +254,7 @@
                     <th>量表</th>
                     <th>状态</th>
                     <th>完成度</th>
+                    <th>得分</th>
                     <th>操作</th>
                   </tr>
                 </thead>
@@ -261,7 +262,9 @@
                   <tr v-for="item in assessments" :key="item.id">
                     <td>
                       <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
-                      <span class="cell-sub">{{ item.scaleCode }} · v{{ item.scaleVersion }}</span>
+                      <span class="cell-sub">
+                        {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
+                      </span>
                     </td>
                     <td>
                       <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
@@ -269,6 +272,10 @@
                       </span>
                     </td>
                     <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
+                    <td>
+                      <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
+                      <span v-else class="cell-sub">—</span>
+                    </td>
                     <td>
                       <router-link :to="`/assessments/${item.id}`" class="link">
                         {{ assessmentActionLabel(item) }}
@@ -318,12 +325,15 @@
                 </label>
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
-                  <div class="scale-checks">
-                    <label v-for="scale in scales" :key="scale.scaleCode" class="scale-check">
+                  <div v-if="inviteScales.length" class="scale-checks">
+                    <label v-for="scale in inviteScales" :key="scale.scaleCode" class="scale-check">
                       <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
                       <span>{{ scale.scaleName }} <em>{{ scale.scaleCode }}</em></span>
                     </label>
                   </div>
+                  <p v-else class="panel-hint">
+                    暂无{{ FILLER_TYPE_LABELS[inviteForm.fillerType] ?? '' }}填写量表；评估者施测与混合多人量表只能在评估者端录入。
+                  </p>
                 </div>
               </div>
               <p v-if="inviteError" class="alert alert-danger form-alert">{{ inviteError }}</p>
@@ -444,7 +454,10 @@
             >
               <span>
                 <strong>{{ scale.scaleName }}</strong>
-                <span class="cell-sub">{{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项</span>
+                <span class="cell-sub">
+                  {{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项 ·
+                  {{ FILLER_ROLE_LABELS[scale.filler ?? 3] ?? '评估者施测' }}
+                </span>
               </span>
               <span class="link">开始录入 →</span>
             </button>
@@ -482,6 +495,8 @@ import {
   calcAge,
   describeError,
   EDU_LABELS,
+  FILLED_BY_ROLE_LABELS,
+  FILLER_ROLE_LABELS,
   FILLER_TYPE_LABELS,
   formatDate,
   formatDateTime,
@@ -528,6 +543,21 @@ const assessmentActionLabel = (item: Assessment): string => {
   if (tone === 'draft') return '继续'
   return '录入'
 }
+
+const assessmentScoreText = (item: Assessment): string => {
+  if ((item.status ?? 0) < 2) return ''
+  if (item.calcStatus === 1 && item.totalScore != null) return String(item.totalScore)
+  if (item.calcStatus === 3) return '计分失败'
+  return ''
+}
+
+const assessmentFilledByText = (item: Assessment): string =>
+  FILLED_BY_ROLE_LABELS[item.filledByRole ?? 3] ?? '评估者录入'
+
+/** 邀请码只能发受试者自评（1）或知情者填写（2）量表，且需与填写者类型一致。 */
+const inviteScales = computed(() =>
+  scales.value.filter((scale) => (scale.filler ?? 3) === inviteForm.fillerType)
+)
 
 const loadAssessments = async () => {
   const visitId = selectedVisitId.value
@@ -748,6 +778,13 @@ const inviteForm = reactive({
 })
 const copiedKey = ref('')
 const revokingId = ref('')
+watch(
+  () => inviteForm.fillerType,
+  () => {
+    inviteForm.allowed = []
+    inviteError.value = ''
+  }
+)
 const revoking = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 

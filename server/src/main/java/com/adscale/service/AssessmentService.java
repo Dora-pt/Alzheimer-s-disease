@@ -67,13 +67,18 @@ public class AssessmentService {
             throw BusinessException.badRequest("BAD_REQUEST", "该访视已存在此量表实例");
         }
 
+        int role = resolveFilledByRole(scale, req.filledByRole());
         Assessment a = new Assessment();
         a.setSubjectId(visit.getSubjectId());
         a.setVisitId(visitId);
         a.setScaleId(scale.getId());
         a.setScaleVersion(scale.getScaleVersion());
         a.setInformantId(req.informantId());
-        a.setFilledByRole(3);
+        a.setFilledByRole(role);
+        if (role != 3) {
+            // 评估者代录：填写者按量表归属（受试者/知情者），录入账号记为评估者
+            a.setEnteredBy(currentUserId());
+        }
         a.setStatus(0);
         a.setItemTotalCount(scale.getItemCount());
         a.setItemDoneCount(0);
@@ -85,6 +90,24 @@ public class AssessmentService {
         auditService.recordAccount("assessment", a.getId(), "INSERT", null, a);
         enrich(a);
         return a;
+    }
+
+    /**
+     * 填写者按分类确定：未指定时取量表 filler（4混合由评估者统一提交，记3）；
+     * 评估者施测量表（filler=3）只能由评估者录入。
+     */
+    private int resolveFilledByRole(Scale scale, Integer requested) {
+        int scaleFiller = scaleService.fillerOf(scale);
+        if (requested == null) {
+            return scaleFiller >= 1 && scaleFiller <= 3 ? scaleFiller : 3;
+        }
+        if (requested < 1 || requested > 4) {
+            throw BusinessException.badRequest("VALIDATION_FAILED", "filledByRole 只能为 1–4");
+        }
+        if (scaleFiller == 3 && requested != 3) {
+            throw BusinessException.badRequest("VALIDATION_FAILED", "评估者施测量表只能由评估者录入");
+        }
+        return requested;
     }
 
     public Assessment get(String id) {

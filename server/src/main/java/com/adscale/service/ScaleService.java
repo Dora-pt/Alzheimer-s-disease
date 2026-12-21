@@ -31,8 +31,18 @@ public class ScaleService {
                         "scaleCode", s.getScaleCode(),
                         "scaleName", s.getScaleName(),
                         "scaleVersion", s.getScaleVersion(),
-                        "itemCount", s.getItemCount() == null ? 0 : s.getItemCount()))
+                        "itemCount", s.getItemCount() == null ? 0 : s.getItemCount(),
+                        "filler", fillerOf(s)))
                 .toList();
+    }
+
+    /** 定义中的 filler 填写形式：1受试者自评 2知情者填写 3评估者施测/评定 4混合多人。 */
+    @SneakyThrows
+    @SuppressWarnings("unchecked")
+    public int fillerOf(Scale s) {
+        Map<String, Object> def = objectMapper.readValue(internalDefinitionJson(s), Map.class);
+        Object filler = def == null ? null : def.get("filler");
+        return filler instanceof Number n ? n.intValue() : 3;
     }
 
     /** 按 version 取定义；不传 version 返回当前生效版本。 */

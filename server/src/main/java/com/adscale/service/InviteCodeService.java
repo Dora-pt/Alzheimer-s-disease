@@ -18,7 +18,6 @@ import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
-import com.adscale.unified.UnifiedResultService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,8 +50,6 @@ public class InviteCodeService {
     private final ScaleService scaleService;
     private final UserDetailsServiceImpl userDetailsService;
     private final AuditService auditService;
-    private final UnifiedResultService unifiedResultService;
-    private final ScoringService scoringService;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
 
@@ -73,10 +70,22 @@ public class InviteCodeService {
             if (section == null || section.isBlank()) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
             }
+            Scale scale;
             try {
-                scaleService.resolve(section, null);
+                scale = scaleService.resolve(section, null);
             } catch (BusinessException e) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "量表不存在：" + section);
+            }
+            // 填写分类：仅受试者自评（1）/知情者填写（2）量表可经邀请码填写，
+            // 且须与邀请码填写者类型一致；评估者施测（3）与混合多人（4）量表只能评估者端录入。
+            int filler = scaleService.fillerOf(scale);
+            if (filler != 1 && filler != 2) {
+                throw BusinessException.badRequest("VALIDATION_FAILED",
+                        "量表《" + scale.getScaleName() + "》为评估者施测或混合填写，不能生成邀请码");
+            }
+            if (filler != req.fillerType()) {
+                throw BusinessException.badRequest("VALIDATION_FAILED",
+                        "量表《" + scale.getScaleName() + "》的填写者与邀请码类型不一致");
             }
         }
         InviteCode ic = new InviteCode();
@@ -193,12 +202,13 @@ public class InviteCodeService {
             throw BusinessException.versionConflict(a.getVersion());
         }
         LocalDateTime now = LocalDateTime.now();
+        // 受邀者提交只表示「已填完、待评估者确认」：状态置 1 待评，不锁定、不写统一结果、不计分；
+        // 评估者确认时经 AssessmentService.submit 统一锁定并计分。
         int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
                 .eq(Assessment::getId, assessmentId)
                 .eq(Assessment::getVersion, requestVersion)
                 .set(Assessment::getVersion, requestVersion + 1)
-                .set(Assessment::getStatus, 2)
-                .set(Assessment::getEndedAt, now)
+                .set(Assessment::getStatus, 1)
                 .set(Assessment::getUpdatedAt, now));
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(assessmentId));
@@ -206,18 +216,12 @@ public class InviteCodeService {
         ic.setStatus(2); // 已提交，码失效
         ic.setUpdatedAt(now);
         inviteCodeMapper.updateById(ic);
-        a.setStatus(2);
-        a.setEndedAt(now);
+        a.setStatus(1);
         a.setVersion(requestVersion + 1);
         auditService.recordInvite("assessment", a.getId(), "SUBMIT", ic.getId(), a);
-        unifiedResultService.writeOnSubmit(a);
-        ScoringService.Outcome score = scoringService.scoreOnSubmit(a);
         Map<String, Object> result = new HashMap<>();
         result.put("assessmentVersion", requestVersion + 1);
-        result.put("calcStatus", score.calcStatus());
-        if (score.totalScore() != null) {
-            result.put("totalScore", score.totalScore());
-        }
+        result.put("status", 1);
         return result;
     }
 

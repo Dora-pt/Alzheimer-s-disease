@@ -37,6 +37,33 @@
 
     <template v-else-if="assessment && definition && subject && visit">
       <div v-if="reloadError" class="alert alert-danger" role="alert">{{ reloadError }}</div>
+      <div v-if="pendingInviteConfirm" class="alert alert-info pending-invite" role="status">
+        <strong>受邀者已提交作答，等待评估者确认</strong>
+        <span>请核对作答内容后点击「提交量表」，提交后由系统统一锁定并自动计分。</span>
+      </div>
+      <section v-if="scoreResult" class="panel score-panel" :class="`is-${scoreResult.tone}`" role="status">
+        <div class="score-head">
+          <p class="eyebrow">量表计分</p>
+          <p class="score-headline">{{ scoreResult.headline }}</p>
+          <p class="score-desc">{{ scoreResult.desc }}</p>
+        </div>
+        <div
+          v-if="scoreResult.lines.length || scoreResult.missing.length || scoreResult.norms.length"
+          class="score-body"
+        >
+          <ul v-if="scoreResult.lines.length" class="score-lines">
+            <li v-for="line in scoreResult.lines" :key="line">{{ line }}</li>
+          </ul>
+          <div v-if="scoreResult.missing.length" class="score-row">
+            <span class="score-row-label">缺项未计分：</span>
+            <code v-for="code in scoreResult.missing" :key="code" class="missing-code">{{ code }}</code>
+          </div>
+          <div v-if="scoreResult.norms.length" class="score-row">
+            <span class="score-row-label">界值参考（系统不自动判定）：</span>
+            <span v-for="n in scoreResult.norms" :key="n" class="norm-chip">{{ n }}</span>
+          </div>
+        </div>
+      </section>
       <AssessmentEditor
         :key="editorKey"
         :assessment-id="assessment.id"
@@ -47,9 +74,11 @@
         :initial-version="assessment.version"
         :subject-name="subject.name"
         :visit-label="`第 ${(visit.visitNo ?? 0) + 1} 次访视 · ${VISIT_TYPE_LABELS[visit.visitType] ?? '访视'}`"
+        :filled-by-role="assessment.filledByRole ?? undefined"
         :readonly="isReadonly"
         :readonly-reason="readonlyReason"
         @reload="reloadLatest"
+        @submitted="reloadLatest"
       />
     </template>
   </div>
@@ -58,7 +87,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { validateScaleDefinition, type ScaleDefinition, type ValidationIssue } from '@r4/renderer'
+import {
+  validateScaleDefinition,
+  type NormDefinition,
+  type ScaleDefinition,
+  type ValidationIssue
+} from '@r4/renderer'
 import AssessmentEditor from '../components/AssessmentEditor.vue'
 import { assessmentApi, scaleApi, subjectApi, visitApi } from '../services/endpoints'
 import type { Assessment, ItemResponse, Subject, Visit } from '../services/types'
@@ -96,6 +130,103 @@ const readonlyReason = computed(() => {
   if (a.status === 3) return '量表已锁定'
   if (a.status === 2) return '量表已完成'
   return ''
+})
+
+const pendingInviteConfirm = computed(
+  () => assessment.value?.status === 1 && !!assessment.value?.inviteCodeId
+)
+
+type ScoreBanner = {
+  tone: 'ok' | 'warn' | 'info'
+  headline: string
+  desc: string
+  lines: string[]
+  missing: string[]
+  norms: string[]
+}
+
+const ENGINE_LABELS: Record<string, string> = {
+  'v1.8-sum': '自动求和',
+  'v1.8-reverse': '反向计分求和',
+  'v1.8-formula': '公式计算',
+  'v1.8-rule': '评定者分级规则',
+  'v1.8-none': '不计分'
+}
+
+const parseCalcDetail = (raw?: string | null): Record<string, unknown> | null => {
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+const normText = (n: NormDefinition): string =>
+  n.type === 'education' ? `${n.education}：界值 ${n.threshold} 分` : `${n.from}–${n.to} 分：${n.label}`
+
+const scoreResult = computed<ScoreBanner | null>(() => {
+  const a = assessment.value
+  if (!a || (a.status ?? 0) < 2) return null
+  const detail = parseCalcDetail(a.calcDetail)
+  const engine = typeof detail?.engine === 'string' ? detail.engine : ''
+  const engineLabel = ENGINE_LABELS[engine] ?? (engine || '计分引擎')
+  const steps = Array.isArray(detail?.steps) ? detail.steps.map(String) : []
+  const norms = (definition.value?.scoring?.norms ?? []).map(normText)
+  if (a.calcStatus === 1) {
+    const output = detail?.output as { total?: number | string } | undefined
+    const total = a.totalScore ?? output?.total
+    return {
+      tone: 'ok',
+      headline: `总分 ${total ?? '—'}`,
+      desc: `自动计分完成（${engineLabel}）。界值仅作参考，系统不作自动判定。`,
+      lines: steps,
+      missing: [],
+      norms
+    }
+  }
+  if (a.calcStatus === 3) {
+    const msg = typeof detail?.message === 'string' ? detail.message : '计分引擎异常'
+    return {
+      tone: 'warn',
+      headline: '计分失败',
+      desc: `提交已保存，但自动计分未成功：${msg}。请联系管理员核查量表定义。`,
+      lines: [],
+      missing: [],
+      norms: []
+    }
+  }
+  const missing = Array.isArray(detail?.missing) ? detail.missing.map(String) : []
+  if (missing.length > 0) {
+    return {
+      tone: 'info',
+      headline: '未计分（存在缺项）',
+      desc: `${engineLabel}：共 ${missing.length} 项未作答，系统不按 0 分补齐，本次不自动计分。`,
+      lines: [],
+      missing,
+      norms: []
+    }
+  }
+  if (engine === 'v1.8-rule') {
+    return {
+      tone: 'info',
+      headline: '评定者分级规则（一期不做自动派生）',
+      desc: '本量表由评定者人工评定分级，当前只保存录入结果，不自动计算；规则派生属二期。',
+      lines: [],
+      missing: [],
+      norms: []
+    }
+  }
+  const note = typeof detail?.note === 'string' ? detail.note : ''
+  return {
+    tone: 'info',
+    headline: '本量表不自动计分',
+    desc: note && !/v1\.8/.test(note) ? note : '该量表属记录或非自动计分类，作答已完整保存，界面不显示得分。',
+    lines: [],
+    missing: [],
+    norms: []
+  }
 })
 
 const load = async () => {
@@ -242,5 +373,98 @@ watch(
 .hard-fail-line {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
+}
+
+.pending-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.score-panel {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  border-left: 4px solid var(--brand-500);
+}
+
+.score-panel.is-warn {
+  border-left-color: var(--danger);
+}
+
+.score-panel.is-info {
+  border-left-color: var(--ink-400);
+}
+
+.score-headline {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-desc {
+  margin-top: 6px;
+  color: var(--ink-500);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.score-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  align-self: center;
+}
+
+.score-lines {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  color: var(--ink-700);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.score-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-500);
+}
+
+.score-row-label {
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.missing-code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #fdf1ee;
+  color: var(--danger);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.norm-chip {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: #eef6f4;
+  color: var(--brand-800);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .score-panel {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

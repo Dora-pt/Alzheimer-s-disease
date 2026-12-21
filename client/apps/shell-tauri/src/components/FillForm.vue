@@ -98,7 +98,9 @@
           </div>
           <button type="button" class="modal-close" aria-label="关闭" @click="closeConfirm">×</button>
         </div>
-        <p class="confirm-text">提交后不能再次修改，如填写有误请联系医生。</p>
+        <p class="confirm-text">
+          提交后不能再次修改，作答将交给评估者核对确认；如填写有误请联系医生。
+        </p>
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary btn-lg" :disabled="submitting" @click="closeConfirm">
             返回检查

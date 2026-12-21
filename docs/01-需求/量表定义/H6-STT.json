@@ -10,7 +10,7 @@
     "min": 0,
     "max": 999
   },
-  "filler": 1,
+  "filler": 3,
   "sections": [
     {
       "code": "stt_a",

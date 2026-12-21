@@ -36,7 +36,7 @@
           <span class="chip">{{ props.subjectName }}</span>
           <span class="chip">{{ props.visitLabel }}</span>
           <span class="chip">量表版本 v{{ props.definition.version }}</span>
-          <span class="chip chip-muted">仅保存原始作答，界面不计分</span>
+          <span class="chip chip-muted">{{ filledByLabel }}</span>
         </div>
       </div>
       <div class="head-actions">
@@ -131,7 +131,9 @@
           </div>
           <button type="button" class="modal-close" aria-label="关闭" @click="closeConfirm">×</button>
         </div>
-        <p class="confirm-text">提交后量表将锁定，评估者和受邀者都不能再修改，请确认作答完整。</p>
+        <p class="confirm-text">
+          提交后量表将锁定并自动计分（该量表支持自动计分时），评估者和受邀者都不能再修改，请确认作答完整。
+        </p>
         <dl class="confirm-meta">
           <div>
             <dt>量表</dt>
@@ -172,6 +174,7 @@ import { useAssessmentSession } from '../composables/useAssessmentSession'
 import { useScaleForm } from '../composables/useScaleForm'
 import { assessmentApi } from '../services/endpoints'
 import type { ItemResponse } from '../services/types'
+import { FILLED_BY_ROLE_LABELS } from '../utils/format'
 
 const props = withDefaults(
   defineProps<{
@@ -183,15 +186,21 @@ const props = withDefaults(
     initialVersion: number
     subjectName: string
     visitLabel: string
+    filledByRole?: number
     readonly?: boolean
     readonlyReason?: string
   }>(),
-  { readonly: false, readonlyReason: '' }
+  { filledByRole: undefined, readonly: false, readonlyReason: '' }
 )
 
 const emit = defineEmits<{
   (e: 'reload'): void
+  (e: 'submitted'): void
 }>()
+
+const filledByLabel = computed(
+  () => FILLED_BY_ROLE_LABELS[props.filledByRole ?? 3] ?? '评估者录入'
+)
 
 const {
   answers,
@@ -320,7 +329,10 @@ const confirmSubmit = async () => {
   confirmingSubmit.value = false
   submitOk.value = result.ok
   submitMessage.value = result.ok ? '提交成功，量表已锁定。' : result.message
-  if (result.ok) validationIssues.value = []
+  if (result.ok) {
+    validationIssues.value = []
+    emit('submitted')
+  }
 }
 </script>
 

@@ -27,6 +27,8 @@ export type ScaleSummary = {
   scaleName: string
   scaleVersion: string
   itemCount: number
+  /** 填写形式：1受试者自评 2知情者填写 3评估者施测/评定 4混合多人 */
+  filler?: number
 }
 
 export type ScaleDetail = {
@@ -138,10 +140,16 @@ export type Assessment = {
   raterId?: string | null
   informantId?: string | null
   filledByRole?: number | null
+  inviteCodeId?: string | null
   status: number
   itemDoneCount: number
   itemTotalCount: number
   version: number
+  totalScore?: number | string | null
+  calcStatus?: number | null
+  calcDetail?: string | null
+  manualScore?: number | string | null
+  overrideReason?: string | null
   startedAt?: string | null
   endedAt?: string | null
   createdAt?: string
@@ -208,6 +216,9 @@ export type FillEnterResult = {
 
 export type SaveResponsesResult = {
   assessmentVersion: number
+  calcStatus?: number
+  totalScore?: number | string
+  status?: number
 }
 
 /** TD-001 操作事件；clientEventId 由客户端生成并在离线重放时保持不变。 */

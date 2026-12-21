@@ -30,6 +30,22 @@ export const RELATION_LABELS: Record<string, string> = {
 
 export const FILLER_TYPE_LABELS: Record<number, string> = { 1: '受试者', 2: '知情者' }
 
+/** 量表填写形式（定义 filler）：1受试者自评 2知情者填写 3评估者施测/评定 4混合多人。 */
+export const FILLER_ROLE_LABELS: Record<number, string> = {
+  1: '受试者自评',
+  2: '知情者填写',
+  3: '评估者施测',
+  4: '混合多人'
+}
+
+/** 实际填写者（assessment.filled_by_role）：评估者代录受试者/知情者量表时仍记 1/2。 */
+export const FILLED_BY_ROLE_LABELS: Record<number, string> = {
+  1: '受试者填写',
+  2: '知情者填写',
+  3: '评估者录入',
+  4: '混合填写'
+}
+
 export const INVITE_STATUS_LABELS: Record<number, string> = {
   0: '未领取',
   1: '使用中',
@@ -41,12 +57,17 @@ export const INVITE_STATUS_LABELS: Record<number, string> = {
 export type StatusTone = 'idle' | 'draft' | 'done' | 'locked'
 
 /** 量表状态四态：未开始 / 草稿 / 已完成 / 已锁定。 */
-export function assessmentStatus(assessment: Pick<Assessment, 'status' | 'itemDoneCount'>): {
+export function assessmentStatus(
+  assessment: Pick<Assessment, 'status' | 'itemDoneCount' | 'inviteCodeId'>
+): {
   text: string
   tone: StatusTone
 } {
   if (assessment.status === 3) return { text: '已锁定', tone: 'locked' }
   if (assessment.status === 2) return { text: '已完成', tone: 'done' }
+  if (assessment.status === 1 && assessment.inviteCodeId) {
+    return { text: '待评', tone: 'draft' }
+  }
   if (assessment.status === 1 || (assessment.itemDoneCount ?? 0) > 0) {
     return { text: '草稿', tone: 'draft' }
   }

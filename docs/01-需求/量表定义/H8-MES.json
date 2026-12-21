@@ -10,7 +10,7 @@
     "min": 0,
     "max": 100
   },
-  "filler": 1,
+  "filler": 3,
   "sections": [
     {
       "code": "mes_main",
@@ -141,8 +141,10 @@
     }
   ],
   "scoring": {
-    "mode": "none",
+    "mode": "formula",
+    "items": ["MES.N1", "MES.N2", "MES.N3", "MES.FLU", "MES.TAP1", "MES.REC4", "MES.HAND.R", "MES.HAND.L", "MES.TAP2", "MES.REC5"],
+    "formula": "MES.N1 + MES.N2 + MES.N3 + MES.FLU + MES.TAP1 + MES.REC4 + MES.HAND.R + MES.HAND.L + MES.TAP2 + MES.REC5",
     "norms": [],
-    "description": "总分 0–100，由评定者按纸面评分规则逐项记入（第 1 题 30 + 第 2 题 10 + 第 3 题 10 + 第 4 题 10 + 第 5 题 20 + 第 6 题 10 + 第 7 题 10）；一期只保存、不计算，故 mode=none。界值：所有教育程度 75 分（操作说明 H8 原文）。"
+    "description": "算分形式 A（自动求和）：总分 0–100 = 评定者按纸面评分规则逐项记入的 10 个分数项之和（第 1 题 30 = N1+N2+N3；第 2 题 10；第 3 题 10；第 4 题 10；第 5 题 20 = 右/左手各 10；第 6 题 10；第 7 题 10）。两个扣指用时项 MES.TAP1.SEC、MES.TAP2.SEC 只记录、不计分。界值：所有教育程度 75 分（操作说明 H8 原文），norms 留空、不作自动判定。"
   }
 }

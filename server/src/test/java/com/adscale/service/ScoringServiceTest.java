@@ -167,6 +167,45 @@ class ScoringServiceTest {
     }
 
     @Test
+    void mesFormulaRealDefinitionSumsTenScoredItems() {
+        String def = realDefinition("H8-MES.json");
+        List<ItemResponse> full = List.of(
+                num("MES.N1", "9"), num("MES.N2", "9"), num("MES.N3", "9"),
+                num("MES.FLU", "9"), num("MES.TAP1", "9"), num("MES.TAP1.SEC", "30"),
+                num("MES.REC4", "9"), num("MES.HAND.R", "9"), num("MES.HAND.L", "9"),
+                num("MES.TAP2", "9"), num("MES.TAP2.SEC", "40"), num("MES.REC5", "9"));
+
+        ScoringService.Outcome scored = service.compute(def, full);
+        assertThat(scored.totalScore()).isEqualByComparingTo("90.00");
+        assertThat(scored.calcStatus()).isEqualTo(1);
+        assertThat(scored.calcDetail()).contains("\"engine\":\"v1.8-formula\"");
+
+        ScoringService.Outcome missing = service.compute(def, full.stream()
+                .filter(r -> !"MES.REC5".equals(r.getItemCode())).toList());
+        assertThat(missing.totalScore()).isNull();
+        assertThat(missing.calcStatus()).isEqualTo(0);
+        assertThat(missing.calcDetail()).contains("\"status\":\"incomplete\"").contains("MES.REC5");
+    }
+
+    @Test
+    void vftFormulaRealDefinitionUsesSixtySecondCount() {
+        String def = realDefinition("H4-VFT.json");
+        List<ItemResponse> responses = List.of(num("VFT.T15", "4"), num("VFT.T30", "8"),
+                num("VFT.T45", "11"), num("VFT.T60", "15"));
+
+        ScoringService.Outcome scored = service.compute(def, responses);
+        assertThat(scored.totalScore()).isEqualByComparingTo("15.00");
+        assertThat(scored.calcStatus()).isEqualTo(1);
+        assertThat(scored.calcDetail()).contains("\"engine\":\"v1.8-formula\"");
+
+        ScoringService.Outcome missing = service.compute(def, responses.stream()
+                .filter(r -> !"VFT.T60".equals(r.getItemCode())).toList());
+        assertThat(missing.totalScore()).isNull();
+        assertThat(missing.calcStatus()).isEqualTo(0);
+        assertThat(missing.calcDetail()).contains("\"status\":\"incomplete\"").contains("VFT.T60");
+    }
+
+    @Test
     void scdDScoresHalfPoints() {
         String def = realDefinition("SCD-D.json");
 

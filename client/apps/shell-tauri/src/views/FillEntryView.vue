@@ -133,8 +133,10 @@
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <h1>已提交，感谢配合</h1>
-        <p class="card-lead">您的作答已提交给医生，无需再次操作，可以关闭本页面。</p>
+        <h1>已提交，等待评估者确认</h1>
+        <p class="card-lead">
+          您的作答已提交给医生，待评估者核对确认后完成评分。无需再次操作，可以关闭本页面。
+        </p>
         <button type="button" class="btn btn-secondary btn-lg" @click="backToCode">返回</button>
       </section>
     </main>
