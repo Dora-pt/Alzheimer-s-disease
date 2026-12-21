@@ -7,6 +7,7 @@
     "lint:fix": "pnpm -r lint:fix",
     "type-check": "pnpm -r type-check",
     "test": "pnpm -r test",
+    "validate:w5": "node scripts/validate-w5-definitions.mjs",
     "build": "pnpm -r build"
   },
   "packageManager": "pnpm@12.26.0",

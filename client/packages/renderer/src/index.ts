@@ -18,6 +18,37 @@ export type ScaleOption = {
   score?: number
 }
 
+export type MatrixAxisItem = {
+  code: string
+  label: string
+}
+
+export type MatrixHeaderCell = {
+  text: string
+  colspan?: number
+  rowspan?: number
+}
+
+export type MatrixRowGroup = {
+  label: string
+  from: number
+  to: number
+}
+
+export type MatrixTableLayout = {
+  headerRows?: MatrixHeaderCell[][]
+  columnWidths?: string[]
+  stickyFirstColumn?: boolean
+  rowGroups?: MatrixRowGroup[]
+}
+
+export type MatrixPluginConfig = {
+  rows: MatrixAxisItem[]
+  cols: MatrixAxisItem[]
+  cellType: 'radio' | 'checkbox' | 'number' | 'text'
+  tableLayout?: MatrixTableLayout
+}
+
 export type ScaleItem = {
   code: string
   label: string
@@ -167,6 +198,7 @@ const STYLE_KEYS = [
   'borderWidth',
   'margin',
   'padding',
+  'lineHeight',
   'style',
   'css',
   'className'
@@ -473,8 +505,37 @@ function validatePluginConfig(
     if (!Array.isArray(cols) || cols.length === 0) {
       issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.cols`, message: 'matrix.cols 必须是非空数组' })
     }
-    if (config.cellType !== undefined && !['radio', 'checkbox', 'number', 'text'].includes(config.cellType as string)) {
-      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.cellType`, message: 'cellType 非法' })
+    const validateAxis = (value: unknown, axisPath: string) => {
+      if (!Array.isArray(value)) return
+      const seen = new Set<string>()
+      value.forEach((entry, index) => {
+        const entryPath = `${axisPath}[${index}]`
+        if (!isObject(entry)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: entryPath, message: 'matrix 行列项必须是对象' })
+          return
+        }
+        checkUnknownKeys(entry, ['code', 'label'], entryPath, issues)
+        if (!isNonEmptyString(entry.code)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${entryPath}.code`, message: 'matrix 行列项 code 必填' })
+        } else if (seen.has(entry.code)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${entryPath}.code`, message: `matrix 行列项 code 重复 ${entry.code}` })
+        } else {
+          seen.add(entry.code)
+        }
+        if (!isNonEmptyString(entry.label)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${entryPath}.label`, message: 'matrix 行列项 label 必填' })
+        }
+      })
+    }
+    validateAxis(rows, `${path}.rows`)
+    validateAxis(cols, `${path}.cols`)
+
+    if (!['radio', 'checkbox', 'number', 'text'].includes(config.cellType as string)) {
+      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.cellType`, message: 'matrix.cellType 必填且只能为 radio/checkbox/number/text' })
+    }
+
+    if (config.tableLayout !== undefined) {
+      validateMatrixTableLayout(config.tableLayout, `${path}.tableLayout`, Array.isArray(rows) ? rows.length : 0, Array.isArray(cols) ? cols.length : 0, issues)
     }
   } else if (plugin === 'timer') {
     checkUnknownKeys(config, ['durationSec', 'recordHints'], path, issues)
@@ -499,6 +560,143 @@ function validatePluginConfig(
     issues.push({ code: 'PLUGIN_NOT_ALLOWED', path, message: `插件 ${plugin} 不在白名单` })
   }
   return config
+}
+
+function validateMatrixTableLayout(
+  raw: unknown,
+  path: string,
+  rowCount: number,
+  colCount: number,
+  issues: ValidationIssue[]
+) {
+  if (!isObject(raw)) {
+    issues.push({ code: 'PLUGIN_CONFIG_INVALID', path, message: 'matrix.tableLayout 必须是对象' })
+    return
+  }
+  checkUnknownKeys(raw, ['headerRows', 'columnWidths', 'stickyFirstColumn', 'rowGroups'], path, issues)
+  for (const styleKey of STYLE_KEYS) {
+    if (styleKey in raw) {
+      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.${styleKey}`, message: 'matrix.tableLayout 禁止样式键' })
+    }
+  }
+
+  const logicalCols = 1 + colCount
+  if (raw.headerRows !== undefined) {
+    if (!Array.isArray(raw.headerRows) || raw.headerRows.length === 0) {
+      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.headerRows`, message: 'headerRows 必须是非空数组' })
+    } else {
+      const occupancy: boolean[][] = []
+      const ensureRow = (index: number) => {
+        if (!occupancy[index]) occupancy[index] = []
+      }
+      raw.headerRows.forEach((row, rowIndex) => {
+        const rowPath = `${path}.headerRows[${rowIndex}]`
+        ensureRow(rowIndex)
+        if (!Array.isArray(row) || row.length === 0) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: rowPath, message: 'matrix 表头行必须是非空数组' })
+          return
+        }
+        let col = 0
+        row.forEach((cell, cellIndex) => {
+          const cellPath = `${rowPath}[${cellIndex}]`
+          while (occupancy[rowIndex][col]) col += 1
+          if (!isObject(cell)) {
+            issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: cellPath, message: 'matrix 表头格必须是对象' })
+            col += 1
+            return
+          }
+          checkUnknownKeys(cell, ['text', 'colspan', 'rowspan'], cellPath, issues)
+          for (const styleKey of STYLE_KEYS) {
+            if (styleKey in cell) {
+              issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${cellPath}.${styleKey}`, message: 'matrix 表头格禁止样式键' })
+            }
+          }
+          if (!isNonEmptyString(cell.text)) {
+            issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${cellPath}.text`, message: 'matrix 表头格 text 必填' })
+          }
+          const spans = ['colspan', 'rowspan'] as const
+          for (const spanKey of spans) {
+            const span = cell[spanKey]
+            if (span !== undefined && (!Number.isInteger(span) || (span as number) < 1 || (span as number) > 10)) {
+              issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${cellPath}.${spanKey}`, message: `${spanKey} 取值必须为 1–10` })
+            }
+          }
+          const colspan = Number.isInteger(cell.colspan) ? (cell.colspan as number) : 1
+          const rowspan = Number.isInteger(cell.rowspan) ? (cell.rowspan as number) : 1
+          for (let r = 0; r < rowspan; r += 1) {
+            ensureRow(rowIndex + r)
+            for (let c = 0; c < colspan; c += 1) {
+              if (occupancy[rowIndex + r][col + c]) {
+                issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: cellPath, message: 'matrix 表头格交叠' })
+              }
+              occupancy[rowIndex + r][col + c] = true
+            }
+          }
+          col += colspan
+        })
+      })
+      occupancy.forEach((row, rowIndex) => {
+        const width = row.filter(Boolean).length
+        if (width !== logicalCols) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.headerRows[${rowIndex}]`, message: `matrix 表头展开宽度 ${width} 与逻辑列数 ${logicalCols} 不符` })
+        }
+      })
+    }
+  }
+
+  if (raw.columnWidths !== undefined) {
+    if (!Array.isArray(raw.columnWidths) || raw.columnWidths.length !== logicalCols) {
+      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.columnWidths`, message: `columnWidths 长度必须为 ${logicalCols}` })
+    } else {
+      let sum = 0
+      raw.columnWidths.forEach((width, index) => {
+        if (typeof width !== 'string' || !/^\d+(\.\d+)?%$/.test(width)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.columnWidths[${index}]`, message: '列宽必须是百分比字符串' })
+        } else {
+          sum += parseFloat(width)
+        }
+      })
+      if (Math.abs(sum - 100) > 0.1) {
+        issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.columnWidths`, message: `列宽合计应为 100%，当前 ${sum}%` })
+      }
+    }
+  }
+
+  if (raw.stickyFirstColumn !== undefined && typeof raw.stickyFirstColumn !== 'boolean') {
+    issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.stickyFirstColumn`, message: 'stickyFirstColumn 必须是布尔值' })
+  }
+
+  if (raw.rowGroups !== undefined) {
+    if (!Array.isArray(raw.rowGroups)) {
+      issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${path}.rowGroups`, message: 'rowGroups 必须是数组' })
+    } else {
+      const intervals: Array<{ from: number; to: number; path: string }> = []
+      raw.rowGroups.forEach((group, index) => {
+        const groupPath = `${path}.rowGroups[${index}]`
+        if (!isObject(group)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: groupPath, message: 'rowGroup 必须是对象' })
+          return
+        }
+        checkUnknownKeys(group, ['label', 'from', 'to'], groupPath, issues)
+        if (!isNonEmptyString(group.label)) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: `${groupPath}.label`, message: 'rowGroup.label 必填' })
+        }
+        const from = group.from
+        const to = group.to
+        if (!Number.isInteger(from) || !Number.isInteger(to) || (from as number) < 0 || (from as number) >= (to as number) || (to as number) > rowCount) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: groupPath, message: `rowGroup 范围须满足 0 ≤ from < to ≤ ${rowCount}` })
+          return
+        }
+        intervals.push({ from: from as number, to: to as number, path: groupPath })
+      })
+      intervals.sort((a, b) => a.from - b.from)
+      for (let index = 1; index < intervals.length; index += 1) {
+        if (intervals[index].from < intervals[index - 1].to) {
+          issues.push({ code: 'PLUGIN_CONFIG_INVALID', path: intervals[index].path, message: 'rowGroups 区间不得交叠' })
+        }
+      }
+    }
+  }
 }
 
 function validateCell(

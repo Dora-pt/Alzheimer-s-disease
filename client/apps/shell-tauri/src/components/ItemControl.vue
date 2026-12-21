@@ -87,30 +87,65 @@
     @input="onInput"
   />
 
-  <table v-else-if="item.type === 'matrix'" class="matrix">
-    <thead>
-      <tr>
-        <th />
-        <th v-for="col in matrixConfig.cols" :key="col.code">
-          {{ col.label }}
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="row in matrixConfig.rows" :key="row.code">
-        <th>{{ row.label }}</th>
-        <td v-for="col in matrixConfig.cols" :key="col.code">
-          <input
-            class="text-input"
-            type="text"
-            :value="matrixValue(row.code, col.code)"
-            :disabled="disabled"
-            @input="onMatrixInput(row.code, col.code, $event)"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div v-else-if="item.type === 'matrix'" class="matrix-scroll">
+    <table class="matrix" :class="{ 'sticky-first': matrixConfig.stickyFirstColumn }">
+      <colgroup v-if="matrixConfig.columnWidths.length">
+        <col v-for="(width, index) in matrixConfig.columnWidths" :key="index" :style="{ width }" />
+      </colgroup>
+      <thead>
+        <tr v-for="(headerRow, rowIndex) in matrixConfig.headerRows" :key="rowIndex">
+          <th
+            v-for="(cell, cellIndex) in headerRow"
+            :key="cellIndex"
+            :colspan="cell.colspan"
+            :rowspan="cell.rowspan"
+          >
+            {{ cell.text }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="(row, rowIndex) in matrixConfig.rows" :key="row.code">
+          <tr v-if="matrixGroupAt(rowIndex)" class="matrix-group">
+            <th :colspan="matrixConfig.cols.length + 1">
+              {{ matrixGroupAt(rowIndex)?.label }}
+            </th>
+          </tr>
+          <tr>
+            <th>{{ row.label }}</th>
+            <td v-for="col in matrixConfig.cols" :key="col.code">
+              <input
+                v-if="matrixConfig.cellType === 'radio'"
+                type="radio"
+                :name="`${item.code}-${row.code}`"
+                :checked="matrixRadioChecked(row.code, col.code)"
+                :disabled="disabled"
+                :aria-label="`${row.label}：${col.label}`"
+                @change="onMatrixRadio(row.code, col.code)"
+              />
+              <input
+                v-else-if="matrixConfig.cellType === 'checkbox'"
+                type="checkbox"
+                :checked="matrixCheckboxChecked(row.code, col.code)"
+                :disabled="disabled"
+                :aria-label="`${row.label}：${col.label}`"
+                @change="onMatrixCheckbox(row.code, col.code, $event)"
+              />
+              <input
+                v-else
+                class="text-input"
+                :type="matrixConfig.cellType === 'number' ? 'number' : 'text'"
+                :value="matrixValue(row.code, col.code)"
+                :disabled="disabled"
+                :aria-label="`${row.label}：${col.label}`"
+                @input="onMatrixInput(row.code, col.code, $event)"
+              />
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
 
   <div v-else-if="item.type === 'timer'" class="timer-wrap">
     <Timer20s
@@ -135,11 +170,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ScaleItem } from '@r4/renderer'
+import type {
+  MatrixAxisItem,
+  MatrixHeaderCell,
+  MatrixPluginConfig,
+  MatrixRowGroup,
+  ScaleItem
+} from '@r4/renderer'
 import { CardViewer, Timer20s } from '@r4/components'
-
-type MatrixRow = { code: string; label: string }
-type MatrixConfig = { rows?: MatrixRow[]; cols?: MatrixRow[] }
 
 const props = withDefaults(
   defineProps<{
@@ -184,18 +222,65 @@ const toggleCheck = (optionCode: string) => {
 }
 
 const matrixConfig = computed(() => {
-  const config = (props.item.pluginConfig ?? {}) as MatrixConfig
-  return { rows: config.rows ?? [], cols: config.cols ?? [] }
+  const config = (props.item.pluginConfig ?? {}) as Partial<MatrixPluginConfig>
+  const rows = config.rows ?? []
+  const cols = config.cols ?? []
+  const tableLayout = config.tableLayout
+  const fallbackHeader: MatrixHeaderCell[][] = [
+    [{ text: '项目' }, ...cols.map((col: MatrixAxisItem) => ({ text: col.label }))]
+  ]
+  return {
+    rows,
+    cols,
+    cellType: config.cellType ?? 'text',
+    headerRows: tableLayout?.headerRows ?? fallbackHeader,
+    columnWidths: tableLayout?.columnWidths ?? [],
+    stickyFirstColumn: tableLayout?.stickyFirstColumn ?? true,
+    rowGroups: tableLayout?.rowGroups ?? []
+  }
 })
 
+const matrixGroupAt = (rowIndex: number): MatrixRowGroup | undefined =>
+  matrixConfig.value.rowGroups.find((group) => group.from === rowIndex)
+
 const matrixValue = (rowCode: string, colCode: string): string => {
-  const value = props.modelValue as Record<string, Record<string, string>> | undefined
-  return value?.[rowCode]?.[colCode] ?? ''
+  const value = props.modelValue as Record<string, Record<string, unknown>> | undefined
+  const cell = value?.[rowCode]?.[colCode]
+  return cell === undefined || cell === null ? '' : String(cell)
+}
+
+const matrixRadioChecked = (rowCode: string, colCode: string): boolean => {
+  const value = props.modelValue as Record<string, Record<string, unknown>> | undefined
+  return value?.[rowCode]?.[colCode] === true
+}
+
+const matrixCheckboxChecked = (rowCode: string, colCode: string): boolean => {
+  const value = props.modelValue as Record<string, Record<string, unknown>> | undefined
+  return value?.[rowCode]?.[colCode] === true
+}
+
+const matrixRecord = (): Record<string, Record<string, unknown>> =>
+  ({ ...((props.modelValue as Record<string, Record<string, unknown>> | undefined) ?? {}) })
+
+const onMatrixRadio = (rowCode: string, colCode: string) => {
+  const current = matrixRecord()
+  current[rowCode] = { [colCode]: true }
+  emit('update:modelValue', current)
+}
+
+const onMatrixCheckbox = (rowCode: string, colCode: string, event: Event) => {
+  const current = matrixRecord()
+  const row = { ...(current[rowCode] ?? {}) }
+  const target = event.target as HTMLInputElement
+  if (target.checked) row[colCode] = true
+  else delete row[colCode]
+  current[rowCode] = row
+  emit('update:modelValue', current)
 }
 
 const onMatrixInput = (rowCode: string, colCode: string, event: Event) => {
   const target = event.target as HTMLInputElement
-  const current = { ...((props.modelValue as Record<string, Record<string, string>> | undefined) ?? {}) }
+  const current = matrixRecord()
   const row = { ...(current[rowCode] ?? {}) }
   row[colCode] = target.value
   current[rowCode] = row
@@ -394,9 +479,16 @@ const timerDuration = computed(() => {
 
 /* ---------- 矩阵 ---------- */
 .matrix {
+  width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
   font-family: var(--font-ui);
   font-size: 13px;
+}
+
+.matrix-scroll {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .matrix th,
@@ -418,6 +510,31 @@ const timerDuration = computed(() => {
 
 .matrix input {
   width: 4.5rem;
+}
+
+.matrix input[type='radio'],
+.matrix input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+
+.matrix-group th {
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-weight: 700;
+}
+
+.matrix.sticky-first th:first-child,
+.matrix.sticky-first td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+}
+
+.matrix.sticky-first thead th:first-child {
+  z-index: 2;
+  background: #f0f5f3;
 }
 
 /* ---------- 计时 / 图卡 ---------- */

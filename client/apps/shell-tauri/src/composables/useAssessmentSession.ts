@@ -4,7 +4,11 @@ import { ApiError } from '../services/api'
 import type { SaveResponsesResult } from '../services/types'
 import { describeError, formatClock } from '../utils/format'
 import { useOnline } from './useOnline'
-import { encryptedDraftSupported, type EncryptedDraft } from '../services/encrypted-draft'
+import {
+  encryptedDraftSupported,
+  type EncryptedDraft,
+  type SyncFailureEntry
+} from '../services/encrypted-draft'
 import { useEncryptedDraft } from './useEncryptedDraft'
 
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'offline' | 'error' | 'conflict'
@@ -29,7 +33,8 @@ export type SessionConfig = {
   submitRemote: (assessmentId: string, assessmentVersion: number) => Promise<SaveResponsesResult>
 }
 
-const RETRY_MS = 5000
+const RETRY_DELAYS_MS = [5000, 15000, 30000, 60000, 120000, 300000] as const
+const FAILURE_LOG_LIMIT = 20
 
 /**
  * 量表作答会话：2s 防抖自动保存、版本递增、断网加密草稿暂存、联网/定时补传、
@@ -47,6 +52,8 @@ export const useAssessmentSession = (config: SessionConfig) => {
   const saveError = ref('')
   const conflictVersion = ref<number | null>(null)
   const pendingOffline = ref(false)
+  const retryAttempt = ref(0)
+  const failureLog = ref<SyncFailureEntry[]>([])
   const submitting = ref(false)
   const draftSupported = encryptedDraftSupported()
 
@@ -65,7 +72,11 @@ export const useAssessmentSession = (config: SessionConfig) => {
       scaleCode: config.scaleCode,
       scaleVersion: config.scaleVersion,
       answers: config.collectAnswers(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
+      sync: {
+        retryAttempt: retryAttempt.value,
+        failures: failureLog.value.slice(-FAILURE_LOG_LIMIT)
+      }
     }),
     500
   )
@@ -86,13 +97,31 @@ export const useAssessmentSession = (config: SessionConfig) => {
     draft.scheduleSave()
   }
 
+  const retryDelay = (): number =>
+    RETRY_DELAYS_MS[Math.min(Math.max(retryAttempt.value - 1, 0), RETRY_DELAYS_MS.length - 1)]
+
+  const recordFailure = (entry: Omit<SyncFailureEntry, 'occurredAt' | 'attempt'>) => {
+    failureLog.value = [
+      ...failureLog.value,
+      {
+        occurredAt: new Date().toISOString(),
+        attempt: retryAttempt.value,
+        ...entry
+      }
+    ].slice(-FAILURE_LOG_LIMIT)
+  }
+
   const scheduleRetry = () => {
     if (retryTimer) clearTimeout(retryTimer)
     retryTimer = setTimeout(() => {
-      if (pendingOffline.value && online.value && saveState.value === 'offline') {
+      if (
+        pendingOffline.value &&
+        online.value &&
+        (saveState.value === 'offline' || saveState.value === 'error')
+      ) {
         void saveNow()
       }
-    }, RETRY_MS)
+    }, retryDelay())
   }
 
   const applySaved = (result: SaveResponsesResult, nextSaved: Set<string>) => {
@@ -100,6 +129,7 @@ export const useAssessmentSession = (config: SessionConfig) => {
     savedCodes.clear()
     for (const code of nextSaved) savedCodes.add(code)
     pendingOffline.value = false
+    retryAttempt.value = 0
     lastSavedAt.value = formatClock()
     saveState.value = 'saved'
     saveError.value = ''
@@ -114,16 +144,26 @@ export const useAssessmentSession = (config: SessionConfig) => {
         persistLocalDraft()
         return true
       }
-      if (error.isNetwork) {
+      const retryable =
+        error.isNetwork || error.status === 408 || error.status === 429 || error.status >= 500
+      if (retryable) {
+        retryAttempt.value += 1
         pendingOffline.value = true
-        saveState.value = 'offline'
+        saveState.value = error.isNetwork ? 'offline' : 'error'
+        saveError.value = describeError(error, '服务暂不可用，系统将自动重试')
+        recordFailure({ code: error.code, status: error.status, retryable: true })
         persistLocalDraft()
         scheduleRetry()
         return true
       }
+      recordFailure({ code: error.code, status: error.status, retryable: false })
     }
     saveState.value = 'error'
     saveError.value = describeError(error, '保存失败，请稍后重试')
+    if (!(error instanceof ApiError)) {
+      recordFailure({ code: 'UNEXPECTED_ERROR', status: 0, retryable: false })
+    }
+    persistLocalDraft()
     return true
   }
 
@@ -131,9 +171,12 @@ export const useAssessmentSession = (config: SessionConfig) => {
     if (!enabled || readonly.value) return false
     if (saveState.value === 'conflict') return false
     if (!online.value) {
+      retryAttempt.value += 1
       pendingOffline.value = true
       saveState.value = 'offline'
+      recordFailure({ code: 'CLIENT_OFFLINE', status: 0, retryable: true })
       persistLocalDraft()
+      scheduleRetry()
       return false
     }
     if (inflight) return inflight
@@ -269,6 +312,8 @@ export const useAssessmentSession = (config: SessionConfig) => {
     for (const code of serverSavedCodes) savedCodes.add(code)
     conflictVersion.value = null
     pendingOffline.value = false
+    retryAttempt.value = 0
+    failureLog.value = []
     saveError.value = ''
     saveState.value = 'idle'
     readonly.value = stillReadonly
@@ -301,6 +346,8 @@ export const useAssessmentSession = (config: SessionConfig) => {
       return 'stale'
     }
     config.replaceAnswers(restored.answers)
+    retryAttempt.value = restored.sync?.retryAttempt ?? 0
+    failureLog.value = restored.sync?.failures.slice(-FAILURE_LOG_LIMIT) ?? []
     enabled = true
     pendingOffline.value = true
     saveState.value = online.value ? 'dirty' : 'offline'
@@ -334,7 +381,7 @@ export const useAssessmentSession = (config: SessionConfig) => {
       }
       return
     }
-    if (saveState.value === 'offline') {
+    if (saveState.value === 'offline' || (saveState.value === 'error' && pendingOffline.value)) {
       void saveNow()
     }
   })
@@ -354,11 +401,15 @@ export const useAssessmentSession = (config: SessionConfig) => {
       case 'dirty':
         return online.value ? '有未保存的修改' : '已本地暂存草稿'
       case 'offline':
-        return draftSupported ? '已本地暂存草稿（离线）' : '离线，无法本地暂存'
+        return draftSupported
+          ? `已本地暂存草稿（离线，第 ${retryAttempt.value} 次重试）`
+          : '离线，无法本地暂存'
       case 'conflict':
         return '版本冲突，需重新加载'
       case 'error':
-        return saveError.value || '保存失败'
+        return pendingOffline.value
+          ? `${saveError.value || '保存失败'}；将在 ${Math.ceil(retryDelay() / 1000)} 秒后重试`
+          : saveError.value || '保存失败'
       default:
         return lastSavedAt.value ? `已保存 ${lastSavedAt.value}` : ''
     }
@@ -373,6 +424,8 @@ export const useAssessmentSession = (config: SessionConfig) => {
     saveError,
     conflictVersion,
     pendingOffline,
+    retryAttempt,
+    failureLog,
     submitting,
     online,
     draftSupported,

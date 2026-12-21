@@ -11,6 +11,7 @@ import type {
   InviteValidateResult,
   ItemResponse,
   LoginResult,
+  OperationEventPayload,
   PageResult,
   SaveResponsesResult,
   ScaleDetail,
@@ -93,6 +94,11 @@ export const assessmentApi = {
     apiRequest<SaveResponsesResult>(`/api/v1/assessments/${enc(id)}/submit`, {
       method: 'POST',
       body: { assessmentVersion }
+    }),
+  events: (id: string, events: OperationEventPayload[]) =>
+    apiRequest<void>(`/api/v1/assessments/${enc(id)}/events`, {
+      method: 'POST',
+      body: events
     })
 }
 
@@ -142,5 +148,12 @@ export const fillApi = {
         inviteCode: code,
         auth: false
       }
-    )
+    ),
+  events: (code: string, assessmentId: string, events: OperationEventPayload[]) =>
+    apiRequest<void>(`/api/v1/fill/assessments/${enc(assessmentId)}/events`, {
+      method: 'POST',
+      body: events,
+      inviteCode: code,
+      auth: false
+    })
 }

@@ -195,3 +195,13 @@ export type FillEnterResult = {
 export type SaveResponsesResult = {
   assessmentVersion: number
 }
+
+/** TD-001 操作事件；clientEventId 由客户端生成并在离线重放时保持不变。 */
+export type OperationEventPayload = {
+  clientEventId: string
+  eventType: string
+  itemCode?: string | null
+  payload?: unknown
+  /** 服务端 LocalDateTime：YYYY-MM-DDTHH:mm:ss[.SSS]，不带时区后缀。 */
+  occurredAt: string
+}
