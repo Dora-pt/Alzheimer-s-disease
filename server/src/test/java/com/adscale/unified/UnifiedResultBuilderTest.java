@@ -1,0 +1,488 @@
+package com.adscale.unified;
+
+import com.adscale.common.BusinessException;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.TextNode;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class UnifiedResultBuilderTest {
+
+    private static final JsonNodeFactory NF = JsonNodeFactory.instance;
+
+    private final UnifiedDictionary dictionary = new UnifiedDictionary();
+
+    @Test
+    void mapsAdasRecallAndSkipsUnmappedFields() {
+        Map<String, UnifiedResultRow> rows = build("ADAS",
+                choice("ADAS.Q1.T01.W01", "Y"),
+                choice("ADAS.Q1.T01.W02", "N"),
+                choice("ADAS.Q7.T01.W01", "Y"),
+                choice("ADAS.Q8", "3"),
+                choice("ADAS.Q9", "5"),
+                choice("ADAS.Q4.S01", "1"));
+        assertThat(rows.keySet()).containsExactlyInAnyOrder(
+                "q1_r1[w01].recalled", "q1_r1[w02].recalled", "q7_r1[w01].seen", "q8_score", "q9_score");
+
+        UnifiedResultRow q1 = rows.get("q1_r1[w01].recalled");
+        assertThat(q1.valueType()).isEqualTo("choice");
+        assertThat(q1.valueJson()).isEqualTo("\"1\"");
+        assertThat(q1.answerState()).isEqualTo("answered");
+        assertThat(q1.optionCode()).isNull();
+        assertThat(q1.occurrenceKey()).isEqualTo("default");
+        assertThat(q1.purpose()).isEqualTo("response");
+        assertThat(rows.get("q1_r1[w02].recalled").valueJson()).isEqualTo("\"0\"");
+
+        assertThat(rows.get("q7_r1[w01].seen").valueJson()).isEqualTo("\"1\"");
+
+        UnifiedResultRow q8 = rows.get("q8_score");
+        assertThat(q8.purpose()).isEqualTo("rating");
+        assertThat(q8.valueType()).isEqualTo("number");
+        assertThat(q8.valueJson()).isEqualTo("3");
+        assertThat(rows.get("q9_score").valueJson()).isEqualTo("5");
+    }
+
+    @Test
+    void rejectsInvalidAdasValues() {
+        assertInvalid(() -> build("ADAS", choice("ADAS.Q1.T01.W01", "Y"), choice("ADAS.Q8", "6")));
+        assertInvalid(() -> build("ADAS", choice("ADAS.Q1.T01.W01", "Y"), choice("ADAS.Q9", "-1")));
+        assertInvalid(() -> build("ADAS", choice("ADAS.Q1.T01.W01", "X")));
+    }
+
+    @Test
+    void isNaWritesNaRowWithoutValue() {
+        Map<String, UnifiedResultRow> rows = build("ADAS",
+                na("ADAS.Q1.T01.W01"),
+                choice("ADAS.Q1.T01.W02", "Y"));
+        UnifiedResultRow missing = rows.get("q1_r1[w01].recalled");
+        assertThat(missing.answerState()).isEqualTo("na");
+        assertThat(missing.valueJson()).isNull();
+        assertThat(missing.optionCode()).isNull();
+        assertThat(rows.get("q1_r1[w02].recalled").answerState()).isEqualTo("answered");
+    }
+
+    @Test
+    void mapsCdrConversionsAndMissingStates() {
+        Map<String, UnifiedResultRow> rows = build("CDR",
+                choice("CDR.IM.01", "N"),
+                choice("CDR.IM.02", "Y"),
+                choice("CDR.IM.03", "2"),
+                choice("CDR.IJ.04", "4"),
+                choice("CDR.IO.01", "9"),
+                choice("CDR.IS.01", "9"),
+                choice("CDR.MEM", "0.5"),
+                choice("CDR.ORI", "9"),
+                choice("CDR.GLOBAL", "2"),
+                choice("CDR.SM.01", "Y"),
+                choice("CDR.SO.01", "N"),
+                choice("CDR.SJ.05", "Y"),
+                choice("CDR.SJ.01", "1"),
+                text("CDR.IM.10", "3"),
+                text("CDR.IM.12", "1950-05-01"),
+                number("CDR.SB", "3.50"),
+                choice("CDR.SM.04", "1"));
+
+        assertThat(rows.get("im_1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("im_1a").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("im_2").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("ij_4").valueJson()).isEqualTo("\"9\"");
+
+        UnifiedResultRow io1 = rows.get("io_1");
+        assertThat(io1.answerState()).isEqualTo("unknown");
+        assertThat(io1.valueJson()).isNull();
+        assertThat(io1.optionCode()).isEqualTo("9");
+
+        UnifiedResultRow ic1 = rows.get("ic_1");
+        assertThat(ic1.answerState()).isEqualTo("not_applicable");
+        assertThat(ic1.valueJson()).isNull();
+        assertThat(ic1.optionCode()).isEqualTo("9");
+
+        UnifiedResultRow memory = rows.get("memory_level");
+        assertThat(memory.valueType()).isEqualTo("number");
+        assertThat(memory.valueJson()).isEqualTo("0.5");
+        assertThat(memory.purpose()).isEqualTo("rating");
+
+        UnifiedResultRow ori = rows.get("orientation_level");
+        assertThat(ori.answerState()).isEqualTo("unknown");
+        assertThat(ori.valueJson()).isNull();
+        assertThat(ori.optionCode()).isNull();
+
+        assertThat(rows.get("global_cdr").valueJson()).isEqualTo("2");
+        assertThat(rows.get("pm_1").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("po_1_judgment").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("pj_5").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("pj_1").valueJson()).isEqualTo("\"1\"");
+
+        assertThat(rows.get("im_9_week").valueJson()).isEqualTo("\"3\"");
+        assertThat(rows.get("im_birth_date").valueJson()).isEqualTo("\"1950-05-01\"");
+        assertThat(rows.get("cdr_sb").valueJson()).isEqualTo("3.5");
+        assertThat(rows).doesNotContainKey("pm_4");
+    }
+
+    @Test
+    void rejectsInvalidCdrInput() {
+        assertInvalid(() -> build("CDR", choice("CDR.IM.01", "N"), number("CDR.SB", "3.25")));
+        assertInvalid(() -> build("CDR", choice("CDR.IM.01", "N"), choice("CDR.IJ.04", "4X")));
+        assertInvalid(() -> build("CDR", choice("CDR.IM.01", "N"), choice("CDR.MEM", "5")));
+    }
+
+    @Test
+    void mapsEdinHandedness() {
+        Map<String, UnifiedResultRow> rows = build("H1-EDIN",
+                choice("EDIN.01", "L"),
+                choice("EDIN.02", "B"),
+                choice("EDIN.03", "R"));
+        assertThat(rows.get("movements[write].hand").valueJson()).isEqualTo("\"2/0\"");
+        assertThat(rows.get("movements[draw].hand").valueJson()).isEqualTo("\"1/1\"");
+        assertThat(rows.get("movements[throw].hand").valueJson()).isEqualTo("\"0/2\"");
+        assertThat(rows).doesNotContainKey("laterality_index");
+        assertInvalid(() -> build("H1-EDIN", choice("EDIN.01", "X")));
+    }
+
+    @Test
+    void mapsMmseChoicesToNumbers() {
+        Map<String, UnifiedResultRow> rows = build("H2-MMSE",
+                choice("MMSE.2.1", "Y"),
+                choice("MMSE.2.2", "N"),
+                na("MMSE.2.3"));
+        assertThat(rows.get("score_01").valueJson()).isEqualTo("1");
+        assertThat(rows.get("score_02").valueJson()).isEqualTo("0");
+        UnifiedResultRow naRow = rows.get("score_03");
+        assertThat(naRow.answerState()).isEqualTo("na");
+        assertThat(naRow.valueJson()).isNull();
+        assertThat(rows).doesNotContainKey("score_04");
+        assertThat(rows).doesNotContainKey("total");
+        assertInvalid(() -> build("H2-MMSE", choice("MMSE.2.1", "1")));
+    }
+
+    @Test
+    void mapsAvltLearningDelayedAndDerived() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        // 第 1 轮全答：大衣(01) 与 海棠(03) 答 Y
+        for (int w = 1; w <= 12; w++) {
+            boolean hit = w == 1 || w == 3;
+            answers.add(choice(String.format("AVLT.N1.W%02d", w), hit ? "Y" : "N"));
+        }
+        // 第 2 轮只答一部分，不写 hits/derived
+        answers.add(choice("AVLT.N2.W01", "Y"));
+        answers.add(number("AVLT.N6.C01", "3"));
+        answers.add(number("AVLT.N6.C02", "4"));
+        answers.add(number("AVLT.N6.C03", "5"));
+        for (int i = 0; i < 24; i++) {
+            String local = avltRecogLocal(i);
+            boolean target = avltTargets().contains(local);
+            answers.add(choice(String.format("AVLT.N7.W%02d", i + 1), target ? "OLD" : "NEW"));
+        }
+        Map<String, UnifiedResultRow> rows = build("H3-AVLT", answers);
+
+        UnifiedResultRow hits = rows.get("learning[n1].hits");
+        assertThat(hits.valueType()).isEqualTo("choices");
+        assertThat(hits.valueJson()).isEqualTo("[\"01\",\"03\"]");
+        assertThat(rows.get("n1_correct").valueJson()).isEqualTo("2");
+        assertThat(rows).doesNotContainKey("learning[n2].hits");
+        assertThat(rows).doesNotContainKey("n2_correct");
+        assertThat(rows.get("n6_correct").valueJson()).isEqualTo("12");
+
+        assertThat(rows).hasSize(1 + 1 + 1 + 24 + 2);
+        assertThat(rows.get("recognition[r08].answer").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("recognition[l02].answer").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("n7_left").valueJson()).isEqualTo("12");
+        assertThat(rows.get("n7_right").valueJson()).isEqualTo("12");
+        assertThat(rows).doesNotContainKey("paper_total");
+    }
+
+    @Test
+    void avltAllNoRoundWritesEmptyHitsAndZeroCorrect() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int w = 1; w <= 12; w++) {
+            answers.add(choice(String.format("AVLT.N1.W%02d", w), "N"));
+            answers.add(choice(String.format("AVLT.N4.W%02d", w), "N"));
+        }
+        Map<String, UnifiedResultRow> rows = build("H3-AVLT", answers);
+        assertThat(rows.get("learning[n1].hits").valueJson()).isEqualTo("[]");
+        assertThat(rows.get("n1_correct").valueJson()).isEqualTo("0");
+        assertThat(rows.get("delayed[n4].hits").valueJson()).isEqualTo("[]");
+        assertThat(rows.get("n4_correct").valueJson()).isEqualTo("0");
+        assertThat(rows).doesNotContainKey("n7_left");
+        assertThat(rows).doesNotContainKey("n7_right");
+    }
+
+    @Test
+    void avltRecognitionNaBreaksCompletenessButKeepsRow() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int w = 1; w <= 12; w++) {
+            answers.add(choice(String.format("AVLT.N1.W%02d", w), "N"));
+        }
+        for (int i = 0; i < 24; i++) {
+            String local = avltRecogLocal(i);
+            boolean target = avltTargets().contains(local);
+            if (i == 0) {
+                answers.add(na("AVLT.N7.W01"));
+            } else {
+                answers.add(choice(String.format("AVLT.N7.W%02d", i + 1), target ? "OLD" : "NEW"));
+            }
+        }
+        Map<String, UnifiedResultRow> rows = build("H3-AVLT", answers);
+        UnifiedResultRow first = rows.get("recognition[r08].answer");
+        assertThat(first.answerState()).isEqualTo("na");
+        assertThat(first.valueJson()).isNull();
+        assertThat(rows).doesNotContainKey("n7_left");
+        assertThat(rows).doesNotContainKey("n7_right");
+        assertInvalid(() -> build("H3-AVLT",
+                choice("AVLT.N1.W01", "MAYBE")));
+    }
+
+    @Test
+    void mapsVftAndSkipsUnmappedScales() {
+        Map<String, UnifiedResultRow> rows = build("H4-VFT",
+                number("VFT.T60", "15"),
+                text("VFT.RAW", "猫"));
+        assertThat(rows.keySet()).containsExactly("correct_count");
+        assertThat(rows.get("correct_count").purpose()).isEqualTo("rating");
+        assertThat(rows.get("correct_count").valueJson()).isEqualTo("15");
+
+        assertThat(UnifiedResultBuilder.build("H5-BNT", List.of(), dictionary)).isEmpty();
+        assertThat(UnifiedResultBuilder.build("UNKNOWN", List.of(choice("X", "Y")), dictionary)).isEmpty();
+        assertInvalid(() -> build("H4-VFT", List.of()));
+    }
+
+    @Test
+    void mapsSttDurations() {
+        Map<String, UnifiedResultRow> rows = build("H6-STT",
+                number("STT.A.P1.SEC", "12"),
+                number("STT.A.T1.SEC", "45"),
+                number("STT.B.T1.SEC", "0"),
+                number("STT.B.HINT", "2"));
+        UnifiedResultRow d = rows.get("a_test_elapsed");
+        assertThat(d.valueType()).isEqualTo("duration");
+        assertThat(d.valueJson()).isEqualTo("45");
+        assertThat(rows.get("a_practice_elapsed").valueJson()).isEqualTo("12");
+        assertThat(rows.get("b_test_elapsed").valueJson()).isEqualTo("0");
+        assertThat(rows).doesNotContainKey("b_practice_elapsed");
+        assertThat(rows).hasSize(3);
+        assertInvalid(() -> build("H6-STT", number("STT.A.T1.SEC", "45.5")));
+        assertInvalid(() -> build("H6-STT", number("STT.A.T1.SEC", "-1")));
+    }
+
+    @Test
+    void mapsGdsChoices() {
+        Map<String, UnifiedResultRow> rows = build("H7-GDS",
+                choice("GDS.01", "Y"),
+                choice("GDS.02", "N"));
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("q2").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows).hasSize(2);
+        assertInvalid(() -> build("H7-GDS", choice("GDS.01", "1")));
+    }
+
+    @Test
+    void mapsMesScoresAndGestures() {
+        Map<String, UnifiedResultRow> rows = build("H8-MES",
+                number("MES.N1", "7"),
+                number("MES.N2", "3"),
+                number("MES.FLU", "4"),
+                number("MES.HAND.R", "5"),
+                number("MES.HAND.L", "6"),
+                number("MES.TAP1.SEC", "30"));
+        assertThat(rows.get("n1_score").valueJson()).isEqualTo("7");
+        assertThat(rows.get("n2_score").valueJson()).isEqualTo("3");
+        assertThat(rows.get("kitchen_score").valueJson()).isEqualTo("4");
+        assertThat(rows.get("gestures_score").valueJson()).isEqualTo("11");
+        assertThat(rows).doesNotContainKey("learning[n1].points");
+        assertThat(rows).doesNotContainKey("total_score");
+
+        Map<String, UnifiedResultRow> oneHand = build("H8-MES",
+                number("MES.N1", "7"),
+                number("MES.HAND.R", "5"));
+        assertThat(oneHand).doesNotContainKey("gestures_score");
+
+        assertInvalid(() -> build("H8-MES", number("MES.N1", "11")));
+        assertInvalid(() -> build("H8-MES", number("MES.N2", "3")));
+    }
+
+    @Test
+    void mapsScdABaselineProfile() {
+        Map<String, UnifiedResultRow> rows = build("SCD-A",
+                choice("SCD.A1", "2"),
+                number("SCD.A2", "12"),
+                text("SCD.A3", "2020-03-05"),
+                choice("SCD.A9.1", "1"),
+                options("SCD.A9.2", "3", "1"),
+                text("SCD.PHONE1", "13800000000"));
+        assertThat(rows.get("a1").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("a2").valueJson()).isEqualTo("12");
+        UnifiedResultRow a3 = rows.get("a3");
+        assertThat(a3.valueType()).isEqualTo("date");
+        assertThat(a3.valueJson()).isEqualTo("\"2020-03-05\"");
+        assertThat(rows.get("a9_1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("a9_2").valueType()).isEqualTo("choices");
+        assertThat(rows.get("a9_2").valueJson()).isEqualTo("[\"1\",\"3\"]");
+        assertThat(rows).doesNotContainKey("phone1");
+
+        Map<String, UnifiedResultRow> naOnly = build("SCD-A",
+                choice("SCD.A1", "1"),
+                number("SCD.A2", "9"),
+                options("SCD.A9.2", "9"));
+        assertThat(naOnly.get("a9_2").valueJson()).isEqualTo("[\"6\"]");
+
+        assertInvalid(() -> build("SCD-A", choice("SCD.A1", "1"), number("SCD.A2", "9"),
+                options("SCD.A9.2", "9", "1")));
+        assertInvalid(() -> build("SCD-A", choice("SCD.A1", "1"), number("SCD.A2", "9"),
+                options("SCD.A9.2")));
+        assertInvalid(() -> build("SCD-A", choice("SCD.A1", "1"), number("SCD.A2", "9"),
+                text("SCD.A3", "2020/03/05")));
+        assertInvalid(() -> build("SCD-A", choice("SCD.A1", "1"), number("SCD.A2", "9"),
+                text("SCD.A3", "0999-01-01")));
+        assertInvalid(() -> build("SCD-A", choice("SCD.A1", "1"), number("SCD.A2", "-1")));
+    }
+
+    @Test
+    void mapsScdDFrequencyAndYesNo() {
+        Map<String, UnifiedResultRow> rows = build("SCD-D",
+                choice("SCD.D01", "Y"),
+                choice("SCD.D02", "N"),
+                choice("SCD.D04", "3"),
+                choice("SCD.D05", "2"),
+                choice("SCD.D07", "1"),
+                choice("SCD.D09", "N"));
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("q2").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("q4").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("q5").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("q7").valueJson()).isEqualTo("\"3\"");
+        assertThat(rows.get("q9").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows).doesNotContainKey("total");
+        assertInvalid(() -> build("SCD-D", choice("SCD.D06", "Y")));
+        assertInvalid(() -> build("SCD-D", choice("SCD.D01", "1")));
+    }
+
+    @Test
+    void mapsScdEStructuredInterview() {
+        Map<String, UnifiedResultRow> rows = build("SCD-E",
+                choice("SCD.E1", "Y"),
+                choice("SCD.E2", "N"),
+                choice("SCD.EI.1", "Y"),
+                choice("SCD.EI.1.A", "1"),
+                choice("SCD.EI.1.B", "2"),
+                choice("SCD.EI.1.C", "0"),
+                choice("SCD.EI.1.D", "1"),
+                number("SCD.EI.1.E", "6"),
+                text("SCD.EI.5.T", "其他主诉"),
+                choice("SCD.IN.0", "3"),
+                choice("SCD.IN.1", "2"),
+                choice("SCD.IN.Q1", "Y"),
+                choice("SCD.IN.Q1.A", "2"),
+                choice("SCD.IN.Q2", "N"),
+                choice("SCD.AD.1", "Y"),
+                choice("SCD.AD.2", "N"),
+                choice("SCD.AD.3", "3"),
+                choice("SCD.AD.4", "4"));
+        assertThat(rows.get("initial_memory").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("initial_language").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("patient_memory.decline").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("patient_memory.worry").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("patient_memory.onset").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("patient_memory.peers").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("patient_memory.consulted").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("patient_memory.months").valueJson()).isEqualTo("6");
+        assertThat(rows.get("patient_other.description").valueJson()).isEqualTo("\"其他主诉\"");
+        assertThat(rows.get("informant_status").valueJson()).isEqualTo("\"informant_refused\"");
+        assertThat(rows.get("informant_relation").valueJson()).isEqualTo("\"child\"");
+        assertThat(rows.get("informant_memory.decline").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("informant_memory.onset").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("informant_language.decline").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("informant_language.onset")).isNull();
+        assertThat(rows.get("additional_cause").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("additional_fluctuation").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("additional_onset").valueJson()).isEqualTo("\"chronic\"");
+        assertThat(rows.get("additional_progress").valueJson()).isEqualTo("\"stepwise\"");
+
+        Map<String, UnifiedResultRow> hasInformant = build("SCD-E",
+                choice("SCD.E1", "Y"),
+                choice("SCD.IN.0", "1"));
+        assertThat(hasInformant).doesNotContainKey("informant_status");
+
+        Map<String, UnifiedResultRow> noInformant = build("SCD-E",
+                choice("SCD.E1", "Y"),
+                choice("SCD.IN.0", "2"));
+        assertThat(noInformant.get("informant_status").valueJson()).isEqualTo("\"no_informant\"");
+
+        assertInvalid(() -> build("SCD-E", choice("SCD.E1", "Y"), na("SCD.IN.0")));
+        assertInvalid(() -> build("SCD-E", choice("SCD.E1", "Y"), choice("SCD.IN.0", "9")));
+        assertInvalid(() -> build("SCD-E", choice("SCD.E1", "Y"), choice("SCD.AD.3", "9")));
+        assertInvalid(() -> build("SCD-E", choice("SCD.AD.1", "Y")));
+    }
+
+    @Test
+    void numbersAreNormalizedAndThrowingIsBusinessError() {
+        Map<String, UnifiedResultRow> rows = build("CDR",
+                choice("CDR.IM.01", "N"),
+                number("CDR.SB", "3.00"));
+        assertThat(rows.get("cdr_sb").valueJson()).isEqualTo("3");
+        assertInvalid(() -> build("CDR",
+                choice("CDR.IM.01", "N"),
+                new LocalAnswer("CDR.SB", new TextNode("3"), null, false)));
+    }
+
+    private Map<String, UnifiedResultRow> build(String scaleCode, LocalAnswer... answers) {
+        return build(scaleCode, List.of(answers));
+    }
+
+    private Map<String, UnifiedResultRow> build(String scaleCode, List<LocalAnswer> answers) {
+        Optional<UnifiedResultPayload> payload = UnifiedResultBuilder.build(scaleCode, answers, dictionary);
+        assertThat(payload).isPresent();
+        assertThat(payload.get().scaleCode()).isNotBlank();
+        return payload.get().rows().stream()
+                .collect(Collectors.toMap(UnifiedResultRow::fieldCode, r -> r));
+    }
+
+    private static LocalAnswer choice(String itemCode, String optionCode) {
+        return new LocalAnswer(itemCode, new TextNode(optionCode), optionCode, false);
+    }
+
+    private static LocalAnswer text(String itemCode, String value) {
+        return new LocalAnswer(itemCode, new TextNode(value), null, false);
+    }
+
+    private static LocalAnswer number(String itemCode, String value) {
+        return new LocalAnswer(itemCode, NF.numberNode(new BigDecimal(value)), null, false);
+    }
+
+    private static LocalAnswer options(String itemCode, String... codes) {
+        ArrayNode array = NF.arrayNode();
+        for (String code : codes) {
+            array.add(code);
+        }
+        return new LocalAnswer(itemCode, array, null, false);
+    }
+
+    private static LocalAnswer na(String itemCode) {
+        return new LocalAnswer(itemCode, null, null, true);
+    }
+
+    private static void assertInvalid(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+        assertThatThrownBy(call)
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(UnifiedResultBuilder.INVALID_CODE));
+    }
+
+    private static String avltRecogLocal(int index) {
+        return new String[]{
+                "大衣", "司机", "海棠", "士兵", "长裤", "手套", "玉兰", "百合", "木工", "头巾", "律师", "腊梅",
+                "纽扣", "西装", "耳环", "杜鹃", "牡丹", "荷花", "军人", "主任", "衬衫", "皮鞋", "校长", "玉米"}[index];
+    }
+
+    private static List<String> avltTargets() {
+        return List.of("大衣", "司机", "海棠", "士兵", "长裤", "手套", "玉兰", "百合", "木工", "头巾", "律师", "腊梅");
+    }
+}

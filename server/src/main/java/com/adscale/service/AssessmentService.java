@@ -16,6 +16,7 @@ import com.adscale.mapper.OperationEventMapper;
 import com.adscale.mapper.ScaleMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
+import com.adscale.unified.UnifiedResultService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,6 +48,7 @@ public class AssessmentService {
     private final ScaleService scaleService;
     private final UserDetailsServiceImpl userDetailsService;
     private final AuditService auditService;
+    private final UnifiedResultService unifiedResultService;
     private final ObjectMapper objectMapper;
 
     @Transactional
@@ -151,6 +153,7 @@ public class AssessmentService {
         a.setEndedAt(now);
         a.setVersion(requestVersion + 1);
         auditService.recordAccount("assessment", a.getId(), "SUBMIT", null, a);
+        unifiedResultService.writeOnSubmit(a);
         return Map.of("assessmentVersion", requestVersion + 1);
     }
 

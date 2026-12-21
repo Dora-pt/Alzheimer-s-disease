@@ -18,6 +18,7 @@ import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
+import com.adscale.unified.UnifiedResultService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,6 +50,7 @@ public class InviteCodeService {
     private final ScaleService scaleService;
     private final UserDetailsServiceImpl userDetailsService;
     private final AuditService auditService;
+    private final UnifiedResultService unifiedResultService;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
 
@@ -206,6 +208,7 @@ public class InviteCodeService {
         a.setEndedAt(now);
         a.setVersion(requestVersion + 1);
         auditService.recordInvite("assessment", a.getId(), "SUBMIT", ic.getId(), a);
+        unifiedResultService.writeOnSubmit(a);
         return Map.of("assessmentVersion", requestVersion + 1);
     }
 
