@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,6 +52,7 @@ public class InviteCodeService {
     private final UserDetailsServiceImpl userDetailsService;
     private final AuditService auditService;
     private final UnifiedResultService unifiedResultService;
+    private final ScoringService scoringService;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
 
@@ -209,7 +211,14 @@ public class InviteCodeService {
         a.setVersion(requestVersion + 1);
         auditService.recordInvite("assessment", a.getId(), "SUBMIT", ic.getId(), a);
         unifiedResultService.writeOnSubmit(a);
-        return Map.of("assessmentVersion", requestVersion + 1);
+        ScoringService.Outcome score = scoringService.scoreOnSubmit(a);
+        Map<String, Object> result = new HashMap<>();
+        result.put("assessmentVersion", requestVersion + 1);
+        result.put("calcStatus", score.calcStatus());
+        if (score.totalScore() != null) {
+            result.put("totalScore", score.totalScore());
+        }
+        return result;
     }
 
     @Transactional

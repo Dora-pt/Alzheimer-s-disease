@@ -71,6 +71,20 @@ public class ScaleService {
         return scaleMapper.selectList(qw).stream().map(Scale::getScaleVersion).toList();
     }
 
+    /** 界值参考（REQ-SCO-06 / Q4）：返回 scoring.norms，仅展示、不自动判定。 */
+    @SneakyThrows
+    @SuppressWarnings("unchecked")
+    public List<Object> norms(String scaleCode, String version) {
+        Scale s = resolve(scaleCode, version);
+        Map<String, Object> def = objectMapper.readValue(internalDefinitionJson(s), Map.class);
+        Map<String, Object> scoring = def.get("scoring") instanceof Map<?, ?> m
+                ? (Map<String, Object>) m : null;
+        if (scoring != null && scoring.get("norms") instanceof List<?> list) {
+            return (List<Object>) list;
+        }
+        return List.of();
+    }
+
     public Scale resolve(String scaleCode, String version) {
         LambdaQueryWrapper<Scale> qw = new LambdaQueryWrapper<>();
         qw.eq(Scale::getScaleCode, scaleCode);

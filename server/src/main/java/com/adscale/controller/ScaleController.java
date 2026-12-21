@@ -34,4 +34,10 @@ public class ScaleController {
     public ApiResponse<List<String>> versions(@PathVariable String scaleCode) {
         return ApiResponse.ok(scaleService.versions(scaleCode));
     }
+
+    @GetMapping("/{scaleCode}/norms")
+    public ApiResponse<List<Object>> norms(@PathVariable String scaleCode,
+                                           @RequestParam(required = false) String version) {
+        return ApiResponse.ok(scaleService.norms(scaleCode, version));
+    }
 }

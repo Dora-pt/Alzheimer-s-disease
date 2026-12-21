@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -50,6 +51,7 @@ public class AssessmentService {
     private final AuditService auditService;
     private final UnifiedResultService unifiedResultService;
     private final ObjectMapper objectMapper;
+    private final ScoringService scoringService;
 
     @Transactional
     public Assessment create(String visitId, AssessmentCreateRequest req) {
@@ -154,7 +156,14 @@ public class AssessmentService {
         a.setVersion(requestVersion + 1);
         auditService.recordAccount("assessment", a.getId(), "SUBMIT", null, a);
         unifiedResultService.writeOnSubmit(a);
-        return Map.of("assessmentVersion", requestVersion + 1);
+        ScoringService.Outcome score = scoringService.scoreOnSubmit(a);
+        Map<String, Object> result = new HashMap<>();
+        result.put("assessmentVersion", requestVersion + 1);
+        result.put("calcStatus", score.calcStatus());
+        if (score.totalScore() != null) {
+            result.put("totalScore", score.totalScore());
+        }
+        return result;
     }
 
     @Transactional
