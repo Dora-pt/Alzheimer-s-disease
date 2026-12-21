@@ -17,6 +17,7 @@ const W5_DEFINITIONS = [
   'H6-STT.json',
   'H7-GDS.json',
   'H8-MES.json',
+  'LMEM.json',
   'H9-FAQ.json',
   'H10-NPI.json',
   'H11-ECOG.json',
@@ -40,7 +41,7 @@ const W5_DEFINITIONS = [
 ] as const
 
 describe.runIf(process.env.W5_GATE === '1')('W5 全量定义准入门禁', () => {
-  it('30 份定义全部存在且逐份通过严格校验', () => {
+  it('31 份定义全部存在且逐份通过严格校验', () => {
     const failures: string[] = []
     for (const file of W5_DEFINITIONS) {
       let raw: unknown
