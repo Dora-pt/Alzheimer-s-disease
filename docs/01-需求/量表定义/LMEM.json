@@ -1,0 +1,752 @@
+{
+  "scaleCode": "LMEM",
+  "name": "逻辑记忆",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 1,
+  "itemCount": 66,
+  "scoreRange": {
+    "min": 0,
+    "max": 25
+  },
+  "filler": 1,
+  "scoring": {
+    "mode": "sum",
+    "items": [
+      "LMEM.D.01",
+      "LMEM.D.02",
+      "LMEM.D.03",
+      "LMEM.D.04",
+      "LMEM.D.05",
+      "LMEM.D.06",
+      "LMEM.D.07",
+      "LMEM.D.08",
+      "LMEM.D.09",
+      "LMEM.D.10",
+      "LMEM.D.11",
+      "LMEM.D.12",
+      "LMEM.D.13",
+      "LMEM.D.14",
+      "LMEM.D.15",
+      "LMEM.D.16",
+      "LMEM.D.17",
+      "LMEM.D.18",
+      "LMEM.D.19",
+      "LMEM.D.20",
+      "LMEM.D.21",
+      "LMEM.D.22",
+      "LMEM.D.23",
+      "LMEM.D.24",
+      "LMEM.D.25"
+    ],
+    "norms": [
+      {
+        "type": "education",
+        "education": "≥16 年",
+        "threshold": 9
+      },
+      {
+        "type": "education",
+        "education": "8-15 年",
+        "threshold": 5
+      },
+      {
+        "type": "education",
+        "education": "≤7 年",
+        "threshold": 3
+      }
+    ],
+    "description": "最终得分只记录延时回忆（30 分钟后）故事单元能正确回忆的个数，每个故事单元 1 分，满分 25 分（原始 PDF 第 22 页）；即时回忆的故事/主题单元与延时回忆的主题单元仅记录、不计分。界值（受教育 ≥16 年 ≤8 分为异常；8-15 年 ≤4 分为异常；≤7 年 ≤2 分为异常）仅作参考展示，不自动判定（客户答复 Q4）。"
+  },
+  "sections": [
+    {
+      "code": "immediate_story",
+      "title": "即时回忆 · 故事单元（第 21 页）",
+      "instruction": "主试朗读故事后请受试者立即回忆；逐个核对受试者是否说出该故事单元，答对一个记 1 分（即时回忆不计入最终总分）。",
+      "items": [
+        {
+          "code": "LMEM.I.01",
+          "label": "6 点钟（需要提到 6 点钟）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.02",
+          "label": "星期一（需要提到周一）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.03",
+          "label": "晚上（需要提到晚上）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.04",
+          "label": "王（需要提到王）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.05",
+          "label": "建国（需要提到建国）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.06",
+          "label": "深圳（需要提到深圳）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.07",
+          "label": "看电视（表明他正在看电视）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.08",
+          "label": "穿外套（表明他正在换衣服）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.09",
+          "label": "出门（表明他正要出门）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.10",
+          "label": "天气预报（表明有关于天气的报导）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.11",
+          "label": "改变出行计划（表明出行计划的中断）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.12",
+          "label": "提醒暴风雨（表明有暴风雨的提醒）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.13",
+          "label": "深圳周边地区（表明暴风雨将来临）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.14",
+          "label": "在未来 2-3 小时（意指两到三小时的短句）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.15",
+          "label": "持续到早上（表明暴风雨将持续到明天早上）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.16",
+          "label": "预报员说（表明有人在报告暴风雨）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.17",
+          "label": "暴风雨会带来冰雹（表明可能有冰雹）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.18",
+          "label": "和多达 1 米（需要提到一米）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.19",
+          "label": "雨（需要提到雨）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.20",
+          "label": "造成气温下降（表明气温将会下降）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.21",
+          "label": "15 摄氏度（需要提到下降 15 摄氏度）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.22",
+          "label": "建国决定待在家里（表明他决定呆在家）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.23",
+          "label": "他脱掉了外套（表明他脱掉了外面一层衣服）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.24",
+          "label": "坐下（表明他坐下）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.25",
+          "label": "看电视（需要表明看老电影）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "immediate_theme",
+      "title": "即时回忆 · 主题单元（第 21 页）",
+      "instruction": "逐个核对受试者是否说出该主题单元（即时回忆的主题单元不计入最终总分）。",
+      "items": [
+        {
+          "code": "LMEM.I.T01",
+          "label": "表明主人公是个男的",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T02",
+          "label": "表明主人公准备好要走了",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T03",
+          "label": "表明有个天气预报",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T04",
+          "label": "表明该地区将迎来暴风雨",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T05",
+          "label": "表明暴风雨的持续时间",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T06",
+          "label": "表明暴风雨的情况",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T07",
+          "label": "表明主人公决定呆在屋内",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.I.T08",
+          "label": "表明主人公决定看老电影",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "delayed_story",
+      "title": "延时回忆（30 分钟后）· 故事单元（第 22 页）",
+      "instruction": "间隔 30 分钟后请受试者再次回忆故事；逐个核对受试者是否说出该故事单元，答对一个记 1 分。此 25 项为最终总分来源。",
+      "items": [
+        {
+          "code": "LMEM.D.01",
+          "label": "6 点钟（需要提到 6 点钟）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.02",
+          "label": "星期一（需要提到周一）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.03",
+          "label": "晚上（需要提到晚上）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.04",
+          "label": "王（需要提到王）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.05",
+          "label": "建国（需要提到建国）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.06",
+          "label": "深圳（需要提到深圳）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.07",
+          "label": "看电视（表明他正在看电视）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.08",
+          "label": "穿外套（表明他正在换衣服）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.09",
+          "label": "出门（表明他正要出门）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.10",
+          "label": "天气预报（表明有关于天气的报导）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.11",
+          "label": "改变出行计划（表明出行计划的中断）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.12",
+          "label": "提醒暴风雨（表明有暴风雨的提醒）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.13",
+          "label": "深圳周边地区（表明暴风雨将来临）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.14",
+          "label": "在未来 2-3 小时（意指两到三小时的短句）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.15",
+          "label": "持续到早上（表明暴风雨将持续到明天早上）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.16",
+          "label": "预报员说（表明有人在报告暴风雨）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.17",
+          "label": "暴风雨会带来冰雹（表明可能有冰雹）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.18",
+          "label": "和多达 1 米（需要提到一米）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.19",
+          "label": "雨（需要提到雨）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.20",
+          "label": "造成气温下降（表明气温将会下降）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.21",
+          "label": "15 摄氏度（需要提到下降 15 摄氏度）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.22",
+          "label": "建国决定待在家里（表明他决定呆在家）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.23",
+          "label": "他脱掉了外套（表明他脱掉了外面一层衣服）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.24",
+          "label": "坐下（表明他坐下）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.25",
+          "label": "看电视（需要表明看老电影）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "delayed_theme",
+      "title": "延时回忆（30 分钟后）· 主题单元（第 22 页）",
+      "instruction": "逐个核对受试者是否说出该主题单元（主题单元不计入最终总分）。",
+      "items": [
+        {
+          "code": "LMEM.D.T01",
+          "label": "表明主人公是个男的",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T02",
+          "label": "表明主人公准备好要走了",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T03",
+          "label": "表明有个天气预报",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T04",
+          "label": "表明该地区将迎来暴风雨",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T05",
+          "label": "表明暴风雨的持续时间",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T06",
+          "label": "表明暴风雨的情况",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T07",
+          "label": "表明主人公决定呆在屋内",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        },
+        {
+          "code": "LMEM.D.T08",
+          "label": "表明主人公决定看老电影",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "code": "Y", "label": "回忆正确", "score": 1 },
+            { "code": "N", "label": "未回忆出", "score": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}
