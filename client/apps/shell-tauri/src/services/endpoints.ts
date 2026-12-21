@@ -13,6 +13,8 @@ import type {
   LoginResult,
   OperationEventPayload,
   PageResult,
+  RegisterPayload,
+  RegisterResult,
   SaveResponsesResult,
   ScaleDetail,
   ScaleSummary,
@@ -25,6 +27,12 @@ import type {
 const enc = encodeURIComponent
 
 export const authApi = {
+  register: (payload: RegisterPayload) =>
+    apiRequest<RegisterResult>('/api/v1/auth/register', {
+      method: 'POST',
+      body: payload,
+      auth: false
+    }),
   login: (username: string, password: string) =>
     apiRequest<LoginResult>('/api/v1/auth/login', {
       method: 'POST',

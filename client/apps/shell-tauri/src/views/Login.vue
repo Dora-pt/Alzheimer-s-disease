@@ -60,59 +60,153 @@
     </section>
 
     <section class="form-panel">
-      <form class="login-card" @submit.prevent="onLogin">
-        <p class="eyebrow">账号登录</p>
-        <h2>欢迎回来</h2>
-        <p class="card-sub">请使用评估账号进入工作台</p>
+      <form class="login-card" @submit.prevent="onSubmit">
+        <template v-if="mode === 'login'">
+          <p class="eyebrow">账号登录</p>
+          <h2>欢迎回来</h2>
+          <p class="card-sub">请使用已注册的评估账号进入工作台</p>
 
-        <label class="field">
-          <span class="field-label">用户名</span>
-          <input
-            v-model.trim="username"
-            type="text"
-            autocomplete="username"
-            placeholder="请输入用户名"
-          />
-        </label>
-
-        <label class="field">
-          <span class="field-label">密码</span>
-          <span class="password-box">
+          <label class="field">
+            <span class="field-label">用户名</span>
             <input
-              v-model="password"
-              :type="showPassword ? 'text' : 'password'"
-              autocomplete="current-password"
-              placeholder="请输入密码"
+              v-model.trim="username"
+              type="text"
+              autocomplete="username"
+              placeholder="请输入用户名"
             />
-            <button
-              type="button"
-              class="reveal"
-              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-              @click="showPassword = !showPassword"
-            >
-              {{ showPassword ? '隐藏' : '显示' }}
-            </button>
-          </span>
-        </label>
-
-        <div class="login-options">
-          <label class="remember">
-            <input v-model="remember" type="checkbox" :disabled="submitting" />
-            <span>记住用户名</span>
           </label>
-        </div>
 
-        <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
-        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <span class="password-box">
+              <input
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="请输入密码"
+              />
+              <button
+                type="button"
+                class="reveal"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? '隐藏' : '显示' }}
+              </button>
+            </span>
+          </label>
 
-        <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
-          {{ submitting ? '登录中…' : '登 录' }}
-        </button>
+          <div class="login-options">
+            <label class="remember">
+              <input v-model="remember" type="checkbox" :disabled="submitting" />
+              <span>记住用户名</span>
+            </label>
+          </div>
 
-        <div class="entry-sep"><span>受试者 / 家属填写</span></div>
-        <router-link to="/fill" class="btn btn-secondary btn-lg fill-entry">
-          输入邀请码
-        </router-link>
+          <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
+          <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+          <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
+            {{ submitting ? '登录中…' : '登 录' }}
+          </button>
+
+          <p class="switch-line">
+            还没有账号？
+            <button type="button" class="switch-link" :disabled="submitting" @click="switchMode('register')">
+              立即注册
+            </button>
+          </p>
+
+          <div class="entry-sep"><span>受试者 / 家属填写</span></div>
+          <router-link to="/fill" class="btn btn-secondary btn-lg fill-entry">
+            输入邀请码
+          </router-link>
+        </template>
+
+        <template v-else>
+          <p class="eyebrow">注册账号</p>
+          <h2>创建评估账号</h2>
+          <p class="card-sub">注册成功后返回登录页，使用新账号登录</p>
+
+          <label class="field">
+            <span class="field-label">用户名</span>
+            <input
+              v-model.trim="regUsername"
+              type="text"
+              autocomplete="username"
+              maxlength="32"
+              placeholder="3-32 位字母、数字或下划线"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">真实姓名（选填）</span>
+            <input
+              v-model.trim="regRealName"
+              type="text"
+              autocomplete="name"
+              maxlength="64"
+              placeholder="用于显示在工作台"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">中心编码（选填）</span>
+            <input
+              v-model.trim="regSiteCode"
+              type="text"
+              autocomplete="off"
+              maxlength="16"
+              placeholder="默认 DEMO（演示中心）"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">密码</span>
+            <span class="password-box">
+              <input
+                v-model="regPassword"
+                :type="showRegPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                maxlength="64"
+                placeholder="8-64 位密码"
+              />
+              <button
+                type="button"
+                class="reveal"
+                :aria-label="showRegPassword ? '隐藏密码' : '显示密码'"
+                @click="showRegPassword = !showRegPassword"
+              >
+                {{ showRegPassword ? '隐藏' : '显示' }}
+              </button>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">确认密码</span>
+            <input
+              v-model="regConfirm"
+              :type="showRegPassword ? 'text' : 'password'"
+              autocomplete="new-password"
+              maxlength="64"
+              placeholder="请再次输入密码"
+            />
+          </label>
+
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+          <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
+            {{ submitting ? '注册中…' : '注 册' }}
+          </button>
+
+          <p class="switch-line">
+            已有账号？
+            <button type="button" class="switch-link" :disabled="submitting" @click="switchMode('login')">
+              返回登录
+            </button>
+          </p>
+        </template>
       </form>
 
       <p class="legal">数据仅用于临床研究，传输与存储均按脱敏要求处理</p>
@@ -124,10 +218,12 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '../services/api'
+import { authApi } from '../services/endpoints'
 import { useAuthStore } from '../stores/auth'
 import { describeError } from '../utils/format'
 
 const REMEMBER_KEY = 'adscale.rememberedUsername'
+const USERNAME_RE = /^[A-Za-z0-9_]{3,32}$/
 
 const readRemembered = (): string => {
   try {
@@ -137,20 +233,44 @@ const readRemembered = (): string => {
   }
 }
 
+type Mode = 'login' | 'register'
+
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
+const mode = ref<Mode>('login')
 const username = ref(readRemembered())
 const password = ref('')
 const remember = ref(username.value !== '')
 const showPassword = ref(false)
 const error = ref('')
+const notice = ref('')
 const submitting = ref(false)
 const expired = ref(route.query.expired === '1')
 
+const regUsername = ref('')
+const regRealName = ref('')
+const regSiteCode = ref('')
+const regPassword = ref('')
+const regConfirm = ref('')
+const showRegPassword = ref(false)
+
+const switchMode = (next: Mode) => {
+  mode.value = next
+  error.value = ''
+  notice.value = ''
+  expired.value = false
+}
+
+const onSubmit = () => {
+  if (mode.value === 'login') void onLogin()
+  else void onRegister()
+}
+
 const onLogin = async () => {
   error.value = ''
+  notice.value = ''
   expired.value = false
   if (!username.value || !password.value) {
     error.value = '请输入用户名和密码。'
@@ -175,10 +295,50 @@ const onLogin = async () => {
     await router.replace(redirect)
   } catch (err) {
     if (err instanceof ApiError && (err.status === 401 || err.code === 'AUTH_BAD_CREDENTIALS')) {
-      error.value = '账号或密码错误'
+      error.value = '账号或密码错误，未注册请先注册'
     } else {
       error.value = describeError(err, '登录失败，请稍后重试')
     }
+  } finally {
+    submitting.value = false
+  }
+}
+
+const onRegister = async () => {
+  error.value = ''
+  notice.value = ''
+  expired.value = false
+  const usernameValue = regUsername.value.trim()
+  if (!USERNAME_RE.test(usernameValue)) {
+    error.value = '用户名须为 3-32 位字母、数字或下划线。'
+    return
+  }
+  if (regPassword.value.length < 8 || regPassword.value.length > 64) {
+    error.value = '密码长度须为 8-64 位。'
+    return
+  }
+  if (regPassword.value !== regConfirm.value) {
+    error.value = '两次输入的密码不一致。'
+    return
+  }
+  if (submitting.value) return
+  submitting.value = true
+  try {
+    const result = await authApi.register({
+      username: usernameValue,
+      password: regPassword.value,
+      realName: regRealName.value.trim() || undefined,
+      siteCode: regSiteCode.value.trim() || undefined
+    })
+    username.value = result.username
+    password.value = ''
+    remember.value = true
+    regPassword.value = ''
+    regConfirm.value = ''
+    mode.value = 'login'
+    notice.value = '注册成功，请使用新账号登录。'
+  } catch (err) {
+    error.value = describeError(err, '注册失败，请稍后重试')
   } finally {
     submitting.value = false
   }
@@ -520,6 +680,32 @@ const onLogin = async () => {
 .fill-entry {
   width: 100%;
   text-decoration: none;
+}
+
+.switch-line {
+  margin-top: 16px;
+  color: var(--ink-500);
+  font-size: 13px;
+  text-align: center;
+}
+
+.switch-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--brand-700);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-link:hover {
+  text-decoration: underline;
+}
+
+.switch-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .legal {

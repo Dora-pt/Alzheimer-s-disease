@@ -8,6 +8,20 @@ export type LoginResult = {
   siteId: string | null
 }
 
+export type RegisterPayload = {
+  username: string
+  password: string
+  realName?: string
+  siteCode?: string
+}
+
+export type RegisterResult = {
+  id: string
+  username: string
+  realName: string | null
+  siteId: string
+}
+
 export type ScaleSummary = {
   scaleCode: string
   scaleName: string
