@@ -110,6 +110,7 @@
           :definition="active.definition"
           @submitted="onSubmitted"
           @inactivity="onInactivity"
+          @exit="onExit"
           @invite-invalid="onInviteInvalid"
           @reload="onReload"
         />
@@ -298,6 +299,14 @@ const onInactivity = () => {
   invite.value = null
   code.value = ''
   inactivityNotice.value = '长时间未操作，填写内容已自动保存。请重新输入邀请码继续填写。'
+  step.value = 'code'
+}
+
+const onExit = () => {
+  active.value = null
+  invite.value = null
+  code.value = ''
+  inactivityNotice.value = '填写内容已保存，可重新输入邀请码继续填写。'
   step.value = 'code'
 }
 

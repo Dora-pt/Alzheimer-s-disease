@@ -69,14 +69,24 @@
           <i class="progress-fill" :style="{ width: `${progress.pct}%` }" />
         </div>
       </div>
-      <button
-        type="button"
-        class="btn btn-primary btn-lg submit-btn"
-        :disabled="submitting || saveState === 'conflict'"
-        @click="onRequestSubmit"
-      >
-        {{ submitting ? '提交中…' : '提交' }}
-      </button>
+      <div class="foot-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-lg exit-btn"
+          :disabled="submitting || exiting"
+          @click="onExit"
+        >
+          {{ exiting ? '保存中…' : '保存并退出' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-lg submit-btn"
+          :disabled="submitting || saveState === 'conflict'"
+          @click="onRequestSubmit"
+        >
+          {{ submitting ? '提交中…' : '提交' }}
+        </button>
+      </div>
     </footer>
 
     <div v-if="confirmingSubmit" class="modal-backdrop" @click.self="closeConfirm">
@@ -125,6 +135,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'submitted'): void
   (e: 'inactivity'): void
+  (e: 'exit'): void
   (e: 'invite-invalid'): void
   (e: 'reload'): void
 }>()
@@ -282,6 +293,18 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', handleActivity)
   window.removeEventListener('keydown', handleActivity)
 })
+
+const exiting = ref(false)
+const onExit = async () => {
+  if (exiting.value || submitting.value) return
+  exiting.value = true
+  try {
+    await saveNow()
+    emit('exit')
+  } finally {
+    exiting.value = false
+  }
+}
 
 const onRequestSubmit = () => {
   submitMessage.value = ''
@@ -499,6 +522,17 @@ const confirmSubmit = async () => {
   border-radius: inherit;
   background: linear-gradient(90deg, var(--brand-600), var(--brand-500));
   transition: width 0.25s ease;
+}
+
+.foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exit-btn {
+  height: 52px;
+  font-size: 20px;
 }
 
 .submit-btn {

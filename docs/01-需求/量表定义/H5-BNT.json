@@ -15,7 +15,7 @@
     {
       "code": "bnt",
       "title": "波士顿命名（30 张图卡）",
-      "instruction": "指导语：“我现在给你看一些图片，请你告诉我这些图片是什么”。未能答出时给予语义提示（如「这是植物，还有别的名称没有？」）；仍不能回答则依次说出三个答案供受试者选择。每张图卡限时 20 秒；如实记录每个答案（答对=√，答错=X）。刺激图卡从受控本地目录加载，不入库、不进入导出与仓库。",
+      "instruction": "指导语：“我现在给你看一些图片，请你告诉我这些图片是什么”。未能答出时给予语义提示（如「这是植物，还有别的名称没有？」）；仍不能回答则依次说出三个答案（A/B/C）供受试者选择，不提示哪项正确，记录受试者所选选项。每张图卡限时 20 秒；自发命名与提示后命名如实记录答对=√、答错=X。刺激图卡从受控本地目录加载，不入库、不进入导出与仓库。",
       "items": [
         {
           "code": "BNT.02.NAM",
@@ -60,14 +60,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "桃花"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "树"
+            },
+            {
+              "code": "C",
+              "label": "烟花"
             }
           ]
         },
@@ -114,14 +116,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "吸管"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "原珠笔"
+            },
+            {
+              "code": "C",
+              "label": "笔"
             }
           ]
         },
@@ -168,14 +172,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "剪刀"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "钳"
+            },
+            {
+              "code": "C",
+              "label": "匙羮"
             }
           ]
         },
@@ -222,14 +228,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "蔬菜"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "草帽"
+            },
+            {
+              "code": "C",
+              "label": "花"
             }
           ]
         },
@@ -276,14 +284,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "机关枪"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "锯子"
+            },
+            {
+              "code": "C",
+              "label": "刀"
             }
           ]
         },
@@ -330,14 +340,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "拖布"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "毛笔"
+            },
+            {
+              "code": "C",
+              "label": "扫把"
             }
           ]
         },
@@ -384,14 +396,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "冬菇"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "花菜"
+            },
+            {
+              "code": "C",
+              "label": "雨伞"
             }
           ]
         },
@@ -438,14 +452,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "屋顶"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "衣架"
+            },
+            {
+              "code": "C",
+              "label": "勾"
             }
           ]
         },
@@ -492,14 +508,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "大班椅"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "手推车"
+            },
+            {
+              "code": "C",
+              "label": "轮椅"
             }
           ]
         },
@@ -546,14 +564,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "骆驼"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "山"
+            },
+            {
+              "code": "C",
+              "label": "牛"
             }
           ]
         },
@@ -600,14 +620,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "乒乓球拍"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "羽毛球拍"
+            },
+            {
+              "code": "C",
+              "label": "镜子"
             }
           ]
         },
@@ -654,14 +676,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "蜗牛"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "鱿鱼"
+            },
+            {
+              "code": "C",
+              "label": "蚬xian"
             }
           ]
         },
@@ -708,14 +732,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "勾"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "鲍鱼"
+            },
+            {
+              "code": "C",
+              "label": "海马"
             }
           ]
         },
@@ -762,14 +788,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "标靶"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "飞标"
+            },
+            {
+              "code": "C",
+              "label": "火箭"
             }
           ]
         },
@@ -816,14 +844,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "口琴"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "冷气机"
+            },
+            {
+              "code": "C",
+              "label": "笛子"
             }
           ]
         },
@@ -870,14 +900,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "罐头刀"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "河马"
+            },
+            {
+              "code": "C",
+              "label": "犀牛"
             }
           ]
         },
@@ -924,14 +956,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "冰屋"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "草房"
+            },
+            {
+              "code": "C",
+              "label": "坟墓"
             }
           ]
         },
@@ -978,14 +1012,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "铁树"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "仙人掌"
+            },
+            {
+              "code": "C",
+              "label": "叉"
             }
           ]
         },
@@ -1032,14 +1068,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "切片面包"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "滑梯"
+            },
+            {
+              "code": "C",
+              "label": "扶手电梯"
             }
           ]
         },
@@ -1086,14 +1124,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "竖琴"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "落地灯"
+            },
+            {
+              "code": "C",
+              "label": "钢琴"
             }
           ]
         },
@@ -1140,14 +1180,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "耳筒"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "听诊器"
+            },
+            {
+              "code": "C",
+              "label": "血压计"
             }
           ]
         },
@@ -1194,14 +1236,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "粽子"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "狮身人面像"
+            },
+            {
+              "code": "C",
+              "label": "金字塔"
             }
           ]
         },
@@ -1248,14 +1292,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "漏斗"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "雪糕筒"
+            },
+            {
+              "code": "C",
+              "label": "泵"
             }
           ]
         },
@@ -1302,14 +1348,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "口琴"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "手风琴"
+            },
+            {
+              "code": "C",
+              "label": "百叶窗"
             }
           ]
         },
@@ -1356,14 +1404,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "药棉钳"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "尺子"
+            },
+            {
+              "code": "C",
+              "label": "圆规"
             }
           ]
         },
@@ -1410,14 +1460,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "三脚架"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "机械手臂"
+            },
+            {
+              "code": "C",
+              "label": "画架"
             }
           ]
         },
@@ -1464,14 +1516,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "锅铲"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "钳"
+            },
+            {
+              "code": "C",
+              "label": "独木舟"
             }
           ]
         },
@@ -1518,14 +1572,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "棚架"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "垃圾筒"
+            },
+            {
+              "code": "C",
+              "label": "网"
             }
           ]
         },
@@ -1572,14 +1628,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "磅称"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "三角尺"
+            },
+            {
+              "code": "C",
+              "label": "量角器"
             }
           ]
         },
@@ -1626,14 +1684,16 @@
           "required": true,
           "options": [
             {
-              "code": "Y",
-              "label": "正确",
-              "score": 1
+              "code": "A",
+              "label": "计算器"
             },
             {
-              "code": "N",
-              "label": "错误",
-              "score": 0
+              "code": "B",
+              "label": "算盘"
+            },
+            {
+              "code": "C",
+              "label": "门帘"
             }
           ]
         }

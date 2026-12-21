@@ -41,16 +41,17 @@
             <div v-else-if="stage === 2" class="choice-row">
               <span class="cue-tag">提示 B · 三选一辨认</span>
               <div class="choice-list">
-                <div
+                <button
                   v-for="(choice, choiceIndex) in currentCard.choices"
                   :key="choice"
+                  type="button"
                   class="choice"
-                  :class="{ correct: choice === currentCard.answer }"
+                  :class="{ picked: picked[index] === String.fromCharCode(65 + choiceIndex) }"
+                  @click="pickChoice(String.fromCharCode(65 + choiceIndex), choice)"
                 >
                   <span class="choice-key">{{ String.fromCharCode(65 + choiceIndex) }}</span>
                   <span class="choice-text">{{ choice }}</span>
-                  <span v-if="choice === currentCard.answer" class="choice-mark">= 正确项</span>
-                </div>
+                </button>
               </div>
             </div>
 
@@ -143,7 +144,7 @@
           <p class="ref-line">目标词：<strong>{{ currentCard.name }}</strong></p>
           <p class="ref-line">语义提示：{{ currentCard.cue }}</p>
           <p class="ref-line">三选一：{{ currentCard.choices.join(' / ') }}</p>
-          <p class="ref-line">正确项：{{ currentCard.answer }}</p>
+          <p v-if="picked[index]" class="ref-line">受试者选择：{{ picked[index] }}</p>
         </div>
 
         <div class="side-tip">
@@ -227,6 +228,7 @@ const autoAdvance = ref(true)
 const fontSize = ref<'normal' | 'large'>('normal')
 const message = ref('')
 const records = ref<Record<number, ScoreKey>>({})
+const picked = ref<Record<number, string>>({})
 
 const currentCard = computed(() => cardList[index.value])
 const currentScore = computed(() => records.value[index.value])
@@ -294,6 +296,11 @@ const nextCard = () => {
     return
   }
   void advance()
+}
+
+const pickChoice = (key: string, text: string) => {
+  picked.value = { ...picked.value, [index.value]: key }
+  message.value = `图卡 ${currentCard.value.no}：已记录受试者所选 ${key} · ${text}`
 }
 
 const applyScore = (key: ScoreKey) => {
@@ -445,6 +452,12 @@ const applyScore = (key: ScoreKey) => {
   color: #eaf6f3;
   font-family: var(--font-serif, serif);
   font-size: 1.25em;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: rgba(124, 201, 191, 0.5);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .choice-key {
@@ -460,17 +473,9 @@ const applyScore = (key: ScoreKey) => {
   font-weight: 700;
 }
 
-.choice.correct {
+.choice.picked {
   border-color: rgba(124, 201, 191, 0.7);
   background: rgba(20, 149, 138, 0.22);
-}
-
-.choice-mark {
-  color: #8fe0d4;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .ended-banner {

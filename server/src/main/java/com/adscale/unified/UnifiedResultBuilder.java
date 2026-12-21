@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,6 +39,7 @@ public final class UnifiedResultBuilder {
             Map.entry("H2-MMSE", "mmse"),
             Map.entry("H3-AVLT", "avlt"),
             Map.entry("H4-VFT", "vft"),
+            Map.entry("H5-BNT", "bnt"),
             Map.entry("H6-STT", "stt"),
             Map.entry("H7-GDS", "gds15"),
             Map.entry("H8-MES", "mes"),
@@ -68,6 +70,23 @@ public final class UnifiedResultBuilder {
     private static final String[] SCDE_DOMAINS = {"memory", "language", "planning", "attention", "other"};
     private static final String[] SCDE_INFORMANT_DOMAINS = {"memory", "language", "planning", "attention", "other", "behavior"};
 
+    // ADAS Q7 每试次 24 词中的目标词位置（从 1 起），其余为干扰词
+    private static final int[][] ADAS_TARGETS = {
+            {1, 3, 6, 7, 8, 12, 13, 16, 17, 20, 21, 23},
+            {2, 5, 6, 7, 8, 10, 13, 15, 16, 17, 18, 23},
+            {2, 5, 7, 9, 11, 12, 13, 15, 18, 20, 21, 22}};
+
+    // GDS-15 反向计分条目
+    private static final Set<Integer> GDS_REVERSE = Set.of(1, 5, 7, 11, 13);
+
+    // 本地 H5-BNT 图卡序号，顺序对应字典 cards[item_01..30]
+    private static final String[] BNT_LOCAL_CARDS = {
+            "02", "03", "06", "08", "09", "12", "14", "15", "16", "17",
+            "21", "22", "24", "25", "30", "31", "33", "36", "37", "38",
+            "42", "43", "46", "47", "50", "52", "54", "57", "59", "60"};
+    // 本地三选一选项码 A/B/C 与字典 cards[item_N].recognition 选项码 1/2/3 一一对应
+    private static final String BNT_CHOICE_CODES = "ABC";
+
     private UnifiedResultBuilder() {
     }
 
@@ -92,6 +111,7 @@ public final class UnifiedResultBuilder {
             case "H2-MMSE" -> mapMmse(c);
             case "H3-AVLT" -> mapAvlt(c);
             case "H4-VFT" -> mapVft(c);
+            case "H5-BNT" -> mapBnt(c);
             case "H6-STT" -> mapStt(c);
             case "H7-GDS" -> mapGds(c);
             case "H8-MES" -> mapMes(c);
@@ -137,6 +157,103 @@ public final class UnifiedResultBuilder {
         for (int q = 8; q <= 12; q++) {
             c.mapRadioNumber("ADAS.Q" + q, "q" + q + "_score", code -> new BigDecimal(code));
         }
+        mapAdasDerived(c);
+    }
+
+    private static void mapAdasDerived(Ctx c) {
+        // 单词回忆：每试次未能回忆词数，以及三试次平均分
+        int[] missed = new int[3];
+        boolean missedAll = true;
+        for (int r = 1; r <= 3; r++) {
+            Integer count = countOption(c, "ADAS.Q1.T" + String.format("%02d", r) + ".W%02d", 10, "N");
+            if (count == null) {
+                missedAll = false;
+                continue;
+            }
+            missed[r - 1] = count;
+            c.number(c.field("q1_r" + r + "_missed"), BigDecimal.valueOf(count));
+        }
+        if (missedAll) {
+            c.number(c.field("q1_score"), average(missed[0], missed[1], missed[2]));
+        }
+        // 单词辨认：每试次答“否”的目标词数，以及三试次平均分
+        int[] targetErrors = new int[3];
+        boolean recognitionAll = true;
+        for (int r = 1; r <= 3; r++) {
+            boolean complete = true;
+            int errors = 0;
+            for (int w = 1; w <= 24; w++) {
+                String itemCode = String.format("ADAS.Q7.T%02d.W%02d", r, w);
+                LocalAnswer a = c.answer(itemCode);
+                if (!present(a)) {
+                    complete = false;
+                    continue;
+                }
+                if (contains(ADAS_TARGETS[r - 1], w) && "N".equals(a.optionCode())) {
+                    errors++;
+                }
+            }
+            if (!complete) {
+                recognitionAll = false;
+                continue;
+            }
+            targetErrors[r - 1] = errors;
+            c.number(c.field("q7_r" + r + "_target_errors"), BigDecimal.valueOf(errors));
+        }
+        if (recognitionAll) {
+            c.number(c.field("q7_score"), average(targetErrors[0], targetErrors[1], targetErrors[2]));
+        }
+        // 命名、指令、意向性练习、定向：按错误数查字典分级
+        Integer q2Errors = countOption(c, "ADAS.Q2.I%02d", 17, "N");
+        if (q2Errors != null) {
+            int score = q2Errors <= 2 ? 0
+                    : q2Errors <= 5 ? 1
+                    : q2Errors <= 8 ? 2
+                    : q2Errors <= 11 ? 3
+                    : q2Errors <= 14 ? 4 : 5;
+            c.number(c.field("q2_score"), BigDecimal.valueOf(score));
+        }
+        Integer q3Errors = countOption(c, "ADAS.Q3.S%02d", 5, "N");
+        if (q3Errors != null) {
+            c.number(c.field("q3_score"), BigDecimal.valueOf(q3Errors));
+        }
+        Integer q5Errors = countOption(c, "ADAS.Q5.P%02d", 5, "N");
+        if (q5Errors != null) {
+            c.number(c.field("q5_score"), BigDecimal.valueOf(q5Errors));
+        }
+        Integer q6Errors = countOption(c, "ADAS.Q6.O%02d", 8, "N");
+        if (q6Errors != null) {
+            c.number(c.field("q6_score"), BigDecimal.valueOf(q6Errors));
+        }
+        // q4_score 为评定分且与本地按幅判定口径不一致，total_score 依赖 q4_score，均不生成
+    }
+
+    /** 统计一组条目中指定选项码的个数；任一条目未作答或为 NA 时返回 null。 */
+    private static Integer countOption(Ctx c, String format, int count, String optionCode) {
+        int hits = 0;
+        for (int i = 1; i <= count; i++) {
+            LocalAnswer a = c.answer(String.format(format, i));
+            if (!present(a)) {
+                return null;
+            }
+            if (optionCode.equals(a.optionCode())) {
+                hits++;
+            }
+        }
+        return hits;
+    }
+
+    private static BigDecimal average(int a, int b, int d) {
+        return BigDecimal.valueOf(a + b + d).divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
+    }
+
+    private static boolean contains(int[] values, int value) {
+        for (int v : values) {
+            if (v == value) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void mapCdr(Ctx c) {
@@ -231,8 +348,25 @@ public final class UnifiedResultBuilder {
             case "R" -> "0/2";
             default -> null;
         };
+        int sum = 0;
+        boolean complete = true;
         for (int i = 0; i < EDIN_FIELDS.length; i++) {
-            c.mapRadioChoice(String.format("EDIN.%02d", i + 1), "movements[" + EDIN_FIELDS[i] + "].hand", hand);
+            String itemCode = String.format("EDIN.%02d", i + 1);
+            c.mapRadioChoice(itemCode, "movements[" + EDIN_FIELDS[i] + "].hand", hand);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            sum += switch (a.optionCode()) {
+                case "L" -> -1;
+                case "B" -> 0;
+                case "R" -> 1;
+                default -> throw invalid(itemCode + " 选项非法：" + a.optionCode());
+            };
+        }
+        if (complete) {
+            c.number(c.field("laterality_index"), BigDecimal.valueOf(sum * 5L));
         }
     }
 
@@ -242,8 +376,22 @@ public final class UnifiedResultBuilder {
             case "N" -> BigDecimal.ZERO;
             default -> null;
         };
+        int total = 0;
+        boolean complete = true;
         for (int i = 1; i <= 30; i++) {
-            c.mapRadioNumber("MMSE.2." + i, String.format("score_%02d", i), yn);
+            String itemCode = "MMSE.2." + i;
+            c.mapRadioNumber(itemCode, String.format("score_%02d", i), yn);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            if ("Y".equals(a.optionCode())) {
+                total++;
+            }
+        }
+        if (complete) {
+            c.number(c.field("total"), BigDecimal.valueOf(total));
         }
     }
 
@@ -329,6 +477,73 @@ public final class UnifiedResultBuilder {
         c.mapNumberInput("VFT.T60", "correct_count");
     }
 
+    private static void mapBnt(Ctx c) {
+        int total = 0;
+        boolean totalComputable = true;
+        for (int i = 0; i < BNT_LOCAL_CARDS.length; i++) {
+            String card = BNT_LOCAL_CARDS[i];
+            String dictItem = String.format("item_%02d", i + 1);
+            String namItem = "BNT." + card + ".NAM";
+            String cueItem = "BNT." + card + ".CUE";
+            String choItem = "BNT." + card + ".CHO";
+            LocalAnswer nam = c.answer(namItem);
+            LocalAnswer cue = c.answer(cueItem);
+            LocalAnswer cho = c.answer(choItem);
+            validateYesNo(namItem, nam);
+            validateYesNo(cueItem, cue);
+            // 三选一辨认存储患者实际选择的选项（A/B/C → 1/2/3），不判对错
+            if (cho != null) {
+                UnifiedField field = c.field("cards[" + dictItem + "].recognition");
+                if (cho.isNa()) {
+                    c.missing(field, "na");
+                } else {
+                    String code = cho.optionCode();
+                    int pos = code == null ? -1 : BNT_CHOICE_CODES.indexOf(code);
+                    if (pos < 0) {
+                        throw invalid(choItem + " 选项非法：" + code);
+                    }
+                    c.choice(field, String.valueOf(pos + 1));
+                }
+            }
+            // 首次回答 / 提示后回答为自由文本，本系统只记录对错不采集原话，无法映射；明确 NA 时写缺失
+            if (nam != null && nam.isNa()) {
+                c.missing(c.field("cards[" + dictItem + "].spontaneous"), "na");
+            }
+            if (cue != null && cue.isNa()) {
+                c.missing(c.field("cards[" + dictItem + "].semantic_reply"), "na");
+            }
+            String namCode = present(nam) ? nam.optionCode() : null;
+            String cueCode = present(cue) ? cue.optionCode() : null;
+            boolean scored = false;
+            if ("Y".equals(namCode)) {
+                total++;
+                scored = true;
+            } else if ("N".equals(namCode) && cueCode != null) {
+                if ("Y".equals(cueCode)) {
+                    total++;
+                }
+                scored = true;
+            }
+            if (!scored) {
+                totalComputable = false;
+            }
+        }
+        if (!totalComputable) {
+            throw invalid("H5-BNT 无法计算命名总分：30 张图卡均需完成自发/提示后命名判定");
+        }
+        c.number(c.field("total"), BigDecimal.valueOf(total));
+    }
+
+    private static void validateYesNo(String itemCode, LocalAnswer answer) {
+        if (answer == null || answer.isNa()) {
+            return;
+        }
+        String code = answer.optionCode();
+        if (!"Y".equals(code) && !"N".equals(code)) {
+            throw invalid(itemCode + " 选项非法：" + code);
+        }
+    }
+
     private static void mapStt(Ctx c) {
         c.mapDurationInput("STT.A.P1.SEC", "a_practice_elapsed");
         c.mapDurationInput("STT.A.T1.SEC", "a_test_elapsed");
@@ -338,8 +553,23 @@ public final class UnifiedResultBuilder {
 
     private static void mapGds(Ctx c) {
         Function<String, String> yn = yesNo("Y", "1", "N", "0");
+        int total = 0;
+        boolean complete = true;
         for (int i = 1; i <= 15; i++) {
-            c.mapRadioChoice(String.format("GDS.%02d", i), "q" + i, yn);
+            String itemCode = String.format("GDS.%02d", i);
+            c.mapRadioChoice(itemCode, "q" + i, yn);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            int raw = "Y".equals(a.optionCode()) ? 1 : 0;
+            int score = GDS_REVERSE.contains(i) ? 1 - raw : raw;
+            c.number(c.field("q" + i + "_score"), BigDecimal.valueOf(score));
+            total += score;
+        }
+        if (complete) {
+            c.number(c.field("total"), BigDecimal.valueOf(total));
         }
     }
 
@@ -357,6 +587,23 @@ public final class UnifiedResultBuilder {
         if (present(right) && present(left)) {
             BigDecimal sum = c.numberValue("MES.HAND.R", right).add(c.numberValue("MES.HAND.L", left));
             c.number(c.field("gestures_score"), sum);
+        }
+        // 总分 = 第 1 题(N1+N2+N3) + 第 2–4 题 + 第 5 题(左右手) + 第 6–7 题，全部录入时才生成
+        String[] totalItems = {
+                "MES.N1", "MES.N2", "MES.N3", "MES.FLU", "MES.TAP1", "MES.REC4",
+                "MES.HAND.R", "MES.HAND.L", "MES.TAP2", "MES.REC5"};
+        BigDecimal total = BigDecimal.ZERO;
+        boolean complete = true;
+        for (String item : totalItems) {
+            LocalAnswer a = c.answer(item);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            total = total.add(c.numberValue(item, a));
+        }
+        if (complete) {
+            c.number(c.field("total_score"), total);
         }
     }
 
@@ -396,6 +643,37 @@ public final class UnifiedResultBuilder {
         c.mapRadioChoice("SCD.D07", "q7", freq);
         c.mapRadioChoice("SCD.D08", "q8", yn12);
         c.mapRadioChoice("SCD.D09", "q9", yn12);
+        // 总分：是/经常=1，偶尔=0.5，否/从未=0，9 题全部作答时生成
+        BigDecimal total = BigDecimal.ZERO;
+        boolean complete = true;
+        for (int i = 1; i <= 9; i++) {
+            LocalAnswer a = c.answer(String.format("SCD.D%02d", i));
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            boolean frequency = i == 4 || i == 5 || i == 7;
+            String code = a.optionCode();
+            BigDecimal points;
+            if (frequency) {
+                points = switch (code) {
+                    case "3" -> BigDecimal.ONE;
+                    case "2" -> new BigDecimal("0.5");
+                    case "1" -> BigDecimal.ZERO;
+                    default -> throw invalid("SCD.D" + String.format("%02d", i) + " 选项非法：" + code);
+                };
+            } else {
+                points = switch (code) {
+                    case "Y" -> BigDecimal.ONE;
+                    case "N" -> BigDecimal.ZERO;
+                    default -> throw invalid("SCD.D" + String.format("%02d", i) + " 选项非法：" + code);
+                };
+            }
+            total = total.add(points);
+        }
+        if (complete) {
+            c.number(c.field("total"), total);
+        }
     }
 
     private static void mapScdE(Ctx c) {

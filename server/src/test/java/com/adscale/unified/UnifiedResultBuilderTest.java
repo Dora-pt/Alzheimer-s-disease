@@ -60,6 +60,89 @@ class UnifiedResultBuilderTest {
     }
 
     @Test
+    void adasDerivedScoresWhenComplete() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        // Q1：T01 全错 10，T02 全对 0，T03 仅 W01 对 -> 9；平均 (10+0+9)/3 = 6.33
+        for (int w = 1; w <= 10; w++) {
+            answers.add(choice(String.format("ADAS.Q1.T01.W%02d", w), "N"));
+            answers.add(choice(String.format("ADAS.Q1.T02.W%02d", w), "Y"));
+            answers.add(choice(String.format("ADAS.Q1.T03.W%02d", w), w == 1 ? "Y" : "N"));
+        }
+        // Q2 17 项前 5 错 -> 错误数 5 对应 1 分
+        for (int i = 1; i <= 17; i++) {
+            answers.add(choice(String.format("ADAS.Q2.I%02d", i), i <= 5 ? "N" : "Y"));
+        }
+        // Q3 前 2 项错 -> 2 分
+        for (int i = 1; i <= 5; i++) {
+            answers.add(choice(String.format("ADAS.Q3.S%02d", i), i <= 2 ? "N" : "Y"));
+        }
+        // Q5 全对 -> 0 分
+        for (int i = 1; i <= 5; i++) {
+            answers.add(choice(String.format("ADAS.Q5.P%02d", i), "Y"));
+        }
+        // Q6 全错 -> 8 分
+        for (int i = 1; i <= 8; i++) {
+            answers.add(choice(String.format("ADAS.Q6.O%02d", i), "N"));
+        }
+        // Q7：T01 目标词全答否 -> 12，T02 全答是 -> 0，T03 前 4 个目标词答否 -> 4；平均 5.33
+        int[][] targets = {
+                {1, 3, 6, 7, 8, 12, 13, 16, 17, 20, 21, 23},
+                {2, 5, 6, 7, 8, 10, 13, 15, 16, 17, 18, 23},
+                {2, 5, 7, 9, 11, 12, 13, 15, 18, 20, 21, 22}};
+        List<Integer> t03FirstFour = List.of(2, 5, 7, 9);
+        for (int r = 1; r <= 3; r++) {
+            for (int w = 1; w <= 24; w++) {
+                boolean target = false;
+                for (int t : targets[r - 1]) {
+                    if (t == w) {
+                        target = true;
+                        break;
+                    }
+                }
+                String code = "Y";
+                if (r == 1 && target) {
+                    code = "N";
+                } else if (r == 3 && t03FirstFour.contains(w)) {
+                    code = "N";
+                }
+                answers.add(choice(String.format("ADAS.Q7.T%02d.W%02d", r, w), code));
+            }
+        }
+
+        Map<String, UnifiedResultRow> rows = build("ADAS", answers);
+        assertThat(rows.get("q1_r1_missed").valueJson()).isEqualTo("10");
+        assertThat(rows.get("q1_r2_missed").valueJson()).isEqualTo("0");
+        assertThat(rows.get("q1_r3_missed").valueJson()).isEqualTo("9");
+        assertThat(rows.get("q1_score").valueJson()).isEqualTo("6.33");
+        assertThat(rows.get("q1_score").purpose()).isEqualTo("derived");
+        assertThat(rows.get("q2_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("q3_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("q5_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("q6_score").valueJson()).isEqualTo("8");
+        assertThat(rows.get("q7_r1_target_errors").valueJson()).isEqualTo("12");
+        assertThat(rows.get("q7_r2_target_errors").valueJson()).isEqualTo("0");
+        assertThat(rows.get("q7_r3_target_errors").valueJson()).isEqualTo("4");
+        assertThat(rows.get("q7_score").valueJson()).isEqualTo("5.33");
+        // q4_score 口径不一致、total_score 依赖 q4_score，均不生成
+        assertThat(rows).doesNotContainKey("q4_score");
+        assertThat(rows).doesNotContainKey("total_score");
+
+        List<LocalAnswer> withNa = new ArrayList<>(answers);
+        withNa.removeIf(a -> a.itemCode().equals("ADAS.Q1.T03.W01"));
+        withNa.add(na("ADAS.Q1.T03.W01"));
+        Map<String, UnifiedResultRow> partial = build("ADAS", withNa);
+        assertThat(partial).doesNotContainKey("q1_r3_missed");
+        assertThat(partial).doesNotContainKey("q1_score");
+
+        List<LocalAnswer> missingQ7 = new ArrayList<>(answers);
+        missingQ7.removeIf(a -> a.itemCode().equals("ADAS.Q7.T02.W24"));
+        Map<String, UnifiedResultRow> partialQ7 = build("ADAS", missingQ7);
+        assertThat(partialQ7).doesNotContainKey("q7_r2_target_errors");
+        assertThat(partialQ7).doesNotContainKey("q7_score");
+        assertThat(partialQ7.get("q7_r1_target_errors").valueJson()).isEqualTo("12");
+    }
+
+    @Test
     void isNaWritesNaRowWithoutValue() {
         Map<String, UnifiedResultRow> rows = build("ADAS",
                 na("ADAS.Q1.T01.W01"),
@@ -150,6 +233,23 @@ class UnifiedResultBuilderTest {
     }
 
     @Test
+    void edinLateralityIndexWhenAllItemsAnswered() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            String code = i <= 6 ? "R" : i <= 8 ? "B" : "L";
+            answers.add(choice(String.format("EDIN.%02d", i), code));
+        }
+        Map<String, UnifiedResultRow> rows = build("H1-EDIN", answers);
+        assertThat(rows.get("laterality_index").valueJson()).isEqualTo("20");
+        assertThat(rows.get("laterality_index").purpose()).isEqualTo("derived");
+
+        List<LocalAnswer> withNa = new ArrayList<>(answers);
+        withNa.set(0, na("EDIN.01"));
+        Map<String, UnifiedResultRow> partial = build("H1-EDIN", withNa);
+        assertThat(partial).doesNotContainKey("laterality_index");
+    }
+
+    @Test
     void mapsMmseChoicesToNumbers() {
         Map<String, UnifiedResultRow> rows = build("H2-MMSE",
                 choice("MMSE.2.1", "Y"),
@@ -163,6 +263,22 @@ class UnifiedResultBuilderTest {
         assertThat(rows).doesNotContainKey("score_04");
         assertThat(rows).doesNotContainKey("total");
         assertInvalid(() -> build("H2-MMSE", choice("MMSE.2.1", "1")));
+    }
+
+    @Test
+    void mmseTotalWhenAllItemsAnswered() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int i = 1; i <= 30; i++) {
+            answers.add(choice("MMSE.2." + i, i <= 5 ? "N" : "Y"));
+        }
+        Map<String, UnifiedResultRow> rows = build("H2-MMSE", answers);
+        assertThat(rows.get("total").valueJson()).isEqualTo("25");
+        assertThat(rows.get("total").purpose()).isEqualTo("derived");
+
+        List<LocalAnswer> withNa = new ArrayList<>(answers);
+        withNa.set(0, na("MMSE.2.1"));
+        Map<String, UnifiedResultRow> partial = build("H2-MMSE", withNa);
+        assertThat(partial).doesNotContainKey("total");
     }
 
     @Test
@@ -251,9 +367,70 @@ class UnifiedResultBuilderTest {
         assertThat(rows.get("correct_count").purpose()).isEqualTo("rating");
         assertThat(rows.get("correct_count").valueJson()).isEqualTo("15");
 
-        assertThat(UnifiedResultBuilder.build("H5-BNT", List.of(), dictionary)).isEmpty();
         assertThat(UnifiedResultBuilder.build("UNKNOWN", List.of(choice("X", "Y")), dictionary)).isEmpty();
         assertInvalid(() -> build("H4-VFT", List.of()));
+    }
+
+    @Test
+    void mapsBntRecognitionAndTotal() {
+        List<LocalAnswer> answers = bntAll("N", "N", "A");
+        // 图卡 2「树」自发命名正确，三选一选 B -> item_01 recognition "2"
+        replace(answers, choice("BNT.02.NAM", "Y"), choice("BNT.02.CHO", "B"));
+        // 图卡 3「笔」提示后命名正确，三选一选 C -> item_02 recognition "3"
+        replace(answers, choice("BNT.03.CUE", "Y"), choice("BNT.03.CHO", "C"));
+        // 图卡 57「花棚」自发命名正确，三选一选 A -> item_28 recognition "1"
+        replace(answers, choice("BNT.57.NAM", "Y"));
+        // 图卡 60「算盘」仅三选一选 B -> item_30 recognition "2"（三选一不计入总分）
+        replace(answers, choice("BNT.60.CHO", "B"));
+        // 图卡 8「花」自发命名正确，三选一误选 A -> item_04 recognition "1"（存患者所选，不判对错）
+        replace(answers, choice("BNT.08.NAM", "Y"), choice("BNT.08.CHO", "A"));
+
+        Map<String, UnifiedResultRow> rows = build("H5-BNT", answers);
+        UnifiedResultRow total = rows.get("total");
+        assertThat(total.purpose()).isEqualTo("derived");
+        assertThat(total.valueJson()).isEqualTo("4");
+        assertThat(rows.get("cards[item_01].recognition").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("cards[item_02].recognition").valueJson()).isEqualTo("\"3\"");
+        assertThat(rows.get("cards[item_04].recognition").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("cards[item_28].recognition").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("cards[item_30].recognition").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows).doesNotContainKey("cards[item_01].spontaneous");
+        assertThat(rows).doesNotContainKey("cards[item_01].semantic_reply");
+        assertThat(rows).hasSize(31);
+    }
+
+    @Test
+    void bntNaAndIncompleteHandling() {
+        // 自发命名正确、提示后命名 NA：仍计 1 分，semantic_reply 写缺失
+        List<LocalAnswer> answers = bntAll("N", "N", "A");
+        replace(answers, choice("BNT.02.NAM", "Y"), na("BNT.02.CUE"), na("BNT.02.CHO"));
+        Map<String, UnifiedResultRow> rows = build("H5-BNT", answers);
+        assertThat(rows.get("total").valueJson()).isEqualTo("1");
+        assertThat(rows.get("cards[item_01].semantic_reply").answerState()).isEqualTo("na");
+        assertThat(rows.get("cards[item_01].recognition").answerState()).isEqualTo("na");
+
+        // 自发命名答错且提示后命名未作答：无法计分，缺 core
+        List<LocalAnswer> incomplete = bntAll("N", "N", "A");
+        incomplete.removeIf(a -> a.itemCode().equals("BNT.02.CUE"));
+        assertThatThrownBy(() -> build("H5-BNT", incomplete))
+                .isInstanceOfSatisfying(BusinessException.class, e -> {
+                    assertThat(e.getCode()).isEqualTo(UnifiedResultBuilder.INVALID_CODE);
+                    assertThat(e.getMessage()).contains("H5-BNT");
+                });
+
+        // 图卡自发命名 NA：无法计分
+        List<LocalAnswer> naNam = bntAll("N", "N", "A");
+        replace(naNam, na("BNT.02.NAM"));
+        assertInvalid(() -> build("H5-BNT", naNam));
+
+        // 非法选项
+        List<LocalAnswer> invalid = bntAll("N", "N", "A");
+        replace(invalid, choice("BNT.02.NAM", "X"));
+        assertInvalid(() -> build("H5-BNT", invalid));
+
+        List<LocalAnswer> invalidCho = bntAll("N", "N", "A");
+        replace(invalidCho, choice("BNT.02.CHO", "D"));
+        assertInvalid(() -> build("H5-BNT", invalidCho));
     }
 
     @Test
@@ -278,11 +455,36 @@ class UnifiedResultBuilderTest {
     void mapsGdsChoices() {
         Map<String, UnifiedResultRow> rows = build("H7-GDS",
                 choice("GDS.01", "Y"),
-                choice("GDS.02", "N"));
+                choice("GDS.02", "Y"));
         assertThat(rows.get("q1").valueJson()).isEqualTo("\"1\"");
-        assertThat(rows.get("q2").valueJson()).isEqualTo("\"0\"");
-        assertThat(rows).hasSize(2);
+        assertThat(rows.get("q2").valueJson()).isEqualTo("\"1\"");
+        // 第 1 题反向计分：答“是”记 0 分；第 2 题正向：答“是”记 1 分
+        assertThat(rows.get("q1_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("q2_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("q1_score").purpose()).isEqualTo("derived");
+        assertThat(rows).hasSize(4);
+        assertThat(rows).doesNotContainKey("total");
         assertInvalid(() -> build("H7-GDS", choice("GDS.01", "1")));
+    }
+
+    @Test
+    void gdsTotalWhenAllItemsAnswered() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int i = 1; i <= 15; i++) {
+            answers.add(choice(String.format("GDS.%02d", i), "Y"));
+        }
+        Map<String, UnifiedResultRow> rows = build("H7-GDS", answers);
+        // 反向条目 1/5/7/11/13 各得 0 分，其余 10 题各得 1 分
+        assertThat(rows.get("q5_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("q13_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("total").valueJson()).isEqualTo("10");
+
+        List<LocalAnswer> withNa = new ArrayList<>(answers);
+        withNa.set(0, na("GDS.01"));
+        Map<String, UnifiedResultRow> partial = build("H7-GDS", withNa);
+        assertThat(partial.get("q1").answerState()).isEqualTo("na");
+        assertThat(partial).doesNotContainKey("q1_score");
+        assertThat(partial).doesNotContainKey("total");
     }
 
     @Test
@@ -308,6 +510,23 @@ class UnifiedResultBuilderTest {
 
         assertInvalid(() -> build("H8-MES", number("MES.N1", "11")));
         assertInvalid(() -> build("H8-MES", number("MES.N2", "3")));
+    }
+
+    @Test
+    void mesTotalWhenAllScoresEntered() {
+        Map<String, UnifiedResultRow> rows = build("H8-MES",
+                number("MES.N1", "7"),
+                number("MES.N2", "8"),
+                number("MES.N3", "9"),
+                number("MES.FLU", "4"),
+                number("MES.TAP1", "5"),
+                number("MES.REC4", "6"),
+                number("MES.HAND.R", "5"),
+                number("MES.HAND.L", "6"),
+                number("MES.TAP2", "7"),
+                number("MES.REC5", "8"));
+        assertThat(rows.get("total_score").valueJson()).isEqualTo("65");
+        assertThat(rows.get("total_score").purpose()).isEqualTo("derived");
     }
 
     @Test
@@ -364,6 +583,23 @@ class UnifiedResultBuilderTest {
         assertThat(rows).doesNotContainKey("total");
         assertInvalid(() -> build("SCD-D", choice("SCD.D06", "Y")));
         assertInvalid(() -> build("SCD-D", choice("SCD.D01", "1")));
+    }
+
+    @Test
+    void scdDTotalWhenAllItemsAnswered() {
+        Map<String, UnifiedResultRow> rows = build("SCD-D",
+                choice("SCD.D01", "Y"),
+                choice("SCD.D02", "N"),
+                choice("SCD.D03", "Y"),
+                choice("SCD.D04", "3"),
+                choice("SCD.D05", "2"),
+                choice("SCD.D06", "N"),
+                choice("SCD.D07", "1"),
+                choice("SCD.D08", "Y"),
+                choice("SCD.D09", "N"));
+        // 1 + 0 + 1 + 1 + 0.5 + 0 + 0 + 1 + 0 = 4.5
+        assertThat(rows.get("total").valueJson()).isEqualTo("4.5");
+        assertThat(rows.get("total").purpose()).isEqualTo("derived");
     }
 
     @Test
@@ -484,5 +720,27 @@ class UnifiedResultBuilderTest {
 
     private static List<String> avltTargets() {
         return List.of("大衣", "司机", "海棠", "士兵", "长裤", "手套", "玉兰", "百合", "木工", "头巾", "律师", "腊梅");
+    }
+
+    private static final String[] BNT_CARDS = {
+            "02", "03", "06", "08", "09", "12", "14", "15", "16", "17",
+            "21", "22", "24", "25", "30", "31", "33", "36", "37", "38",
+            "42", "43", "46", "47", "50", "52", "54", "57", "59", "60"};
+
+    private static List<LocalAnswer> bntAll(String nam, String cue, String cho) {
+        List<LocalAnswer> list = new ArrayList<>();
+        for (String card : BNT_CARDS) {
+            list.add(choice("BNT." + card + ".NAM", nam));
+            list.add(choice("BNT." + card + ".CUE", cue));
+            list.add(choice("BNT." + card + ".CHO", cho));
+        }
+        return list;
+    }
+
+    private static void replace(List<LocalAnswer> answers, LocalAnswer... replacements) {
+        for (LocalAnswer r : replacements) {
+            answers.removeIf(a -> a.itemCode().equals(r.itemCode()));
+            answers.add(r);
+        }
     }
 }
