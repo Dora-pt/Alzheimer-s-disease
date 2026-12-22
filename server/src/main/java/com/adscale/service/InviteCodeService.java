@@ -391,6 +391,7 @@ public class InviteCodeService {
             existing.setOptionCode(item.optionCode());
             existing.setIsNa(isNa);
             existing.setNaNote(item.naNote());
+            existing.setEnteredBy(null);
             existing.setUpdatedAt(LocalDateTime.now());
             itemResponseMapper.updateById(existing);
         }

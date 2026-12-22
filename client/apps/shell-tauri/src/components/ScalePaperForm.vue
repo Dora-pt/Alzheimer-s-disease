@@ -1,7 +1,10 @@
 <template>
   <article
     class="paper"
-    :class="[fontSize === 'large' ? 'text-large' : 'text-normal', { 'is-readonly': readonly }]"
+    :class="[
+      fontSize === 'large' ? 'text-large' : 'text-normal',
+      { 'is-readonly': readonly, 'has-locked-items': !readonly && lockedSet.size > 0 }
+    ]"
   >
     <header class="paper-head">
       <div>
@@ -27,7 +30,7 @@
         <ItemControl
           :item="item"
           :model-value="value"
-          :disabled="readonly"
+          :disabled="readonly || lockedSet.has(item.code)"
           :variant="inTable ? 'paper-table' : 'default'"
           @update:model-value="update"
         />
@@ -53,8 +56,9 @@ const props = withDefaults(
     kicker?: string
     subtitle?: string
     readonly?: boolean
+    lockedItemCodes?: string[]
   }>(),
-  { fontSize: 'normal', kicker: '', subtitle: '', readonly: false }
+  { fontSize: 'normal', kicker: '', subtitle: '', readonly: false, lockedItemCodes: () => [] }
 )
 
 const emit = defineEmits<{
@@ -62,6 +66,7 @@ const emit = defineEmits<{
 }>()
 
 const itemTotal = computed(() => collectItems(props.definition).length)
+const lockedSet = computed(() => new Set(props.lockedItemCodes))
 </script>
 
 <style scoped>
@@ -88,6 +93,26 @@ const itemTotal = computed(() => collectItems(props.definition).length)
 .paper.is-readonly :deep(.cell-inner) {
   pointer-events: none;
   opacity: 0.82;
+}
+
+.paper.has-locked-items :deep(.option:has(input:disabled)) {
+  cursor: not-allowed;
+  border-color: #d6dedb;
+  background: #f4f7f6;
+  color: #5c6a66;
+  box-shadow: none;
+}
+
+.paper.has-locked-items :deep(.option:has(input:disabled).checked) {
+  border-color: #9fb3ae;
+  background: #e9f0ee;
+  color: #2f3d39;
+}
+
+.paper.has-locked-items :deep(.text-input:disabled) {
+  background: #f4f7f6;
+  color: #5c6a66;
+  cursor: not-allowed;
 }
 
 .paper-head {

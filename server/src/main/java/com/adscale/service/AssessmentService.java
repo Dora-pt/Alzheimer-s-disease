@@ -134,7 +134,6 @@ public class AssessmentService {
     public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
         Assessment a = requireOwned(id);
         ensureWritable(a);
-        ensureAnswersEditable(a);
         Integer expected = req.assessmentVersion();
         if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
@@ -149,7 +148,7 @@ public class AssessmentService {
             throw BusinessException.versionConflict(latestVersion(id));
         }
         for (ResponseItem item : req.responses()) {
-            upsertItem(id, item);
+            upsertItem(a, item);
         }
         assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
                 .eq(Assessment::getId, id)
@@ -282,18 +281,17 @@ public class AssessmentService {
         }
     }
 
-    /** 受邀者填写的作答归填写者所有，评估者只能核对并确认提交，不能改写内容。 */
-    private void ensureAnswersEditable(Assessment a) {
-        if (a.getInviteCodeId() != null) {
-            throw BusinessException.badRequest("ASSESSMENT_READONLY",
-                    "受邀者填写的作答不可改写，评估者只能确认提交");
-        }
-    }
-
-    private void upsertItem(String assessmentId, ResponseItem item) {
+    private void upsertItem(Assessment a, ResponseItem item) {
+        String assessmentId = a.getId();
         ItemResponse existing = itemResponseMapper.selectOne(new LambdaQueryWrapper<ItemResponse>()
                 .eq(ItemResponse::getAssessmentId, assessmentId)
                 .eq(ItemResponse::getItemCode, item.itemCode()));
+        // 受邀者填写的条目 entered_by 为空，归填写者所有：评估者不得改写或删除；
+        // 评估者只能新增或修改自己录入的评定/评分条目（entered_by 非空）。
+        if (existing != null && a.getInviteCodeId() != null && existing.getEnteredBy() == null) {
+            throw BusinessException.badRequest("ASSESSMENT_READONLY",
+                    "受邀者已填写的作答不可改写：" + item.itemCode());
+        }
         boolean isNa = Boolean.TRUE.equals(item.isNa());
         if (!isNa && item.value() == null) {
             // value=null 表示清空该条目（如 VR-04 条件隐藏），删除旧作答避免残留

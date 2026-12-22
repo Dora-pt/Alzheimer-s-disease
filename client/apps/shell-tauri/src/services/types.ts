@@ -164,6 +164,8 @@ export type ItemResponse = {
   optionCode?: string | null
   isNa?: boolean | null
   naNote?: string | null
+  /** 录入账号 ID；为空表示受邀者（填写者）本人填写，评估者端不可改写 */
+  enteredBy?: string | null
 }
 
 export type InviteCodeInfo = {

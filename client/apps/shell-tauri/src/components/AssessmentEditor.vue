@@ -9,8 +9,10 @@
       <span>提交后量表已锁定，不可再修改。</span>
     </div>
     <div v-else-if="props.answersLocked" class="alert alert-info banner" role="status">
-      <strong>受邀者作答不可改写</strong>
-      <span>作答归填写者所有，评估者只能核对内容后点击「提交量表」确认，确认后系统锁定并自动计分。</span>
+      <strong>受邀者已填写的条目已锁定</strong>
+      <span>
+        灰色不可改的条目为受试者/知情者本人填写，评估者不能改写；其余条目可继续录入或修改评分并保存草稿，确认无误后点击「提交量表」，系统将锁定并自动计分。
+      </span>
     </div>
 
     <div v-if="!online || saveState === 'offline'" class="alert alert-amber banner" role="status">
@@ -95,7 +97,7 @@
       </div>
       <div class="bar-right">
         <button
-          v-if="!isReadonly && !props.answersLocked"
+          v-if="!isReadonly"
           type="button"
           class="btn btn-secondary"
           :disabled="!canSaveNow"
@@ -120,7 +122,8 @@
       :model-value="answers"
       :is-item-visible="isVisible"
       :font-size="fontSize"
-      :readonly="scaleReadonly"
+      :readonly="isReadonly"
+      :locked-item-codes="lockedItemCodes"
       kicker="量表作答"
       :subtitle="`${props.subjectName} · ${props.visitLabel}`"
       @update:model-value="onAnswersUpdate"
@@ -203,6 +206,14 @@ const emit = defineEmits<{
   (e: 'submitted'): void
 }>()
 
+// 受邀者（enteredBy 为空）填写的条目归填写者所有：评估者端只读且不随保存提交
+const lockedItemCodes = computed(() => {
+  if (!props.answersLocked) return []
+  return props.responses
+    .filter((item) => item.enteredBy == null)
+    .map((item) => item.itemCode)
+})
+
 const filledByLabel = computed(
   () => FILLED_BY_ROLE_LABELS[props.filledByRole ?? 3] ?? '评估者录入'
 )
@@ -250,13 +261,17 @@ const {
   readonly: props.readonly,
   collectAnswers: () => answers.value,
   replaceAnswers,
-  collectPayload: (previouslySaved) => payload(previouslySaved),
+  collectPayload: (previouslySaved) => {
+    const locked = new Set(lockedItemCodes.value)
+    if (locked.size === 0) return payload(previouslySaved)
+    const prev = [...previouslySaved].filter((code) => !locked.has(code))
+    return payload(prev).filter((entry) => !locked.has(entry.itemCode))
+  },
   saveRemote: assessmentApi.saveResponses,
   submitRemote: assessmentApi.submit
 })
 
 const isReadonly = computed(() => props.readonly || lockedAfterSave.value)
-const scaleReadonly = computed(() => isReadonly.value || props.answersLocked)
 const fontSize = ref<'normal' | 'large'>('normal')
 const validationIssues = ref<AnswerIssue[]>([])
 const submitMessage = ref('')
