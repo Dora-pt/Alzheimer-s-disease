@@ -367,7 +367,8 @@
                 <p class="created-label">新邀请码（仅本次展示；请受邀者在登录页点「输入邀请码」后输入）</p>
                 <strong class="created-code">{{ createdInvite.code }}</strong>
                 <p class="created-exp">
-                  有效期至 {{ formatDateTime(createdInvite.expiresAt) }}
+                  仅限{{ inviteForm.fillerType === 1 ? `受试者 ${subject.name}（编号 ${subject.subjectNo}）` : '知情者' }}填写 · 有效期至
+                  {{ formatDateTime(createdInvite.expiresAt) }}
                 </p>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" @click="copyCode('new', createdInvite.code)">
@@ -392,7 +393,18 @@
                 <tbody v-if="subjectInviteCodes.length">
                   <tr v-for="ic in subjectInviteCodes" :key="ic.id">
                     <td class="mono">{{ ic.code }}</td>
-                    <td>{{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}</td>
+                    <td>
+                      <template v-if="ic.fillerType === 1">
+                        <strong>{{ FILLER_TYPE_LABELS[1] }} {{ subject.name }}</strong>
+                        <span class="cell-sub">编号 {{ subject.subjectNo }}</span>
+                      </template>
+                      <template v-else>
+                        <strong>
+                          {{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}
+                          {{ informantNameOf(ic.informantId) }}
+                        </strong>
+                      </template>
+                    </td>
                     <td>{{ ic.createdByName || '—' }}</td>
                     <td>{{ allowedScaleNames(ic.allowedSections) }}</td>
                     <td>
@@ -883,6 +895,14 @@ const allowedScaleNames = (raw: string): string => {
   return codes
     .map((code) => scales.value.find((scale) => scale.scaleCode === code)?.scaleName ?? code)
     .join('、')
+}
+
+const informantNameOf = (informantId?: string | null): string => {
+  if (!informantId) return ''
+  const person = informants.value.find((entry) => entry.informantId === informantId)
+  if (!person?.name) return ''
+  const relation = RELATION_LABELS[person.relationCode] ?? person.relationCode
+  return relation ? `${person.name}（${relation}）` : person.name
 }
 
 const inviteBadgeClass = (status: number): string => {

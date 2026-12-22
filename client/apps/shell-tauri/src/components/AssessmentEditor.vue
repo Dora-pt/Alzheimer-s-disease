@@ -142,7 +142,7 @@
       :readonly="isReadonly"
       :locked-item-codes="lockedItemCodes"
       kicker="量表作答"
-      :subtitle="`${props.subjectName} · ${props.visitLabel}`"
+      :subtitle="`${props.subjectName}${props.subjectNo ? ` · 编号 ${props.subjectNo}` : ''} · ${props.visitLabel}`"
       @update:model-value="onAnswersUpdate"
     />
 
@@ -165,7 +165,7 @@
           </div>
           <div>
             <dt>受试者</dt>
-            <dd>{{ props.subjectName }}</dd>
+            <dd>{{ props.subjectName }}{{ props.subjectNo ? `（编号 ${props.subjectNo}）` : '' }}</dd>
           </div>
           <div>
             <dt>访视</dt>
