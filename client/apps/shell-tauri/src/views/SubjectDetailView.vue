@@ -235,15 +235,21 @@
             </div>
             <p v-if="lockError" class="alert alert-danger form-alert">{{ lockError }}</p>
 
+          </section>
+
+          <section v-if="selectedVisit" class="panel assessor-panel">
             <div class="panel-head assessment-head">
-              <h4 class="sub-title">量表评估</h4>
+              <div>
+                <h3 class="panel-title">评估者施测量表</h3>
+                <p class="panel-hint">由医护直接施测/评定。按需勾选本次需要测试的量表，未勾选的不会出现在列表中。</p>
+              </div>
               <button
                 type="button"
                 class="btn btn-primary btn-sm"
                 :disabled="isVisitLocked(selectedVisit)"
                 @click="openScaleModal"
               >
-                + 新增量表
+                + 选择题测量表
               </button>
             </div>
 
@@ -259,8 +265,8 @@
                     <th>操作</th>
                   </tr>
                 </thead>
-                <tbody v-if="assessments.length">
-                  <tr v-for="item in assessments" :key="item.id">
+                <tbody v-if="assessorAssessments.length">
+                  <tr v-for="item in assessorAssessments" :key="item.id">
                     <td>
                       <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
                       <span class="cell-sub">
@@ -287,8 +293,61 @@
                 </tbody>
               </table>
               <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
-              <p v-else-if="!assessments.length" class="empty-state">
-                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建量表。' : '该访视暂无量表，点击「新增量表」开始录入。' }}
+              <p v-else-if="!assessorAssessments.length" class="empty-state">
+                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建评估者施测量表。' : '尚未选择题测量表，点击「+ 选择题测量表」勾选需要施测的量表。' }}
+              </p>
+            </div>
+          </section>
+
+          <section v-if="selectedVisit" class="panel invitee-panel">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">受试者 / 知情者填写量表</h3>
+                <p class="panel-hint">由受试者本人或知情者凭邀请码填写，可在下方「邀请码」中生成。</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>量表</th>
+                    <th>状态</th>
+                    <th>完成度</th>
+                    <th>得分</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody v-if="inviteeAssessments.length">
+                  <tr v-for="item in inviteeAssessments" :key="item.id">
+                    <td>
+                      <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
+                      <span class="cell-sub">
+                        {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
+                        <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
+                        {{ assessmentStatus(item).text }}
+                      </span>
+                    </td>
+                    <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
+                    <td>
+                      <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
+                      <span v-else class="cell-sub">—</span>
+                    </td>
+                    <td>
+                      <router-link :to="`/assessments/${item.id}`" class="link">
+                        {{ assessmentActionLabel(item) }}
+                      </router-link>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
+              <p v-else-if="!inviteeAssessments.length" class="empty-state">
+                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建受试者/知情者量表。' : '暂无受试者/知情者填写量表，请在下方生成邀请码后由受邀者填写。' }}
               </p>
             </div>
           </section>
@@ -299,7 +358,7 @@
               <span class="panel-hint">受邀者在登录页点「输入邀请码」凭码作答，无需账号</span>
             </div>
             <p class="panel-hint invite-note">
-              邀请码仅用于受试者本人自评、知情者填写的量表；评估者施测/评定量表（如 MMSE、MoCA、AVLT 等）请在「量表评估」中点「+ 新增量表」由评估者直接录入。
+              邀请码仅用于受试者本人自评、知情者填写的量表；评估者施测/评定量表（如 MMSE、MoCA、AVLT 等）请在「评估者施测量表」中点「+ 选择题测量表」按需创建。
             </p>
 
             <form class="invite-form" @submit.prevent="generateInvite">
@@ -472,44 +531,48 @@
       </div>
     </template>
 
-    <!-- 新增量表弹窗 -->
+    <!-- 选择题测量表弹窗（评估者施测/混合多人，按需多选创建） -->
     <div v-if="showScaleModal" class="modal-backdrop" @click.self="showScaleModal = false">
       <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="pick-scale-title">
         <div class="modal-head">
           <div>
-            <p class="eyebrow">第 {{ selectedVisit ? (selectedVisit.visitNo ?? 0) + 1 : '—' }} 次访视</p>
-            <h3 id="pick-scale-title" class="modal-title">选择量表</h3>
+            <p class="eyebrow">第 {{ selectedVisit ? (selectedVisit.visitNo ?? 0) + 1 : '—' }} 次访视 · 评估者施测</p>
+            <h3 id="pick-scale-title" class="modal-title">选择需要施测的量表</h3>
           </div>
           <button type="button" class="modal-close" aria-label="关闭" @click="showScaleModal = false">×</button>
         </div>
+        <p class="panel-hint modal-hint">仅列出评估者施测 / 混合多人的量表；按需勾选，未勾选的不会创建。</p>
         <p v-if="scaleError" class="alert alert-danger form-alert">{{ scaleError }}</p>
-        <div v-if="availableScales.length" class="scale-pick-groups">
-          <div v-for="group in availableScaleGroups" :key="group.filler" class="scale-pick-group">
+        <div v-if="availableAssessorScales.length" class="scale-pick-groups">
+          <div v-for="group in availableAssessorGroups" :key="group.filler" class="scale-pick-group">
             <p class="scale-group-label">
               {{ group.label }} <em>{{ group.scales.length }} 份</em>
             </p>
-            <ul class="scale-pick-list">
-              <li v-for="scale in group.scales" :key="scale.scaleCode">
-                <button
-                  type="button"
-                  class="scale-pick"
-                  :disabled="creatingAssessment"
-                  @click="createAssessment(scale)"
-                >
-                  <span>
-                    <strong>{{ scale.scaleName }}</strong>
-                    <span class="cell-sub">
-                      {{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项 ·
-                      {{ FILLER_ROLE_LABELS[group.filler] ?? '评估者施测' }}
-                    </span>
-                  </span>
-                  <span class="link">开始录入 →</span>
-                </button>
-              </li>
-            </ul>
+            <div class="scale-checks">
+              <label v-for="scale in group.scales" :key="scale.scaleCode" class="scale-check">
+                <input v-model="selectedScaleCodes" type="checkbox" :value="scale.scaleCode" />
+                <span>
+                  {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
+                  <em class="filler-tag">{{ scale.itemCount }} 项</em>
+                </span>
+              </label>
+            </div>
           </div>
         </div>
-        <p v-else class="empty-state">本访视已包含全部可用量表。</p>
+        <p v-else class="empty-state">本访视已包含全部评估者施测量表。</p>
+        <div v-if="availableAssessorScales.length" class="form-actions">
+          <button type="button" class="btn btn-ghost btn-sm" :disabled="creatingAssessment" @click="showScaleModal = false">
+            取消
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="creatingAssessment || !selectedScaleCodes.length"
+            @click="createSelectedAssessments"
+          >
+            {{ creatingAssessment ? '创建中…' : `创建所选（${selectedScaleCodes.length}）` }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -517,7 +580,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import {
   assessmentApi,
   informantApi,
@@ -556,7 +619,6 @@ import {
 } from '../utils/format'
 
 const route = useRoute()
-const router = useRouter()
 const auth = useAuthStore()
 const subjectId = computed(() => String(route.params.id))
 
@@ -772,36 +834,63 @@ const lockVisit = async () => {
   }
 }
 
-// ---------- 新增量表 ----------
+// ---------- 评估者施测量表（独立区域，按需多选创建） ----------
+const assessorAssessments = computed(() =>
+  assessments.value.filter((item) => (item.filledByRole ?? 3) === 3)
+)
+const inviteeAssessments = computed(() =>
+  assessments.value.filter((item) => item.filledByRole === 1 || item.filledByRole === 2)
+)
+
 const showScaleModal = ref(false)
 const creatingAssessment = ref(false)
 const scaleError = ref('')
+const selectedScaleCodes = ref<string[]>([])
 
-const availableScales = computed(() => {
+const isAssessorFiller = (filler: number): boolean => filler === 3 || filler === 4
+
+const availableAssessorScales = computed(() => {
   const used = new Set(assessments.value.map((item) => item.scaleCode))
-  return scales.value.filter((scale) => !used.has(scale.scaleCode))
+  return scales.value.filter(
+    (scale) => isAssessorFiller(scaleFiller(scale)) && !used.has(scale.scaleCode)
+  )
 })
 
-const availableScaleGroups = computed(() => groupScalesByFiller(availableScales.value))
+const availableAssessorGroups = computed(() => groupScalesByFiller(availableAssessorScales.value))
 
 const openScaleModal = () => {
   scaleError.value = ''
+  selectedScaleCodes.value = []
   showScaleModal.value = true
 }
 
-const createAssessment = async (scale: ScaleSummary) => {
-  if (!selectedVisit.value) return
+const createSelectedAssessments = async () => {
+  if (!selectedVisit.value || !selectedScaleCodes.value.length) return
   creatingAssessment.value = true
   scaleError.value = ''
+  const failures: string[] = []
   try {
-    const created = await assessmentApi.create(selectedVisit.value.id, {
-      scaleCode: scale.scaleCode,
-      scaleVersion: scale.scaleVersion
-    })
-    showScaleModal.value = false
-    await router.push(`/assessments/${created.id}`)
-  } catch (err) {
-    scaleError.value = describeError(err, '新增量表失败')
+    for (const code of selectedScaleCodes.value) {
+      const scale = scales.value.find((entry) => entry.scaleCode === code)
+      if (!scale) continue
+      try {
+        await assessmentApi.create(selectedVisit.value.id, {
+          scaleCode: scale.scaleCode,
+          scaleVersion: scale.scaleVersion
+        })
+      } catch (err) {
+        failures.push(`${scale.scaleName || code}：${describeError(err, '创建失败')}`)
+      }
+    }
+    await loadAssessments()
+    if (failures.length) {
+      scaleError.value = failures.join('；')
+      selectedScaleCodes.value = selectedScaleCodes.value.filter((code) =>
+        availableAssessorScales.value.some((scale) => scale.scaleCode === code)
+      )
+    } else {
+      showScaleModal.value = false
+    }
   } finally {
     creatingAssessment.value = false
   }
@@ -1262,13 +1351,18 @@ const inviteBadgeClass = (status: number): string => {
 }
 
 .assessment-head {
-  margin-top: 16px;
-  margin-bottom: 8px;
+  align-items: flex-start;
+  margin-bottom: 10px;
 }
 
-.sub-title {
-  font-size: 14px;
-  color: var(--ink-700);
+.panel-head .panel-hint {
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.modal-hint {
+  margin-bottom: 12px;
+  line-height: 1.5;
 }
 
 .cell-sub {
@@ -1431,43 +1525,12 @@ const inviteBadgeClass = (status: number): string => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-height: 56vh;
+  overflow-y: auto;
 }
 
 .scale-pick-group .scale-group-label {
   margin-bottom: 8px;
-}
-
-.scale-pick-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.scale-pick {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  text-align: left;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.scale-pick:hover:not(:disabled) {
-  border-color: var(--brand-300);
-  background: var(--brand-50);
-}
-
-.scale-pick strong {
-  font-size: 14.5px;
-  color: var(--ink-900);
 }
 
 @media (max-width: 1020px) {
