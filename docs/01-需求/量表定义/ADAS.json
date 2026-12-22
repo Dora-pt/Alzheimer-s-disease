@@ -21,7 +21,7 @@
           "code": "ADAS.Q1.T01.W01",
           "label": "家庭",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -39,7 +39,7 @@
           "code": "ADAS.Q1.T01.W02",
           "label": "硬币",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -57,7 +57,7 @@
           "code": "ADAS.Q1.T01.W03",
           "label": "铁路",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -75,7 +75,7 @@
           "code": "ADAS.Q1.T01.W04",
           "label": "儿童",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -93,7 +93,7 @@
           "code": "ADAS.Q1.T01.W05",
           "label": "军队",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -111,7 +111,7 @@
           "code": "ADAS.Q1.T01.W06",
           "label": "旗子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -129,7 +129,7 @@
           "code": "ADAS.Q1.T01.W07",
           "label": "皮肤",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -147,7 +147,7 @@
           "code": "ADAS.Q1.T01.W08",
           "label": "图书馆",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -165,7 +165,7 @@
           "code": "ADAS.Q1.T01.W09",
           "label": "麦子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -183,7 +183,7 @@
           "code": "ADAS.Q1.T01.W10",
           "label": "海洋",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -201,7 +201,7 @@
           "code": "ADAS.Q1.T02.W01",
           "label": "皮肤",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -219,7 +219,7 @@
           "code": "ADAS.Q1.T02.W02",
           "label": "儿童",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -237,7 +237,7 @@
           "code": "ADAS.Q1.T02.W03",
           "label": "家庭",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -255,7 +255,7 @@
           "code": "ADAS.Q1.T02.W04",
           "label": "军队",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -273,7 +273,7 @@
           "code": "ADAS.Q1.T02.W05",
           "label": "硬币",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -291,7 +291,7 @@
           "code": "ADAS.Q1.T02.W06",
           "label": "铁路",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -309,7 +309,7 @@
           "code": "ADAS.Q1.T02.W07",
           "label": "麦子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -327,7 +327,7 @@
           "code": "ADAS.Q1.T02.W08",
           "label": "旗子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -345,7 +345,7 @@
           "code": "ADAS.Q1.T02.W09",
           "label": "图书馆",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -363,7 +363,7 @@
           "code": "ADAS.Q1.T02.W10",
           "label": "海洋",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -381,7 +381,7 @@
           "code": "ADAS.Q1.T03.W01",
           "label": "铁路",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -399,7 +399,7 @@
           "code": "ADAS.Q1.T03.W02",
           "label": "儿童",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -417,7 +417,7 @@
           "code": "ADAS.Q1.T03.W03",
           "label": "硬币",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -435,7 +435,7 @@
           "code": "ADAS.Q1.T03.W04",
           "label": "旗子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -453,7 +453,7 @@
           "code": "ADAS.Q1.T03.W05",
           "label": "皮肤",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -471,7 +471,7 @@
           "code": "ADAS.Q1.T03.W06",
           "label": "图书馆",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -489,7 +489,7 @@
           "code": "ADAS.Q1.T03.W07",
           "label": "海洋",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -507,7 +507,7 @@
           "code": "ADAS.Q1.T03.W08",
           "label": "麦子",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -525,7 +525,7 @@
           "code": "ADAS.Q1.T03.W09",
           "label": "家庭",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -543,7 +543,7 @@
           "code": "ADAS.Q1.T03.W10",
           "label": "军队",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -899,7 +899,7 @@
           "code": "ADAS.Q2.I01",
           "label": "花（生长在花园里的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -917,7 +917,7 @@
           "code": "ADAS.Q2.I02",
           "label": "椅子（用来坐的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -935,7 +935,7 @@
           "code": "ADAS.Q2.I03",
           "label": "哨子（吹气时能发出声音的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -953,7 +953,7 @@
           "code": "ADAS.Q2.I04",
           "label": "铅笔（用来写字的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -971,7 +971,7 @@
           "code": "ADAS.Q2.I05",
           "label": "拨浪鼓（婴儿玩的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -989,7 +989,7 @@
           "code": "ADAS.Q2.I06",
           "label": "假面具（隐藏你的脸的东西）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1007,7 +1007,7 @@
           "code": "ADAS.Q2.I07",
           "label": "剪刀（裁纸用的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1025,7 +1025,7 @@
           "code": "ADAS.Q2.I08",
           "label": "梳子（用来整理头发的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1043,7 +1043,7 @@
           "code": "ADAS.Q2.I09",
           "label": "钱包（放钞票用的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1061,7 +1061,7 @@
           "code": "ADAS.Q2.I10",
           "label": "口琴（一种乐器）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1079,7 +1079,7 @@
           "code": "ADAS.Q2.I11",
           "label": "听诊器（医生用来检查心脏的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1097,7 +1097,7 @@
           "code": "ADAS.Q2.I12",
           "label": "夹子（夹食物用的）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1115,7 +1115,7 @@
           "code": "ADAS.Q2.I13",
           "label": "拇指",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1133,7 +1133,7 @@
           "code": "ADAS.Q2.I14",
           "label": "食指",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1151,7 +1151,7 @@
           "code": "ADAS.Q2.I15",
           "label": "中指",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1169,7 +1169,7 @@
           "code": "ADAS.Q2.I16",
           "label": "无名指",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1187,7 +1187,7 @@
           "code": "ADAS.Q2.I17",
           "label": "小指",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1485,7 +1485,7 @@
           "code": "ADAS.Q3.S01",
           "label": "握拳",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1503,7 +1503,7 @@
           "code": "ADAS.Q3.S02",
           "label": "指指屋顶，然后指指地板",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1521,7 +1521,7 @@
           "code": "ADAS.Q3.S03",
           "label": "将铅笔放在卡片上面，然后再拿回来",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1539,7 +1539,7 @@
           "code": "ADAS.Q3.S04",
           "label": "将手表放在铅笔的另一边，并且将卡片翻过来",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1557,7 +1557,7 @@
           "code": "ADAS.Q3.S05",
           "label": "用一只手的两个手指拍每个肩膀两次，并且眨眨眼睛",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1689,7 +1689,7 @@
           "code": "ADAS.Q4.F01",
           "label": "圆形（闭合曲线且圆）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1707,7 +1707,7 @@
           "code": "ADAS.Q4.F02",
           "label": "十字框（必须为十字框）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1725,7 +1725,7 @@
           "code": "ADAS.Q4.F03",
           "label": "菱形",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1743,7 +1743,7 @@
           "code": "ADAS.Q4.F04",
           "label": "立方体（必须有立体感）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1861,7 +1861,7 @@
           "code": "ADAS.Q5.P01",
           "label": "叠信纸",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1879,7 +1879,7 @@
           "code": "ADAS.Q5.P02",
           "label": "将信纸装进信封",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1897,7 +1897,7 @@
           "code": "ADAS.Q5.P03",
           "label": "封好信封",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1915,7 +1915,7 @@
           "code": "ADAS.Q5.P04",
           "label": "写好信封的地址",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -1933,7 +1933,7 @@
           "code": "ADAS.Q5.P05",
           "label": "说出贴邮票的地方",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2065,7 +2065,7 @@
           "code": "ADAS.Q6.O01",
           "label": "你叫什么名字？（全名）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2083,7 +2083,7 @@
           "code": "ADAS.Q6.O02",
           "label": "现在是几月？（月）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2101,7 +2101,7 @@
           "code": "ADAS.Q6.O03",
           "label": "今天是几号？（天±1 天）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2119,7 +2119,7 @@
           "code": "ADAS.Q6.O04",
           "label": "现在是哪一年？（年）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2137,7 +2137,7 @@
           "code": "ADAS.Q6.O05",
           "label": "今天是星期几？（星期）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2155,7 +2155,7 @@
           "code": "ADAS.Q6.O06",
           "label": "现在是什么季节？（换季前后 1 周内）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2173,7 +2173,7 @@
           "code": "ADAS.Q6.O07",
           "label": "这个地方叫什么名字？（地点）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2191,7 +2191,7 @@
           "code": "ADAS.Q6.O08",
           "label": "现在几点了？（误差 1 小时内）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2365,7 +2365,7 @@
           "code": "ADAS.Q7.T01.W01",
           "label": "寂静",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2383,7 +2383,7 @@
           "code": "ADAS.Q7.T01.W02",
           "label": "肘（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2401,7 +2401,7 @@
           "code": "ADAS.Q7.T01.W03",
           "label": "女儿",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2419,7 +2419,7 @@
           "code": "ADAS.Q7.T01.W04",
           "label": "粉末（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2437,7 +2437,7 @@
           "code": "ADAS.Q7.T01.W05",
           "label": "运河（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2455,7 +2455,7 @@
           "code": "ADAS.Q7.T01.W06",
           "label": "前额",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2473,7 +2473,7 @@
           "code": "ADAS.Q7.T01.W07",
           "label": "老虎",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2491,7 +2491,7 @@
           "code": "ADAS.Q7.T01.W08",
           "label": "黎明",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2509,7 +2509,7 @@
           "code": "ADAS.Q7.T01.W09",
           "label": "龙（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2527,7 +2527,7 @@
           "code": "ADAS.Q7.T01.W10",
           "label": "卧室（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2545,7 +2545,7 @@
           "code": "ADAS.Q7.T01.W11",
           "label": "姐姐（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2563,7 +2563,7 @@
           "code": "ADAS.Q7.T01.W12",
           "label": "乞丐",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2581,7 +2581,7 @@
           "code": "ADAS.Q7.T01.W13",
           "label": "回声",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2599,7 +2599,7 @@
           "code": "ADAS.Q7.T01.W14",
           "label": "侄子（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2617,7 +2617,7 @@
           "code": "ADAS.Q7.T01.W15",
           "label": "义务（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2635,7 +2635,7 @@
           "code": "ADAS.Q7.T01.W16",
           "label": "村庄",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2653,7 +2653,7 @@
           "code": "ADAS.Q7.T01.W17",
           "label": "角落",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2671,7 +2671,7 @@
           "code": "ADAS.Q7.T01.W18",
           "label": "橄榄树（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2689,7 +2689,7 @@
           "code": "ADAS.Q7.T01.W19",
           "label": "音乐（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2707,7 +2707,7 @@
           "code": "ADAS.Q7.T01.W20",
           "label": "勇气",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2725,7 +2725,7 @@
           "code": "ADAS.Q7.T01.W21",
           "label": "容器",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2743,7 +2743,7 @@
           "code": "ADAS.Q7.T01.W22",
           "label": "丝带（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2761,7 +2761,7 @@
           "code": "ADAS.Q7.T01.W23",
           "label": "物体",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2779,7 +2779,7 @@
           "code": "ADAS.Q7.T01.W24",
           "label": "项链（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2797,7 +2797,7 @@
           "code": "ADAS.Q7.T02.W01",
           "label": "气泡（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2815,7 +2815,7 @@
           "code": "ADAS.Q7.T02.W02",
           "label": "角落",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2833,7 +2833,7 @@
           "code": "ADAS.Q7.T02.W03",
           "label": "珠宝（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2851,7 +2851,7 @@
           "code": "ADAS.Q7.T02.W04",
           "label": "淋浴器（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2869,7 +2869,7 @@
           "code": "ADAS.Q7.T02.W05",
           "label": "村庄",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2887,7 +2887,7 @@
           "code": "ADAS.Q7.T02.W06",
           "label": "前额",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2905,7 +2905,7 @@
           "code": "ADAS.Q7.T02.W07",
           "label": "寂静",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2923,7 +2923,7 @@
           "code": "ADAS.Q7.T02.W08",
           "label": "老虎",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2941,7 +2941,7 @@
           "code": "ADAS.Q7.T02.W09",
           "label": "会议（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2959,7 +2959,7 @@
           "code": "ADAS.Q7.T02.W10",
           "label": "容器",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2977,7 +2977,7 @@
           "code": "ADAS.Q7.T02.W11",
           "label": "汽车（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -2995,7 +2995,7 @@
           "code": "ADAS.Q7.T02.W12",
           "label": "洋葱（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3013,7 +3013,7 @@
           "code": "ADAS.Q7.T02.W13",
           "label": "乞丐",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3031,7 +3031,7 @@
           "code": "ADAS.Q7.T02.W14",
           "label": "警报（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3049,7 +3049,7 @@
           "code": "ADAS.Q7.T02.W15",
           "label": "回声",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3067,7 +3067,7 @@
           "code": "ADAS.Q7.T02.W16",
           "label": "勇气",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3085,7 +3085,7 @@
           "code": "ADAS.Q7.T02.W17",
           "label": "女儿",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3103,7 +3103,7 @@
           "code": "ADAS.Q7.T02.W18",
           "label": "物体",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3121,7 +3121,7 @@
           "code": "ADAS.Q7.T02.W19",
           "label": "器官（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3139,7 +3139,7 @@
           "code": "ADAS.Q7.T02.W20",
           "label": "饮料（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3157,7 +3157,7 @@
           "code": "ADAS.Q7.T02.W21",
           "label": "水盆（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3175,7 +3175,7 @@
           "code": "ADAS.Q7.T02.W22",
           "label": "夹克（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3193,7 +3193,7 @@
           "code": "ADAS.Q7.T02.W23",
           "label": "黎明",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3211,7 +3211,7 @@
           "code": "ADAS.Q7.T02.W24",
           "label": "市长（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3229,7 +3229,7 @@
           "code": "ADAS.Q7.T03.W01",
           "label": "猴子（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3247,7 +3247,7 @@
           "code": "ADAS.Q7.T03.W02",
           "label": "寂静",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3265,7 +3265,7 @@
           "code": "ADAS.Q7.T03.W03",
           "label": "岛屿（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3283,7 +3283,7 @@
           "code": "ADAS.Q7.T03.W04",
           "label": "季节（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3301,7 +3301,7 @@
           "code": "ADAS.Q7.T03.W05",
           "label": "黎明",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3319,7 +3319,7 @@
           "code": "ADAS.Q7.T03.W06",
           "label": "针（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3337,7 +3337,7 @@
           "code": "ADAS.Q7.T03.W07",
           "label": "回声",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3355,7 +3355,7 @@
           "code": "ADAS.Q7.T03.W08",
           "label": "牛（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3373,7 +3373,7 @@
           "code": "ADAS.Q7.T03.W09",
           "label": "角落",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3391,7 +3391,7 @@
           "code": "ADAS.Q7.T03.W10",
           "label": "王国（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3409,7 +3409,7 @@
           "code": "ADAS.Q7.T03.W11",
           "label": "老虎",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3427,7 +3427,7 @@
           "code": "ADAS.Q7.T03.W12",
           "label": "物体",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3445,7 +3445,7 @@
           "code": "ADAS.Q7.T03.W13",
           "label": "乞丐",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3463,7 +3463,7 @@
           "code": "ADAS.Q7.T03.W14",
           "label": "喷泉（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3481,7 +3481,7 @@
           "code": "ADAS.Q7.T03.W15",
           "label": "村庄",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3499,7 +3499,7 @@
           "code": "ADAS.Q7.T03.W16",
           "label": "人民（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3517,7 +3517,7 @@
           "code": "ADAS.Q7.T03.W17",
           "label": "猎人（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3535,7 +3535,7 @@
           "code": "ADAS.Q7.T03.W18",
           "label": "前额",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3553,7 +3553,7 @@
           "code": "ADAS.Q7.T03.W19",
           "label": "投手（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3571,7 +3571,7 @@
           "code": "ADAS.Q7.T03.W20",
           "label": "容器",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3589,7 +3589,7 @@
           "code": "ADAS.Q7.T03.W21",
           "label": "女儿",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3607,7 +3607,7 @@
           "code": "ADAS.Q7.T03.W22",
           "label": "勇气",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3625,7 +3625,7 @@
           "code": "ADAS.Q7.T03.W23",
           "label": "贝壳（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -3643,7 +3643,7 @@
           "code": "ADAS.Q7.T03.W24",
           "label": "百合（干扰词）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",

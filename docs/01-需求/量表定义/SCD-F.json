@@ -17,25 +17,25 @@
           "code": "SCD.F1",
           "label": "主诉",
           "type": "text",
-          "required": false
+          "required": true
         },
         {
           "code": "SCD.F2",
           "label": "现病史",
           "type": "text",
-          "required": false
+          "required": true
         },
         {
           "code": "SCD.F3",
           "label": "认知障碍（请举例描述认知障碍的表现）",
           "type": "text",
-          "required": false
+          "required": true
         },
         {
           "code": "SCD.F4",
           "label": "痴呆的精神行为症状（BPSD）",
           "type": "text",
-          "required": false
+          "required": true
         }
       ]
     }

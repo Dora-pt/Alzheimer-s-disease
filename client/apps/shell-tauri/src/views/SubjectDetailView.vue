@@ -25,6 +25,7 @@
               }}{{ subject.educationYears != null ? ` · ${subject.educationYears} 年` : '' }}
             </span>
             <span class="chip chip-muted">诊断代码 {{ subject.diagnosisCode ?? '—' }}</span>
+            <span class="chip">所属中心：{{ siteText }}</span>
           </div>
         </div>
         <dl class="info-grid">
@@ -297,6 +298,9 @@
               <h3 class="panel-title">邀请码</h3>
               <span class="panel-hint">受邀者在登录页点「输入邀请码」凭码作答，无需账号</span>
             </div>
+            <p class="panel-hint invite-note">
+              邀请码仅用于受试者本人自评、知情者填写的量表；评估者施测/评定量表（如 MMSE、MoCA、AVLT 等）请在「量表评估」中点「+ 新增量表」由评估者直接录入。
+            </p>
 
             <form class="invite-form" @submit.prevent="generateInvite">
               <div class="form-grid">
@@ -305,8 +309,6 @@
                   <select v-model.number="inviteForm.fillerType" class="select">
                     <option :value="1">受试者本人</option>
                     <option :value="2">知情者</option>
-                    <option :value="3">评估者施测</option>
-                    <option :value="4">混合多人</option>
                   </select>
                 </label>
                 <label class="field">
@@ -329,7 +331,7 @@
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
                   <p v-if="scales.length" class="panel-hint">
-                    量表按填写者类型分组排列；与所选填写者类型一致的量表已默认勾选（高亮项），可手动勾选或取消其他量表。
+                    仅列出受试者自评 / 知情者填写的量表；与所选填写者类型一致的量表已默认勾选（高亮项），可按需勾选或取消。
                   </p>
                   <div v-if="scales.length" class="scale-group-list">
                     <div v-for="group in inviteScaleGroups" :key="group.filler" class="scale-group">
@@ -579,6 +581,12 @@ const subjectAge = computed(() =>
   subject.value ? calcAge(subject.value.birthDate, selectedVisit.value?.visitDate ?? null) : null
 )
 
+const siteText = computed(() => {
+  const label = auth.siteLabel
+  if (!label) return '—'
+  return auth.siteCode ? `${label}（${auth.siteCode}）` : label
+})
+
 const isVisitLocked = (visit: Visit): boolean => visit.status === 3
 
 const assessmentActionLabel = (item: Assessment): string => {
@@ -614,18 +622,22 @@ const groupScalesByFiller = (list: ScaleSummary[]): ScaleGroup[] => {
   return groups
 }
 
-/** 邀请码页面展示全部量表；与填写者类型一致的表默认勾选，其余可手动勾选/取消。 */
+/** 邀请码只用于受试者自评（filler=1）与知情者填写（filler=2）量表；评估者施测/混合填写量表由评估者直接录入。 */
+const isInviteFiller = (filler: number): boolean => filler === 1 || filler === 2
+
+const inviteScales = computed(() => scales.value.filter((scale) => isInviteFiller(scaleFiller(scale))))
+
 const isDefaultInviteScale = (scale: ScaleSummary): boolean =>
   scaleFiller(scale) === inviteForm.fillerType
 
-const hasDefaultInviteScale = computed(() => scales.value.some(isDefaultInviteScale))
+const hasDefaultInviteScale = computed(() => inviteScales.value.some(isDefaultInviteScale))
 
 const defaultInviteCodes = (fillerType: number): string[] =>
-  scales.value
+  inviteScales.value
     .filter((scale) => scaleFiller(scale) === fillerType)
     .map((scale) => scale.scaleCode)
 
-const inviteScaleGroups = computed(() => groupScalesByFiller(scales.value))
+const inviteScaleGroups = computed(() => groupScalesByFiller(inviteScales.value))
 
 const loadAssessments = async () => {
   const visitId = selectedVisitId.value
@@ -1277,6 +1289,11 @@ const inviteBadgeClass = (status: number): string => {
 }
 
 /* 邀请码 */
+.invite-note {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
 .invite-form {
   margin-bottom: 14px;
   padding: 14px;

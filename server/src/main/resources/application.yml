@@ -36,7 +36,7 @@ app:
   version: ${APP_VERSION:0.0.1}
   cors:
     # 仅本地前端开发服务器需要；生产为 Electron file:// 加载，不依赖 CORS
-    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:*}
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
   crypto:
     # 受试者证件号 AES-GCM 密钥；未配置时由 JWT_SECRET 派生（仅本机开发兜底）
     key: ${APP_CRYPTO_KEY:}

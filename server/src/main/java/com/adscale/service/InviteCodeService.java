@@ -63,8 +63,9 @@ public class InviteCodeService {
         if (!subject.getId().equals(visit.getSubjectId())) {
             throw BusinessException.badRequest("BAD_REQUEST", "访视不属于该受试者");
         }
-        if (req.fillerType() == null || req.fillerType() < 1 || req.fillerType() > 4) {
-            throw BusinessException.badRequest("VALIDATION_FAILED", "fillerType 只能为 1–4");
+        if (req.fillerType() == null || (req.fillerType() != 1 && req.fillerType() != 2)) {
+            throw BusinessException.badRequest("VALIDATION_FAILED",
+                    "邀请码只用于受试者本人（1）或知情者（2）填写；评估者施测/评定量表请在「新增量表」中直接录入");
         }
         if (req.allowedSections() == null || req.allowedSections().isEmpty()) {
             throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能为空");
@@ -73,10 +74,16 @@ public class InviteCodeService {
             if (section == null || section.isBlank()) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
             }
+            Scale scale;
             try {
-                scaleService.resolve(section, null);
+                scale = scaleService.resolve(section, null);
             } catch (BusinessException e) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "量表不存在：" + section);
+            }
+            int filler = scaleService.fillerOf(scale);
+            if (filler != 1 && filler != 2) {
+                throw BusinessException.badRequest("VALIDATION_FAILED",
+                        "量表「" + scale.getScaleName() + "」为评估者施测/混合填写量表，应由评估者在「新增量表」中直接录入，不能通过邀请码授权");
             }
         }
         InviteCode ic = new InviteCode();
@@ -232,6 +239,11 @@ public class InviteCodeService {
             throw BusinessException.inviteCodeInvalid();
         }
         Scale scale = scaleService.resolve(scaleCode, null);
+        int filler = scaleService.fillerOf(scale);
+        if (filler != 1 && filler != 2) {
+            throw BusinessException.badRequest("VALIDATION_FAILED",
+                    "量表「" + scale.getScaleName() + "」为评估者施测/混合填写量表，不能通过邀请码填写");
+        }
         Assessment a = locateOrCreate(ic, scale);
         if (ic.getStatus() == 0) {
             ic.setStatus(1); // 使用中
@@ -270,6 +282,9 @@ public class InviteCodeService {
         for (ResponseItem item : req.responses()) {
             upsertFillItem(assessmentId, item);
         }
+        assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, assessmentId)
+                .set(Assessment::getItemDoneCount, (int) countFillDone(assessmentId)));
         return Map.of("assessmentVersion", expected + 1);
     }
 
@@ -290,6 +305,7 @@ public class InviteCodeService {
                 .set(Assessment::getVersion, requestVersion + 1)
                 .set(Assessment::getStatus, 1)
                 .set(Assessment::getSupplementRequired, false)
+                .set(Assessment::getItemDoneCount, (int) countFillDone(assessmentId))
                 .set(Assessment::getUpdatedAt, now));
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(assessmentId));
@@ -432,6 +448,12 @@ public class InviteCodeService {
     private List<ItemResponse> draftResponses(String assessmentId) {
         return itemResponseMapper.selectList(new LambdaQueryWrapper<ItemResponse>()
                 .eq(ItemResponse::getAssessmentId, assessmentId));
+    }
+
+    private long countFillDone(String assessmentId) {
+        Long c = itemResponseMapper.selectCount(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, assessmentId));
+        return c == null ? 0 : c;
     }
 
     private void upsertFillItem(String assessmentId, ResponseItem item) {

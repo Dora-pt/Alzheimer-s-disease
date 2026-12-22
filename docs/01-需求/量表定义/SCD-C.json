@@ -17,7 +17,7 @@
           "code": "SCD.C1",
           "label": "是否有吸烟史",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -35,7 +35,7 @@
           "code": "SCD.C1.1",
           "label": "吸烟年数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -46,7 +46,7 @@
           "code": "SCD.C1.2",
           "label": "吸烟量（支/天）",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -57,7 +57,7 @@
           "code": "SCD.C1.3",
           "label": "是否已经戒烟",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -76,7 +76,7 @@
           "code": "SCD.C1.4",
           "label": "已戒烟年数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -87,7 +87,7 @@
           "code": "SCD.C2",
           "label": "是否有饮酒史",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -105,7 +105,7 @@
           "code": "SCD.C2.1A",
           "label": "红酒每日饮酒量",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -116,7 +116,7 @@
           "code": "SCD.C2.1B",
           "label": "白酒每日饮酒量",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -127,7 +127,7 @@
           "code": "SCD.C2.1C",
           "label": "啤酒每日饮酒量",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -138,7 +138,7 @@
           "code": "SCD.C2.2",
           "label": "饮酒年数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -149,7 +149,7 @@
           "code": "SCD.C2.3",
           "label": "是否已经戒酒",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -168,7 +168,7 @@
           "code": "SCD.C2.3.1",
           "label": "已戒酒年数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 100,
           "decimals": 0,
@@ -179,7 +179,7 @@
           "code": "SCD.C3.1",
           "label": "平时的饮食偏向",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "1",
@@ -202,7 +202,7 @@
           "code": "SCD.C3.2",
           "label": "平时是否饮酒",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -220,7 +220,7 @@
           "code": "SCD.C3.2.1",
           "label": "频率（饮酒）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "1",
@@ -254,7 +254,7 @@
           "code": "SCD.C3.3",
           "label": "平时是否喝茶",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -272,7 +272,7 @@
           "code": "SCD.C3.3.1",
           "label": "频率（喝茶）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "1",
@@ -306,7 +306,7 @@
           "code": "SCD.C3.4",
           "label": "平时是否喝咖啡",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -324,7 +324,7 @@
           "code": "SCD.C3.4.1",
           "label": "频率（喝咖啡）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "1",
@@ -358,7 +358,7 @@
           "code": "SCD.C3.5",
           "label": "平时是否吃鱼",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "Y",
@@ -376,7 +376,7 @@
           "code": "SCD.C3.5.1",
           "label": "频率（吃鱼）",
           "type": "radio",
-          "required": false,
+          "required": true,
           "options": [
             {
               "code": "1",

@@ -17,13 +17,13 @@
           "code": "SCD.K1",
           "label": "预计随访时间",
           "type": "date",
-          "required": false
+          "required": true
         },
         {
           "code": "SCD.K2",
           "label": "做量表者签字",
           "type": "text",
-          "required": false
+          "required": true
         }
       ]
     }

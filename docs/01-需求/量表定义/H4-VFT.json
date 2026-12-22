@@ -21,7 +21,7 @@
           "code": "VFT.T15",
           "label": "第 15 秒累计词数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 99,
           "decimals": 0,
@@ -31,7 +31,7 @@
           "code": "VFT.T30",
           "label": "第 30 秒累计词数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 99,
           "decimals": 0,
@@ -41,7 +41,7 @@
           "code": "VFT.T45",
           "label": "第 45 秒累计词数",
           "type": "number",
-          "required": false,
+          "required": true,
           "min": 0,
           "max": 99,
           "decimals": 0,
@@ -61,14 +61,16 @@
           "code": "VFT.WORDS",
           "label": "全部说出的词语（按顺序记录）",
           "type": "text",
-          "required": false
+          "required": true
         }
       ]
     }
   ],
   "scoring": {
     "mode": "formula",
-    "items": ["VFT.T60"],
+    "items": [
+      "VFT.T60"
+    ],
     "formula": "VFT.T60",
     "norms": [],
     "description": "算分形式 B（公式/引用）：总分 = 第 60 秒累计有效词数 VFT.T60，由评定者施测时录入该数字项，公式直接引用（0–99）。分段时间用于观察流畅性衰减。界值按学历分档（初中 12 / 高中 13 / 大学 14），属学历分组，当前 norms 不支持，故 norms 留空、不显示界值。"

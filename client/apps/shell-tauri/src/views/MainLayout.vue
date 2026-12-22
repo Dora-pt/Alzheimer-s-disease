@@ -81,6 +81,15 @@
           <h1>{{ pageTitle }}</h1>
         </div>
         <div class="topbar-side">
+          <span class="site-pill" :title="`当前工作中心：${siteLabel || '未绑定中心'}`">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V9l8-5 8 5v11" />
+              <path d="M9 20v-5h6v5" />
+              <path d="M12 7.5v3M10.5 9h3" />
+            </svg>
+            <span class="site-name">{{ siteLabel || '未绑定中心' }}</span>
+            <em v-if="auth.siteCode">{{ auth.siteCode }}</em>
+          </span>
           <span class="status-pill" :class="online ? 'is-online' : 'is-offline'">
             <i class="status-dot" />
             {{ online ? '在线' : '离线 · 草稿本地暂存' }}
@@ -401,6 +410,42 @@ const onLogout = () => {
   display: flex;
   align-items: center;
   gap: 18px;
+}
+
+.site-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-300);
+  border-radius: 99px;
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.site-pill svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-pill em {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid var(--brand-300);
+  color: var(--brand-700);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .status-pill {
