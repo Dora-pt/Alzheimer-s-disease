@@ -138,10 +138,14 @@ export type Assessment = {
   scaleName?: string | null
   scaleVersion: string
   raterId?: string | null
+  /** 评定评估者姓名（后端回填） */
+  raterName?: string | null
   informantId?: string | null
   filledByRole?: number | null
   inviteCodeId?: string | null
   status: number
+  /** 受邀量表已被评估者打回、等待原受邀者补填 */
+  supplementRequired?: boolean | null
   itemDoneCount: number
   itemTotalCount: number
   version: number
@@ -180,15 +184,25 @@ export type InviteCodeInfo = {
   status: number
   expiresAt?: string | null
   usedAt?: string | null
+  /** 生成邀请码的评估者姓名（后端回填） */
+  createdByName?: string | null
   createdAt?: string
   updatedAt?: string
+}
+
+export type InviteAllowedScale = {
+  scaleCode: string
+  scaleName: string
+  filler: number
 }
 
 export type InviteValidateResult = {
   subjectName: string
   subjectNoMasked: string
   allowedSections: string[]
+  allowedScales?: InviteAllowedScale[]
   submittedSections?: string[]
+  supplementSections?: string[]
   fillerType: number
   expiresAt?: string | null
   valid: boolean
@@ -215,6 +229,8 @@ export type FillEnterResult = {
   assessmentId: string
   assessmentVersion: number
   responses: ItemResponse[]
+  fillerType?: number
+  supplementRequired?: boolean
 }
 
 export type SaveResponsesResult = {

@@ -58,7 +58,7 @@ export type StatusTone = 'idle' | 'draft' | 'done' | 'locked'
 
 /** 量表状态四态：未开始 / 草稿 / 已完成 / 已锁定。 */
 export function assessmentStatus(
-  assessment: Pick<Assessment, 'status' | 'itemDoneCount' | 'inviteCodeId'>
+  assessment: Pick<Assessment, 'status' | 'itemDoneCount' | 'inviteCodeId' | 'supplementRequired'>
 ): {
   text: string
   tone: StatusTone
@@ -67,6 +67,9 @@ export function assessmentStatus(
   if (assessment.status === 2) return { text: '已完成', tone: 'done' }
   if (assessment.status === 1 && assessment.inviteCodeId) {
     return { text: '待评', tone: 'draft' }
+  }
+  if (assessment.status === 0 && assessment.inviteCodeId && assessment.supplementRequired) {
+    return { text: '待补填', tone: 'draft' }
   }
   if (assessment.status === 1 || (assessment.itemDoneCount ?? 0) > 0) {
     return { text: '草稿', tone: 'draft' }

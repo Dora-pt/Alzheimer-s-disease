@@ -6,6 +6,7 @@ import com.adscale.dto.OperationEventRequest;
 import com.adscale.dto.ResponseItem;
 import com.adscale.dto.ResponseSaveRequest;
 import com.adscale.entity.Assessment;
+import com.adscale.entity.AuditLog;
 import com.adscale.entity.InviteCode;
 import com.adscale.entity.ItemResponse;
 import com.adscale.entity.OperationEvent;
@@ -13,6 +14,7 @@ import com.adscale.entity.Scale;
 import com.adscale.entity.Subject;
 import com.adscale.entity.Visit;
 import com.adscale.mapper.AssessmentMapper;
+import com.adscale.mapper.AuditLogMapper;
 import com.adscale.mapper.InviteCodeMapper;
 import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
@@ -43,6 +45,7 @@ public class InviteCodeService {
 
     private final InviteCodeMapper inviteCodeMapper;
     private final AssessmentMapper assessmentMapper;
+    private final AuditLogMapper auditLogMapper;
     private final ItemResponseMapper itemResponseMapper;
     private final OperationEventMapper operationEventMapper;
     private final SubjectService subjectService;
@@ -97,23 +100,51 @@ public class InviteCodeService {
     public List<InviteCode> list(String subjectId) {
         LambdaQueryWrapper<InviteCode> qw = new LambdaQueryWrapper<>();
         qw.eq(InviteCode::getSiteId, SecurityUtils.currentSiteId());
+        qw.ne(InviteCode::getStatus, 4);
         if (subjectId != null && !subjectId.isBlank()) {
             qw.eq(InviteCode::getSubjectId, subjectId);
         }
         qw.orderByDesc(InviteCode::getCreatedAt);
-        return inviteCodeMapper.selectList(qw);
+        List<InviteCode> list = inviteCodeMapper.selectList(qw);
+        for (InviteCode ic : list) {
+            ic.setCreatedByName(userDetailsService.nameOfUserId(ic.getCreatedBy()));
+        }
+        return list;
     }
 
+    /**
+     * 删除邀请码：未提交量表（草稿）一并删除后物理删除；
+     * 若已有已提交量表或审计外键引用该码，则置为已作废归档并从列表隐藏，保证历史数据完整。
+     */
     @Transactional
-    public void revoke(String id) {
+    public void delete(String id) {
         InviteCode ic = inviteCodeMapper.selectById(id);
-        if (ic == null || !SecurityUtils.currentSiteId().equals(ic.getSiteId())) {
+        if (ic == null || !SecurityUtils.currentSiteId().equals(ic.getSiteId())
+                || (ic.getStatus() != null && ic.getStatus() == 4)) {
             throw BusinessException.notFound("邀请码不存在");
         }
-        ic.setStatus(4);
-        ic.setUpdatedAt(LocalDateTime.now());
-        inviteCodeMapper.updateById(ic);
-        auditService.recordAccount("invite_code", ic.getId(), "REVOKE", null, ic);
+        List<Assessment> bound = assessmentMapper.selectList(new LambdaQueryWrapper<Assessment>()
+                .eq(Assessment::getInviteCodeId, id));
+        boolean hasSubmitted = bound.stream()
+                .anyMatch(a -> a.getStatus() != null && a.getStatus() >= 1);
+        Long auditRefs = auditLogMapper.selectCount(new LambdaQueryWrapper<AuditLog>()
+                .eq(AuditLog::getActorRef, id));
+        if (hasSubmitted || (auditRefs != null && auditRefs > 0)) {
+            ic.setStatus(4);
+            ic.setUpdatedAt(LocalDateTime.now());
+            inviteCodeMapper.updateById(ic);
+            auditService.recordAccount("invite_code", ic.getId(), "ARCHIVE", null, ic);
+            return;
+        }
+        for (Assessment a : bound) {
+            itemResponseMapper.delete(new LambdaQueryWrapper<ItemResponse>()
+                    .eq(ItemResponse::getAssessmentId, a.getId()));
+            operationEventMapper.delete(new LambdaQueryWrapper<OperationEvent>()
+                    .eq(OperationEvent::getAssessmentId, a.getId()));
+            assessmentMapper.deleteById(a.getId());
+        }
+        auditService.recordAccount("invite_code", ic.getId(), "DELETE", null, null);
+        inviteCodeMapper.deleteById(ic.getId());
     }
 
     public Map<String, Object> validate(String code) {
@@ -122,14 +153,52 @@ public class InviteCodeService {
         if (!ic.getSiteId().equals(s.getSiteId())) {
             throw BusinessException.inviteCodeInvalid();
         }
-        return Map.of(
-                "subjectName", s.getName(),
-                "subjectNoMasked", SubjectService.mask(s.getSubjectNo()),
-                "allowedSections", parseJson(ic.getAllowedSections()),
-                "submittedSections", submittedSections(ic),
-                "fillerType", ic.getFillerType(),
-                "expiresAt", ic.getExpiresAt(),
-                "valid", true);
+        List<Map<String, Object>> allowedScales = new java.util.ArrayList<>();
+        for (String section : parseJsonList(ic.getAllowedSections())) {
+            Scale scale;
+            try {
+                scale = scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                continue;
+            }
+            allowedScales.add(Map.of(
+                    "scaleCode", scale.getScaleCode(),
+                    "scaleName", scale.getScaleName(),
+                    "filler", scaleService.fillerOf(scale)));
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("subjectName", s.getName());
+        result.put("subjectNoMasked", SubjectService.mask(s.getSubjectNo()));
+        result.put("allowedSections", parseJson(ic.getAllowedSections()));
+        result.put("allowedScales", allowedScales);
+        result.put("submittedSections", submittedSections(ic));
+        result.put("supplementSections", supplementSections(ic));
+        result.put("fillerType", ic.getFillerType());
+        result.put("expiresAt", ic.getExpiresAt());
+        result.put("valid", true);
+        return result;
+    }
+
+    /** 已被评估者打回、等待原受邀者补填的量表编码。 */
+    private List<String> supplementSections(InviteCode ic) {
+        List<String> result = new java.util.ArrayList<>();
+        for (String section : parseJsonList(ic.getAllowedSections())) {
+            Scale scale;
+            try {
+                scale = scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                continue;
+            }
+            Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                    .eq(Assessment::getVisitId, ic.getVisitId())
+                    .eq(Assessment::getScaleId, scale.getId()));
+            if (existing != null && ic.getId().equals(existing.getInviteCodeId())
+                    && existing.getStatus() != null && existing.getStatus() == 0
+                    && Boolean.TRUE.equals(existing.getSupplementRequired())) {
+                result.add(section);
+            }
+        }
+        return result;
     }
 
     /** 已提交（待评估者确认或已完成）的量表编码，用于填写端区分剩余量表。 */
@@ -175,7 +244,9 @@ public class InviteCodeService {
                 "scaleDefinition", scaleService.internalDefinitionJson(scale),
                 "assessmentId", a.getId(),
                 "assessmentVersion", a.getVersion(),
-                "responses", draftResponses(a.getId()));
+                "responses", draftResponses(a.getId()),
+                "fillerType", ic.getFillerType(),
+                "supplementRequired", Boolean.TRUE.equals(a.getSupplementRequired()));
     }
 
     @Transactional
@@ -218,6 +289,7 @@ public class InviteCodeService {
                 .eq(Assessment::getVersion, requestVersion)
                 .set(Assessment::getVersion, requestVersion + 1)
                 .set(Assessment::getStatus, 1)
+                .set(Assessment::getSupplementRequired, false)
                 .set(Assessment::getUpdatedAt, now));
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(assessmentId));
@@ -315,6 +387,7 @@ public class InviteCodeService {
         a.setVisitId(ic.getVisitId());
         a.setScaleId(scale.getId());
         a.setScaleVersion(scale.getScaleVersion());
+        a.setRaterId(ic.getCreatedBy());
         a.setFilledByRole(ic.getFillerType() == 1 ? 1 : 2);
         a.setInformantId(ic.getInformantId());
         a.setInviteCodeId(ic.getId());

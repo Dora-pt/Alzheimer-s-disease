@@ -6,11 +6,13 @@ import com.adscale.dto.OperationEventRequest;
 import com.adscale.dto.ResponseItem;
 import com.adscale.dto.ResponseSaveRequest;
 import com.adscale.entity.Assessment;
+import com.adscale.entity.InviteCode;
 import com.adscale.entity.ItemResponse;
 import com.adscale.entity.OperationEvent;
 import com.adscale.entity.Scale;
 import com.adscale.entity.Visit;
 import com.adscale.mapper.AssessmentMapper;
+import com.adscale.mapper.InviteCodeMapper;
 import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
 import com.adscale.mapper.ScaleMapper;
@@ -42,6 +44,7 @@ import java.util.stream.Collectors;
 public class AssessmentService {
 
     private final AssessmentMapper assessmentMapper;
+    private final InviteCodeMapper inviteCodeMapper;
     private final ItemResponseMapper itemResponseMapper;
     private final OperationEventMapper operationEventMapper;
     private final ScaleMapper scaleMapper;
@@ -74,6 +77,7 @@ public class AssessmentService {
         a.setScaleId(scale.getId());
         a.setScaleVersion(scale.getScaleVersion());
         a.setInformantId(req.informantId());
+        a.setRaterId(currentUserId());
         a.setFilledByRole(role);
         if (role != 3) {
             // 评估者代录：填写者按量表归属（受试者/知情者），录入账号记为评估者
@@ -134,15 +138,18 @@ public class AssessmentService {
     public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
         Assessment a = requireOwned(id);
         ensureWritable(a);
+        ensureFillerEditable(a);
         Integer expected = req.assessmentVersion();
         if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
+        String raterId = currentUserId();
         // 条件更新抢占版本号，保证并发同版本请求只有一个成功
         int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
                 .eq(Assessment::getId, id)
                 .eq(Assessment::getVersion, expected)
                 .set(Assessment::getVersion, expected + 1)
+                .set(Assessment::getRaterId, raterId)
                 .set(Assessment::getUpdatedAt, LocalDateTime.now()));
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(id));
@@ -160,21 +167,30 @@ public class AssessmentService {
     public Map<String, Object> submit(String id, Integer requestVersion) {
         Assessment a = requireOwned(id);
         ensureWritable(a);
+        if (a.getInviteCodeId() != null && (a.getStatus() == null || a.getStatus() != 1)) {
+            throw BusinessException.badRequest("ASSESSMENT_NOT_READY",
+                    "受邀者尚未提交或已打回补填，评估者暂不能确认评分");
+        }
         if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
+        String raterId = currentUserId();
         LocalDateTime now = LocalDateTime.now();
         int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
                 .eq(Assessment::getId, id)
                 .eq(Assessment::getVersion, requestVersion)
                 .set(Assessment::getVersion, requestVersion + 1)
                 .set(Assessment::getStatus, 2)
+                .set(Assessment::getSupplementRequired, false)
+                .set(Assessment::getRaterId, raterId)
                 .set(Assessment::getEndedAt, now)
                 .set(Assessment::getUpdatedAt, now));
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(id));
         }
         a.setStatus(2);
+        a.setSupplementRequired(false);
+        a.setRaterId(raterId);
         a.setEndedAt(now);
         a.setVersion(requestVersion + 1);
         auditService.recordAccount("assessment", a.getId(), "SUBMIT", null, a);
@@ -186,6 +202,58 @@ public class AssessmentService {
         if (score.totalScore() != null) {
             result.put("totalScore", score.totalScore());
         }
+        return result;
+    }
+
+    /**
+     * 打回补填：仅受邀已提交（待评）量表；保留全部已有作答，邀请码恢复可用并续期，
+     * 受邀者用原码进入同一 assessment 继续补填后重新提交，再由评估者确认评分。
+     */
+    @Transactional
+    public Map<String, Object> returnForSupplement(String id, Integer requestVersion) {
+        Assessment a = requireOwned(id);
+        Visit visit = visitService.requireOwned(a.getVisitId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
+        if (a.getInviteCodeId() == null) {
+            throw BusinessException.badRequest("BAD_REQUEST", "仅受邀提交的量表可打回补填");
+        }
+        if (a.getStatus() == null || a.getStatus() != 1) {
+            throw BusinessException.badRequest("ASSESSMENT_NOT_READY", "仅待评估的已提交量表可打回补填");
+        }
+        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        InviteCode ic = inviteCodeMapper.selectById(a.getInviteCodeId());
+        if (ic == null || (ic.getStatus() != null && ic.getStatus() == 4)) {
+            throw BusinessException.inviteCodeInvalid();
+        }
+        LocalDateTime now = LocalDateTime.now();
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, id)
+                .eq(Assessment::getVersion, requestVersion)
+                .set(Assessment::getVersion, requestVersion + 1)
+                .set(Assessment::getStatus, 0)
+                .set(Assessment::getSupplementRequired, true)
+                .set(Assessment::getUpdatedAt, now));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(id));
+        }
+        if (ic.getExpiresAt() == null || !ic.getExpiresAt().isAfter(now.plusHours(24))) {
+            ic.setExpiresAt(now.plusHours(24));
+        }
+        ic.setStatus(1);
+        ic.setUpdatedAt(now);
+        inviteCodeMapper.updateById(ic);
+        a.setStatus(0);
+        a.setSupplementRequired(true);
+        a.setVersion(requestVersion + 1);
+        auditService.recordAccount("assessment", a.getId(), "RETURN", null, a);
+        Map<String, Object> result = new HashMap<>();
+        result.put("assessmentVersion", requestVersion + 1);
+        result.put("status", 0);
+        result.put("expiresAt", ic.getExpiresAt());
         return result;
     }
 
@@ -209,6 +277,7 @@ public class AssessmentService {
             a.setScaleCode(scale.getScaleCode());
             a.setScaleName(scale.getScaleName());
         }
+        a.setRaterName(userDetailsService.nameOfUserId(a.getRaterId()));
         return a;
     }
 
@@ -217,17 +286,16 @@ public class AssessmentService {
                 .map(Assessment::getScaleId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        if (scaleIds.isEmpty()) {
-            return;
-        }
-        Map<String, Scale> byId = scaleMapper.selectBatchIds(scaleIds).stream()
-                .collect(Collectors.toMap(Scale::getId, Function.identity()));
+        Map<String, Scale> byId = scaleIds.isEmpty() ? Map.of()
+                : scaleMapper.selectBatchIds(scaleIds).stream()
+                        .collect(Collectors.toMap(Scale::getId, Function.identity()));
         for (Assessment a : list) {
             Scale scale = byId.get(a.getScaleId());
             if (scale != null) {
                 a.setScaleCode(scale.getScaleCode());
                 a.setScaleName(scale.getScaleName());
             }
+            a.setRaterName(userDetailsService.nameOfUserId(a.getRaterId()));
         }
     }
 
@@ -268,6 +336,26 @@ public class AssessmentService {
             throw BusinessException.notFound("量表实例不存在");
         }
         return latest.getVersion();
+    }
+
+    /**
+     * 受邀量表按填写者类型区分评估者权限：
+     * 受试者自评（filler=1）/知情者填写（filler=2）量表作答归填写者，评估者不能增删改条目；
+     * 评估者施测（filler=3）/混合多人（filler=4）量表评估者可录入与修改自己的评定条目。
+     */
+    private void ensureFillerEditable(Assessment a) {
+        if (a.getInviteCodeId() == null) {
+            return;
+        }
+        Scale scale = scaleMapper.selectById(a.getScaleId());
+        if (scale == null) {
+            return;
+        }
+        int filler = scaleService.fillerOf(scale);
+        if (filler == 1 || filler == 2) {
+            throw BusinessException.badRequest("ASSESSMENT_READONLY",
+                    "受试者/知情者填写的量表由填写者本人作答，评估者不能修改条目");
+        }
     }
 
     /** 访视锁定或量表已完成/已锁定后禁止再修改。 */

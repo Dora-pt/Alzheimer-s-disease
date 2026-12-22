@@ -51,6 +51,19 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return user == null ? null : user.getId();
     }
 
+    /** 按 sys_user.id 取显示名（realName 优先，缺省 username）。 */
+    public String nameOfUserId(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        SysUser user = sysUserMapper.selectById(userId);
+        if (user == null) {
+            return null;
+        }
+        String realName = user.getRealName();
+        return realName != null && !realName.isBlank() ? realName : user.getUsername();
+    }
+
     public void recordLogin(String username) {
         SysUser user = findByUsername(username);
         if (user == null) {

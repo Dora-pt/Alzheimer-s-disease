@@ -103,6 +103,11 @@ export const assessmentApi = {
       method: 'POST',
       body: { assessmentVersion }
     }),
+  returnForSupplement: (id: string, assessmentVersion: number) =>
+    apiRequest<SaveResponsesResult>(`/api/v1/assessments/${enc(id)}/return-for-supplement`, {
+      method: 'POST',
+      body: { assessmentVersion }
+    }),
   events: (id: string, events: OperationEventPayload[]) =>
     apiRequest<void>(`/api/v1/assessments/${enc(id)}/events`, {
       method: 'POST',
@@ -123,8 +128,8 @@ export const inviteApi = {
     apiRequest<InviteCodeInfo[]>(
       `/api/v1/invite-codes${subjectId ? `?subjectId=${enc(subjectId)}` : ''}`
     ),
-  revoke: (id: string) =>
-    apiRequest<void>(`/api/v1/invite-codes/${enc(id)}/revoke`, { method: 'POST' })
+  remove: (id: string) =>
+    apiRequest<void>(`/api/v1/invite-codes/${enc(id)}`, { method: 'DELETE' })
 }
 
 export const fillApi = {

@@ -71,6 +71,10 @@
           {{ submittedNotice }}
         </div>
 
+        <div v-if="supplementCount" class="alert alert-info big-alert" role="status">
+          评估者已打回 {{ supplementCount }} 份量表需要补填：请打开对应量表，在原作答基础上补全缺失项后重新提交，已填写内容会保留。
+        </div>
+
         <div v-if="enterError || hardFailIssues.length" class="alert alert-danger big-alert" role="alert">
           <p v-if="enterError" class="hard-fail-title">{{ enterError }}</p>
           <p
@@ -87,18 +91,33 @@
             <button
               type="button"
               class="scale-option"
-              :class="{ 'is-submitted': isSubmittedScale(scaleCode) }"
+              :class="{
+                'is-submitted': isSubmittedScale(scaleCode),
+                'is-supplement': isSupplementScale(scaleCode)
+              }"
               :disabled="entering || isSubmittedScale(scaleCode)"
               @click="chooseScale(scaleCode)"
             >
-              <span class="scale-option-code">{{ scaleCode }}</span>
+              <span class="scale-option-main">
+                <span class="scale-option-name">
+                  {{ scaleInfo(scaleCode)?.scaleName || scaleCode }}
+                </span>
+                <span class="scale-option-meta">
+                  <span class="scale-option-code">{{ scaleCode }}</span>
+                  <span class="scale-option-filler">
+                    {{ scaleFillerText(scaleCode) }}
+                  </span>
+                </span>
+              </span>
               <span class="scale-option-arrow">
                 {{
                   isSubmittedScale(scaleCode)
                     ? '已提交'
                     : entering
                       ? '正在进入…'
-                      : '开始填写 →'
+                      : isSupplementScale(scaleCode)
+                        ? '待补填 →'
+                        : '开始填写 →'
                 }}
               </span>
             </button>
@@ -116,6 +135,9 @@
           :key="fillKey"
           :invite-code="code.trim()"
           :subject-name="active.subjectName"
+          :subject-no-masked="active.subjectNoMasked"
+          :filler-type="active.fillerType"
+          :supplement-required="active.supplementRequired"
           :scale-code="active.scaleCode"
           :assessment-id="active.assessmentId"
           :initial-version="active.assessmentVersion"
@@ -157,19 +179,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { validateScaleDefinition, type ScaleDefinition, type ValidationIssue } from '@r4/renderer'
 import FillForm from '../components/FillForm.vue'
 import { isInviteInvalid } from '../services/api'
 import { fillApi, inviteApi } from '../services/endpoints'
 import type { FillEnterResult, InviteValidateResult, ItemResponse } from '../services/types'
 import { useAuthStore } from '../stores/auth'
-import { describeError, FILLER_TYPE_LABELS, formatDateTime } from '../utils/format'
+import {
+  describeError,
+  FILLER_ROLE_LABELS,
+  FILLER_TYPE_LABELS,
+  formatDateTime
+} from '../utils/format'
 
 type Step = 'code' | 'scale' | 'form' | 'invalid' | 'done'
 
 type ActiveFill = {
   subjectName: string
+  subjectNoMasked: string
+  fillerType: number
+  supplementRequired: boolean
   scaleCode: string
   definition: ScaleDefinition
   assessmentId: string
@@ -194,6 +224,21 @@ const hardFailIssues = ref<ValidationIssue[]>([])
 
 const isSubmittedScale = (scaleCode: string): boolean =>
   (invite.value?.submittedSections ?? []).includes(scaleCode)
+
+const isSupplementScale = (scaleCode: string): boolean =>
+  (invite.value?.supplementSections ?? []).includes(scaleCode)
+
+const supplementCount = computed(
+  () => (invite.value?.supplementSections ?? []).filter((s) => !isSubmittedScale(s)).length
+)
+
+const scaleInfo = (scaleCode: string) =>
+  (invite.value?.allowedScales ?? []).find((item) => item.scaleCode === scaleCode)
+
+const scaleFillerText = (scaleCode: string): string => {
+  const filler = scaleInfo(scaleCode)?.filler ?? invite.value?.fillerType ?? 1
+  return FILLER_ROLE_LABELS[filler] ?? ''
+}
 
 const submitCode = async () => {
   codeError.value = ''
@@ -252,6 +297,9 @@ const parseEnter = (scaleCode: string, result: FillEnterResult): ActiveFill | nu
   }
   return {
     subjectName: result.subjectName,
+    subjectNoMasked: invite.value?.subjectNoMasked ?? '',
+    fillerType: result.fillerType ?? invite.value?.fillerType ?? 1,
+    supplementRequired: result.supplementRequired ?? isSupplementScale(scaleCode),
     scaleCode,
     definition: validation.definition,
     assessmentId: result.assessmentId,
@@ -312,7 +360,14 @@ const onSubmitted = () => {
   }
   const submitted = new Set(invite.value.submittedSections ?? [])
   submitted.add(current.scaleCode)
-  invite.value = { ...invite.value, submittedSections: [...submitted] }
+  const supplement = (invite.value.supplementSections ?? []).filter(
+    (section) => section !== current.scaleCode
+  )
+  invite.value = {
+    ...invite.value,
+    submittedSections: [...submitted],
+    supplementSections: supplement
+  }
   const remaining = invite.value.allowedSections.filter((section) => !submitted.has(section))
   active.value = null
   if (remaining.length > 0) {
@@ -587,9 +642,50 @@ const backToCode = () => {
   color: var(--success);
 }
 
+.scale-option.is-supplement {
+  border-color: var(--amber);
+  background: #fffaf0;
+}
+
+.scale-option.is-supplement .scale-option-arrow {
+  color: var(--amber);
+}
+
+.scale-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.scale-option-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.scale-option-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .scale-option-code {
   font-family: ui-monospace, Consolas, monospace;
   letter-spacing: 0.04em;
+  color: var(--ink-500);
+}
+
+.scale-option-filler {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: #eef6f4;
+  color: var(--brand-800);
+  font-size: 14px;
 }
 
 .scale-option-arrow {

@@ -1,6 +1,7 @@
 package com.adscale.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -25,6 +26,9 @@ public class InviteCode {
     private LocalDateTime expiresAt;
     private LocalDateTime usedAt;
     private String createdBy;
+    /** 非持久化：生成邀请码的评估者姓名。 */
+    @TableField(exist = false)
+    private String createdByName;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

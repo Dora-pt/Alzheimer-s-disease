@@ -8,6 +8,12 @@
       <strong>量表已提交</strong>
       <span>提交后量表已锁定，不可再修改。</span>
     </div>
+    <div v-else-if="fillerLocked" class="alert alert-info banner" role="status">
+      <strong>受试者/知情者填写量表</strong>
+      <span>
+        作答由填写者本人完成，已锁定不可编辑；评估者核对后点击「提交量表」确认评分，系统将锁定并自动计分。若作答不完整，可点击「打回补填」让原填写者保留已填内容补全后重新提交。
+      </span>
+    </div>
     <div v-else-if="props.answersLocked" class="alert alert-info banner" role="status">
       <strong>受邀者已填写的条目已锁定</strong>
       <span>
@@ -40,9 +46,11 @@
         <h2>{{ props.definition.name }}</h2>
         <div class="chip-row">
           <span class="chip">{{ props.subjectName }}</span>
+          <span class="chip">编号 {{ props.subjectNo || '—' }}</span>
           <span class="chip">{{ props.visitLabel }}</span>
           <span class="chip">量表版本 v{{ props.definition.version }}</span>
           <span class="chip chip-muted">{{ filledByLabel }}</span>
+          <span class="chip chip-muted">评估者 {{ props.raterName || '—' }}</span>
         </div>
       </div>
       <div class="head-actions">
@@ -97,7 +105,16 @@
       </div>
       <div class="bar-right">
         <button
-          v-if="!isReadonly"
+          v-if="props.canReturnSupplement"
+          type="button"
+          class="btn btn-secondary"
+          :disabled="submitting || returning"
+          @click="confirmingReturn = true"
+        >
+          打回补填
+        </button>
+        <button
+          v-if="!isReadonly && !fillerLocked"
           type="button"
           class="btn btn-secondary"
           :disabled="!canSaveNow"
@@ -169,19 +186,43 @@
         </div>
       </div>
     </div>
+
+    <div v-if="confirmingReturn" class="modal-backdrop" @click.self="closeReturn">
+      <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="return-confirm-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">打回补填确认</p>
+            <h3 id="return-confirm-title" class="modal-title">确认打回给填写者补填？</h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="closeReturn">×</button>
+        </div>
+        <p class="confirm-text">
+          打回后保留已提交的全部作答（不是重填），原邀请码恢复可用并延长有效至至少 24 小时；受邀者用原邀请码进入同一张量表补填缺失项并重新提交后，你再确认评分。
+        </p>
+        <p v-if="returnError" class="alert alert-danger" role="alert">{{ returnError }}</p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" :disabled="returning" @click="closeReturn">
+            取消
+          </button>
+          <button type="button" class="btn btn-primary" :disabled="returning" @click="confirmReturn">
+            {{ returning ? '打回中…' : '确认打回' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import type { AnswerIssue, AnswerMap, ScaleDefinition } from '@r4/renderer'
+import { collectItems, type AnswerIssue, type AnswerMap, type ScaleDefinition } from '@r4/renderer'
 import { FontSizeSwitch } from '@r4/components'
 import ScalePaperForm from './ScalePaperForm.vue'
 import { useAssessmentSession } from '../composables/useAssessmentSession'
 import { useScaleForm } from '../composables/useScaleForm'
 import { assessmentApi } from '../services/endpoints'
 import type { ItemResponse } from '../services/types'
-import { FILLED_BY_ROLE_LABELS } from '../utils/format'
+import { describeError, FILLED_BY_ROLE_LABELS } from '../utils/format'
 
 const props = withDefaults(
   defineProps<{
@@ -192,23 +233,41 @@ const props = withDefaults(
     responses: ItemResponse[]
     initialVersion: number
     subjectName: string
+    subjectNo?: string
     visitLabel: string
     filledByRole?: number
+    raterName?: string
     readonly?: boolean
     readonlyReason?: string
     answersLocked?: boolean
+    canReturnSupplement?: boolean
   }>(),
-  { filledByRole: undefined, readonly: false, readonlyReason: '', answersLocked: false }
+  {
+    subjectNo: '',
+    filledByRole: undefined,
+    raterName: '',
+    readonly: false,
+    readonlyReason: '',
+    answersLocked: false,
+    canReturnSupplement: false
+  }
 )
 
 const emit = defineEmits<{
   (e: 'reload'): void
   (e: 'submitted'): void
+  (e: 'returned'): void
 }>()
 
-// 受邀者（enteredBy 为空）填写的条目归填写者所有：评估者端只读且不随保存提交
+// 受试者/知情者填写的量表作答归填写者，评估者只确认评分、不能编辑任何条目
+const fillerLocked = computed(
+  () => props.answersLocked && (props.definition.filler === 1 || props.definition.filler === 2)
+)
+
+// 评估者施测/混合多人的受邀量表：受邀者（enteredBy 为空）填写的条目锁定，其余可编辑
 const lockedItemCodes = computed(() => {
   if (!props.answersLocked) return []
+  if (fillerLocked.value) return collectItems(props.definition).map((item) => item.code)
   return props.responses
     .filter((item) => item.enteredBy == null)
     .map((item) => item.itemCode)
@@ -280,7 +339,10 @@ const confirmingSubmit = ref(false)
 const restoreNotice = ref('')
 
 const canSaveNow = computed(
-  () => !isReadonly.value && (saveState.value === 'dirty' || saveState.value === 'error')
+  () =>
+    !isReadonly.value &&
+    !fillerLocked.value &&
+    (saveState.value === 'dirty' || saveState.value === 'error')
 )
 
 const statusTone = computed(() => {
@@ -343,6 +405,30 @@ const onRequestSubmit = () => {
 const closeConfirm = () => {
   if (submitting.value) return
   confirmingSubmit.value = false
+}
+
+const confirmingReturn = ref(false)
+const returning = ref(false)
+const returnError = ref('')
+
+const closeReturn = () => {
+  if (returning.value) return
+  confirmingReturn.value = false
+}
+
+const confirmReturn = async () => {
+  if (returning.value) return
+  returning.value = true
+  returnError.value = ''
+  try {
+    await assessmentApi.returnForSupplement(props.assessmentId, props.initialVersion)
+    confirmingReturn.value = false
+    emit('returned')
+  } catch (err) {
+    returnError.value = describeError(err, '打回补填失败，请稍后重试')
+  } finally {
+    returning.value = false
+  }
 }
 
 const confirmSubmit = async () => {

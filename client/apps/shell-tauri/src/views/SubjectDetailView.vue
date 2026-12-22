@@ -264,6 +264,7 @@
                       <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
                       <span class="cell-sub">
                         {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
+                        <template v-if="item.raterName"> · 评估者 {{ item.raterName }}</template>
                       </span>
                     </td>
                     <td>
@@ -381,6 +382,7 @@
                   <tr>
                     <th>邀请码</th>
                     <th>填写者</th>
+                    <th>评估者</th>
                     <th>量表</th>
                     <th>状态</th>
                     <th>有效期至</th>
@@ -391,6 +393,7 @@
                   <tr v-for="ic in subjectInviteCodes" :key="ic.id">
                     <td class="mono">{{ ic.code }}</td>
                     <td>{{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}</td>
+                    <td>{{ ic.createdByName || '—' }}</td>
                     <td>{{ allowedScaleNames(ic.allowedSections) }}</td>
                     <td>
                       <span class="badge" :class="inviteBadgeClass(ic.status)">
@@ -407,33 +410,31 @@
                       >
                         {{ copiedKey === ic.id ? '已复制' : '复制' }}
                       </button>
-                      <template v-if="ic.status === 0 || ic.status === 1">
-                        <button
-                          v-if="revokingId !== ic.id"
-                          type="button"
-                          class="link-btn danger"
-                          @click="revokingId = ic.id"
-                        >
-                          作废
-                        </button>
-                        <button
-                          v-else
-                          type="button"
-                          class="link-btn danger"
-                          :disabled="revoking"
-                          @click="revokeInvite(ic.id)"
-                        >
-                          {{ revoking ? '作废中…' : '确认作废' }}
-                        </button>
-                        <button
-                          v-if="revokingId === ic.id"
-                          type="button"
-                          class="link-btn"
-                          @click="revokingId = ''"
-                        >
-                          取消
-                        </button>
-                      </template>
+                      <button
+                        v-if="revokingId !== ic.id"
+                        type="button"
+                        class="link-btn danger"
+                        @click="revokingId = ic.id"
+                      >
+                        删除
+                      </button>
+                      <button
+                        v-else
+                        type="button"
+                        class="link-btn danger"
+                        :disabled="revoking"
+                        @click="revokeInvite(ic.id)"
+                      >
+                        {{ revoking ? '删除中…' : '确认删除' }}
+                      </button>
+                      <button
+                        v-if="revokingId === ic.id"
+                        type="button"
+                        class="link-btn"
+                        @click="revokingId = ''"
+                      >
+                        取消
+                      </button>
                     </td>
                   </tr>
                 </tbody>
@@ -857,11 +858,11 @@ const revokeInvite = async (id: string) => {
   revoking.value = true
   codesError.value = ''
   try {
-    await inviteApi.revoke(id)
+    await inviteApi.remove(id)
     revokingId.value = ''
     await loadInviteCodes()
   } catch (err) {
-    codesError.value = describeError(err, '作废邀请码失败')
+    codesError.value = describeError(err, '删除邀请码失败')
   } finally {
     revoking.value = false
   }

@@ -7,6 +7,7 @@ import com.adscale.entity.InviteCode;
 import com.adscale.service.InviteCodeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,9 +36,9 @@ public class InviteCodeController {
         return ApiResponse.ok(inviteCodeService.list(subjectId));
     }
 
-    @PostMapping("/{id}/revoke")
-    public ApiResponse<Void> revoke(@PathVariable String id) {
-        inviteCodeService.revoke(id);
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> delete(@PathVariable String id) {
+        inviteCodeService.delete(id);
         return ApiResponse.ok(null);
     }
 

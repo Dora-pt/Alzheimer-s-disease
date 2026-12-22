@@ -69,13 +69,17 @@
         :responses="responses"
         :initial-version="assessment.version"
         :subject-name="subject.name"
+        :subject-no="subject.subjectNo"
         :visit-label="`第 ${(visit.visitNo ?? 0) + 1} 次访视 · ${VISIT_TYPE_LABELS[visit.visitType] ?? '访视'}`"
         :filled-by-role="assessment.filledByRole ?? undefined"
+        :rater-name="assessment.raterName ?? undefined"
         :readonly="isReadonly"
         :readonly-reason="readonlyReason"
         :answers-locked="answersLocked"
+        :can-return-supplement="canReturnSupplement"
         @reload="reloadLatest"
         @submitted="reloadLatest"
+        @returned="reloadLatest"
       />
     </template>
   </div>
@@ -128,7 +132,11 @@ const readonlyReason = computed(() => {
   if (v.status === 3) return '访视已锁定'
   if (a.status === 3) return '量表已锁定'
   if (a.status === 2) return '量表已完成'
-  if (a.inviteCodeId && (a.status ?? 0) === 0) return '受邀者填写中，尚待提交；评估者不能改写'
+  if (a.inviteCodeId && (a.status ?? 0) === 0) {
+    return a.supplementRequired
+      ? '已打回补填，等待受邀者补填后重新提交；评估者不能改写'
+      : '受邀者填写中，尚待提交；评估者不能改写'
+  }
   return ''
 })
 
@@ -137,6 +145,10 @@ const pendingInviteConfirm = computed(
 )
 
 const answersLocked = computed(() => pendingInviteConfirm.value)
+
+const canReturnSupplement = computed(
+  () => pendingInviteConfirm.value && visit.value?.status !== 3
+)
 
 type ScoreBanner = {
   tone: 'ok' | 'warn' | 'info'

@@ -25,6 +25,9 @@ public class Assessment {
     private String scaleName;
     private String scaleVersion;
     private String raterId;
+    /** 非持久化：评定评估者姓名，由 AssessmentService 回填。 */
+    @TableField(exist = false)
+    private String raterName;
     private String informantId;
     private Boolean informantPresent;
     private Integer filledByRole;
@@ -33,6 +36,7 @@ public class Assessment {
     private String enteredBy;
     private String enteredByRole;
     private Integer status;
+    private Boolean supplementRequired;
     private BigDecimal totalScore;
     private String subScores;
     private String resultLevel;

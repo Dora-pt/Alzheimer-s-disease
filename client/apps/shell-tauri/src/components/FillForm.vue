@@ -4,13 +4,18 @@
       <div>
         <p class="eyebrow">量表填写 · {{ props.scaleCode }}</p>
         <h1>{{ props.definition.name }}</h1>
-        <p class="fill-sub">{{ props.subjectName }}</p>
+        <p class="fill-sub">{{ fillSubtitle }}</p>
       </div>
       <div class="fill-status" :class="`is-${statusTone}`" role="status" aria-live="polite">
         <span class="status-dot" />
         <span>{{ statusLabel }}</span>
       </div>
     </header>
+
+    <div v-if="props.supplementRequired" class="alert alert-info banner" role="status">
+      <strong>打回补填：已填内容已保留</strong>
+      <span>评估者已将该量表打回补填，请在原作答基础上补全缺失项后重新提交。</span>
+    </div>
 
     <div v-if="!online || saveState === 'offline'" class="alert alert-amber banner" role="status">
       <strong>连接中断，已本地暂存草稿</strong>
@@ -50,7 +55,7 @@
       :is-item-visible="isVisible"
       font-size="large"
       kicker="请按实际情况填写"
-      :subtitle="props.subjectName"
+      :subtitle="fillSubtitle"
       :readonly="isReadonly"
       @update:model-value="onAnswersUpdate"
     />
@@ -123,16 +128,27 @@ import { useScaleForm } from '../composables/useScaleForm'
 import { isInviteInvalid } from '../services/api'
 import { fillApi } from '../services/endpoints'
 import type { ItemResponse, SaveResponsesResult } from '../services/types'
+import { FILLER_TYPE_LABELS } from '../utils/format'
 
 const props = defineProps<{
   inviteCode: string
   subjectName: string
+  subjectNoMasked?: string
+  fillerType?: number
+  supplementRequired?: boolean
   scaleCode: string
   assessmentId: string
   initialVersion: number
   responses: ItemResponse[]
   definition: ScaleDefinition
 }>()
+
+const fillSubtitle = computed(() => {
+  const parts = [props.subjectName]
+  if (props.subjectNoMasked) parts.push(`编号 ${props.subjectNoMasked}`)
+  parts.push(`${FILLER_TYPE_LABELS[props.fillerType ?? 1] ?? '受邀者'}填写`)
+  return parts.join(' · ')
+})
 
 const emit = defineEmits<{
   (e: 'submitted'): void

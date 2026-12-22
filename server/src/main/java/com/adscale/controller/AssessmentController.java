@@ -78,6 +78,12 @@ public class AssessmentController {
         return ApiResponse.ok(assessmentService.submit(id, req.assessmentVersion()));
     }
 
+    @PostMapping("/assessments/{id}/return-for-supplement")
+    public ApiResponse<Map<String, Object>> returnForSupplement(@PathVariable String id,
+                                                                @Valid @RequestBody SubmitRequest req) {
+        return ApiResponse.ok(assessmentService.returnForSupplement(id, req.assessmentVersion()));
+    }
+
     @PostMapping("/assessments/{id}/lock")
     public ApiResponse<Assessment> lock(@PathVariable String id) {
         return ApiResponse.ok(assessmentService.lock(id));
