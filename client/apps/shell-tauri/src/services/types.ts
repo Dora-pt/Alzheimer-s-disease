@@ -6,13 +6,15 @@ export type LoginResult = {
   realName: string | null
   roles: string[]
   siteId: string | null
+  siteCode: string | null
+  siteName: string | null
 }
 
 export type RegisterPayload = {
   username: string
   password: string
   realName?: string
-  siteCode?: string
+  siteCode: string
 }
 
 export type RegisterResult = {
@@ -20,6 +22,104 @@ export type RegisterResult = {
   username: string
   realName: string | null
   siteId: string
+}
+
+export type MeProfile = {
+  id: string
+  username: string
+  realName: string | null
+  roles: string[]
+  siteId: string | null
+  siteCode: string | null
+  siteName: string | null
+  lastLoginAt?: string | null
+}
+
+export type ChangePasswordPayload = {
+  oldPassword: string
+  newPassword: string
+}
+
+export type SiteOption = {
+  siteCode: string
+  siteName: string
+}
+
+export type Site = {
+  id: string
+  siteCode: string
+  siteName: string
+  status: number
+}
+
+export type SitePayload = {
+  siteCode: string
+  siteName: string
+}
+
+export type UnifiedMergeConflict = {
+  hospitalId: string
+  responseId: string
+  localRevision: number
+  incomingRevision: number
+  reason: string
+}
+
+export type UnifiedMergeResult = {
+  totalResponses: number
+  inserted: number
+  updated: number
+  unchanged: number
+  conflicts: UnifiedMergeConflict[]
+  stale: UnifiedMergeConflict[]
+}
+
+export type UnifiedScaleCount = {
+  scaleCode: string
+  title: string
+  responseCount: number
+  patientCount: number
+}
+
+export type UnifiedHospitalCount = {
+  hospitalId: string
+  siteName: string
+  responseCount: number
+  patientCount: number
+}
+
+export type UnifiedStatsOverview = {
+  scales: UnifiedScaleCount[]
+  hospitals: UnifiedHospitalCount[]
+}
+
+export type UnifiedDistributionItem = {
+  code: string
+  label: string
+  count: number
+}
+
+export type UnifiedFieldStats = {
+  fieldCode: string
+  label: string
+  purpose: string
+  valueType: string
+  core: boolean
+  answeredCount: number
+  completionRate: number | null
+  mean: number | null
+  min: number | null
+  max: number | null
+  missingCount: number
+  distribution: UnifiedDistributionItem[] | null
+}
+
+export type UnifiedScaleStats = {
+  scaleCode: string
+  title: string
+  responseCount: number
+  patientCount: number
+  fields: UnifiedFieldStats[]
 }
 
 export type ScaleSummary = {

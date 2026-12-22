@@ -74,6 +74,20 @@ public class GlobalExceptionHandler {
                 List.of(new FieldViolation(e.getName(), "参数类型不合法")));
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleUploadTooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        return ApiResponse.error("FILE_TOO_LARGE", "上传文件超过大小限制");
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleMissingPart(
+            org.springframework.web.multipart.support.MissingServletRequestPartException e) {
+        return ApiResponse.error("VALIDATION_FAILED", "缺少上传文件",
+                List.of(new FieldViolation(e.getRequestPartName(), "文件不能为空")));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleAccessDenied(AccessDeniedException e) {

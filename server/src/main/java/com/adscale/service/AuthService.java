@@ -1,37 +1,46 @@
 package com.adscale.service;
 
 import com.adscale.common.BusinessException;
+import com.adscale.dto.ChangePasswordRequest;
+import com.adscale.dto.MeResponse;
 import com.adscale.dto.RegisterRequest;
 import com.adscale.dto.RegisterResponse;
+import com.adscale.entity.Site;
 import com.adscale.entity.SysUser;
 import com.adscale.mapper.SysUserMapper;
+import com.adscale.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * 自助注册：仅创建 ASSESSOR 账号，不自动登录，不开放 ADMIN。
+ * 自助注册：仅创建 ASSESSOR 账号，不自动登录，不开放 ADMIN；账号必须归属一个启用中的中心。
  */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
-    private static final String DEFAULT_SITE_CODE = "DEMO";
     private static final String DEFAULT_ROLE_CODE = "ASSESSOR";
 
     private final SysUserMapper sysUserMapper;
     private final PasswordEncoder passwordEncoder;
+    private final SiteService siteService;
+    private final AuditService auditService;
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
         String username = request.getUsername().trim();
-        String siteCode = request.getSiteCode() == null || request.getSiteCode().isBlank()
-                ? DEFAULT_SITE_CODE
-                : request.getSiteCode().trim().toUpperCase(Locale.ROOT);
+        String rawSiteCode = request.getSiteCode();
+        if (rawSiteCode == null || rawSiteCode.isBlank()) {
+            throw BusinessException.badRequest("SITE_REQUIRED", "请选择所属中心");
+        }
+        String siteCode = rawSiteCode.trim().toUpperCase(Locale.ROOT);
         String siteId = sysUserMapper.selectActiveSiteIdByCode(siteCode);
         if (siteId == null) {
             throw BusinessException.badRequest("SITE_NOT_FOUND", "中心编码不存在或已停用");
@@ -57,6 +66,51 @@ public class AuthService {
         }
         sysUserMapper.insertUserRole(user.getId(), roleId);
         return new RegisterResponse(user.getId(), user.getUsername(), user.getRealName(), siteId);
+    }
+
+    public Site siteOf(String siteId) {
+        return siteService.siteOf(siteId);
+    }
+
+    public MeResponse me() {
+        SysUser user = currentUser();
+        Site site = siteService.siteOf(user.getSiteId());
+        List<String> roles = sysUserMapper.selectRoleCodes(user.getId());
+        return new MeResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getRealName(),
+                roles,
+                user.getSiteId(),
+                site == null ? null : site.getSiteCode(),
+                site == null ? null : site.getSiteName(),
+                user.getLastLoginAt());
+    }
+
+    @Transactional
+    public void changePassword(ChangePasswordRequest request) {
+        SysUser user = currentUser();
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
+            throw BusinessException.badRequest("PASSWORD_INCORRECT", "原密码不正确");
+        }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
+            throw BusinessException.badRequest("PASSWORD_UNCHANGED", "新密码不能与原密码相同");
+        }
+        SysUser patch = new SysUser();
+        patch.setId(user.getId());
+        patch.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        sysUserMapper.updateById(patch);
+        auditService.recordAccount("sys_user", user.getId(), "CHANGE_PASSWORD", null,
+                Map.of("username", user.getUsername()));
+    }
+
+    private SysUser currentUser() {
+        String username = SecurityUtils.currentUsername();
+        SysUser user = username == null ? null : sysUserMapper.selectByUsername(username);
+        if (user == null) {
+            throw BusinessException.notFound("用户不存在");
+        }
+        return user;
     }
 
     private static String normalizeRealName(String realName) {

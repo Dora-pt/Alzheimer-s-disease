@@ -14,4 +14,6 @@ public class LoginResponse {
     private String realName;
     private List<String> roles;
     private String siteId;
+    private String siteCode;
+    private String siteName;
 }

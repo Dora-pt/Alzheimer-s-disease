@@ -75,12 +75,15 @@ const newRequestId = (): string => {
 }
 
 export type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   auth?: boolean
   inviteCode?: string
   timeoutMs?: number
 }
+
+const isFormData = (value: unknown): value is FormData =>
+  typeof FormData !== 'undefined' && value instanceof FormData
 
 const parseJson = async (response: Response): Promise<unknown> => {
   try {
@@ -103,7 +106,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     Accept: 'application/json',
     'X-Request-Id': newRequestId()
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const formBody = isFormData(body)
+  if (body !== undefined && !formBody) headers['Content-Type'] = 'application/json'
   if (auth && authToken) headers.Authorization = `Bearer ${authToken}`
   if (inviteCode) headers['X-Invite-Code'] = inviteCode
 
@@ -114,7 +118,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formBody ? body : body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal
     })
   } catch (error) {

@@ -43,6 +43,24 @@ const routes = [
         name: 'AssessmentForm',
         component: () => import('../views/AssessmentFormView.vue'),
         meta: { title: '量表录入', subtitle: '量表作答 · 自动保存' }
+      },
+      {
+        path: 'stats',
+        name: 'Stats',
+        component: () => import('../views/StatsView.vue'),
+        meta: { title: '统计报表', subtitle: '例数 · 完成率 · 分段分布' }
+      },
+      {
+        path: 'sites',
+        name: 'Sites',
+        component: () => import('../views/SitesView.vue'),
+        meta: { title: '中心管理', subtitle: '医院中心 · 启停维护', roles: ['ADMIN'], group: '系统管理' }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('../views/ProfileView.vue'),
+        meta: { title: '个人中心', subtitle: '账号信息 · 修改密码', group: '账号' }
       }
     ]
   }

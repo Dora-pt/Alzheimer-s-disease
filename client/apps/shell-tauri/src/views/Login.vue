@@ -152,14 +152,22 @@
           </label>
 
           <label class="field">
-            <span class="field-label">中心编码（选填）</span>
-            <input
-              v-model.trim="regSiteCode"
-              type="text"
-              autocomplete="off"
-              maxlength="16"
-              placeholder="默认 DEMO（演示中心）"
-            />
+            <span class="field-label">所属中心<span class="req">*</span></span>
+            <select v-model="regSiteCode" class="site-select" :disabled="sitesLoading || submitting">
+              <option value="" disabled>
+                {{ sitesLoading ? '正在加载中心…' : '请选择所属中心' }}
+              </option>
+              <option v-for="site in siteOptions" :key="site.siteCode" :value="site.siteCode">
+                {{ site.siteName }}（{{ site.siteCode }}）
+              </option>
+            </select>
+            <span v-if="sitesError" class="field-hint is-error">
+              {{ sitesError }}
+              <button type="button" class="inline-link" :disabled="sitesLoading" @click="loadSites">
+                重新加载
+              </button>
+            </span>
+            <span v-else class="field-hint">同一医院的医生选择同一中心，数据按中心共享</span>
           </label>
 
           <label class="field">
@@ -218,7 +226,8 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '../services/api'
-import { authApi } from '../services/endpoints'
+import { authApi, siteApi } from '../services/endpoints'
+import type { SiteOption } from '../services/types'
 import { useAuthStore } from '../stores/auth'
 import { describeError } from '../utils/format'
 
@@ -256,11 +265,31 @@ const regPassword = ref('')
 const regConfirm = ref('')
 const showRegPassword = ref(false)
 
+const siteOptions = ref<SiteOption[]>([])
+const sitesLoading = ref(false)
+const sitesError = ref('')
+let sitesLoaded = false
+
+const loadSites = async () => {
+  if (sitesLoading.value) return
+  sitesLoading.value = true
+  sitesError.value = ''
+  try {
+    siteOptions.value = await siteApi.options()
+    sitesLoaded = true
+  } catch (err) {
+    sitesError.value = describeError(err, '中心列表加载失败，请检查网络后重试')
+  } finally {
+    sitesLoading.value = false
+  }
+}
+
 const switchMode = (next: Mode) => {
   mode.value = next
   error.value = ''
   notice.value = ''
   expired.value = false
+  if (next === 'register' && !sitesLoaded && !sitesLoading.value) void loadSites()
 }
 
 const onSubmit = () => {
@@ -313,6 +342,10 @@ const onRegister = async () => {
     error.value = '用户名须为 3-32 位字母、数字或下划线。'
     return
   }
+  if (!regSiteCode.value) {
+    error.value = '请选择所属中心。'
+    return
+  }
   if (regPassword.value.length < 8 || regPassword.value.length > 64) {
     error.value = '密码长度须为 8-64 位。'
     return
@@ -328,7 +361,7 @@ const onRegister = async () => {
       username: usernameValue,
       password: regPassword.value,
       realName: regRealName.value.trim() || undefined,
-      siteCode: regSiteCode.value.trim() || undefined
+      siteCode: regSiteCode.value
     })
     username.value = result.username
     password.value = ''
@@ -564,7 +597,8 @@ const onRegister = async () => {
   color: var(--ink-700);
 }
 
-.field input {
+.field input,
+.field .site-select {
   width: 100%;
   height: 44px;
   padding: 0 14px;
@@ -574,15 +608,53 @@ const onRegister = async () => {
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
+.field .site-select {
+  padding-right: 30px;
+}
+
+.field .req {
+  margin-left: 2px;
+  color: var(--danger);
+}
+
 .field input::placeholder {
   color: var(--ink-400);
 }
 
-.field input:focus {
+.field input:focus,
+.field .site-select:focus {
   outline: none;
   border-color: var(--brand-500);
   background: #fff;
   box-shadow: 0 0 0 3px rgba(20, 149, 138, 0.14);
+}
+
+.field .site-select:disabled {
+  background: #f1f4f3;
+  color: var(--ink-400);
+}
+
+.field-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-400);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.field-hint.is-error {
+  color: var(--danger);
+}
+
+.inline-link {
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--brand-700);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .password-box {

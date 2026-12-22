@@ -1,16 +1,27 @@
 package com.adscale.service;
 
 import com.adscale.common.BusinessException;
+import com.adscale.dto.ChangePasswordRequest;
+import com.adscale.dto.MeResponse;
 import com.adscale.dto.RegisterRequest;
 import com.adscale.dto.RegisterResponse;
+import com.adscale.entity.Site;
 import com.adscale.entity.SysUser;
 import com.adscale.mapper.SysUserMapper;
+import com.adscale.security.CurrentUser;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -26,20 +37,47 @@ class AuthServiceTest {
 
     private SysUserMapper mapper;
     private PasswordEncoder encoder;
+    private SiteService siteService;
+    private AuditService auditService;
     private AuthService service;
 
     @BeforeEach
     void setUp() {
         mapper = mock(SysUserMapper.class);
         encoder = new BCryptPasswordEncoder();
-        service = new AuthService(mapper, encoder);
+        siteService = mock(SiteService.class);
+        auditService = mock(AuditService.class);
+        service = new AuthService(mapper, encoder, siteService, auditService);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     private static RegisterRequest request(String username, String password) {
         RegisterRequest r = new RegisterRequest();
         r.setUsername(username);
         r.setPassword(password);
+        r.setSiteCode("demo");
         return r;
+    }
+
+    private static SysUser user(String id, String username, String hash) {
+        SysUser u = new SysUser();
+        u.setId(id);
+        u.setUsername(username);
+        u.setPasswordHash(hash);
+        u.setRealName("张护士");
+        u.setSiteId("site-demo");
+        u.setStatus(1);
+        return u;
+    }
+
+    private static void loginAs(String username) {
+        CurrentUser cu = new CurrentUser(username, "site-demo", List.of("ASSESSOR"));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(cu, null, List.of()));
     }
 
     private void stubInsertAssignsId() {
@@ -57,6 +95,7 @@ class AuthServiceTest {
 
         RegisterRequest req = request("nurse01", "pass1234");
         req.setRealName(" 张护士 ");
+        req.setSiteCode(" demo ");
         RegisterResponse res = service.register(req);
 
         ArgumentCaptor<SysUser> captor = ArgumentCaptor.forClass(SysUser.class);
@@ -111,15 +150,90 @@ class AuthServiceTest {
     }
 
     @Test
-    void blankSiteCodeDefaultsToDemo() {
-        when(mapper.selectActiveSiteIdByCode("DEMO")).thenReturn("site-demo");
-        when(mapper.selectRoleIdByCode("ASSESSOR")).thenReturn("role-assessor");
-        stubInsertAssignsId();
-
+    void missingSiteCodeIsRejected() {
         RegisterRequest req = request("nurse01", "pass1234");
         req.setSiteCode("   ");
-        service.register(req);
 
-        verify(mapper).selectActiveSiteIdByCode("DEMO");
+        assertThatThrownBy(() -> service.register(req))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("SITE_REQUIRED");
+        verify(mapper, never()).insert(any(SysUser.class));
+    }
+
+    @Test
+    void meReturnsProfileWithSiteAndRoles() {
+        loginAs("nurse01");
+        SysUser u = user("user-1", "nurse01", "hash");
+        u.setLastLoginAt(LocalDateTime.of(2026, 12, 22, 9, 30));
+        when(mapper.selectByUsername("nurse01")).thenReturn(u);
+        when(mapper.selectRoleCodes("user-1")).thenReturn(List.of("ASSESSOR"));
+        Site site = new Site();
+        site.setId("site-demo");
+        site.setSiteCode("DEMO");
+        site.setSiteName("演示中心");
+        site.setStatus(1);
+        when(siteService.siteOf("site-demo")).thenReturn(site);
+
+        MeResponse me = service.me();
+
+        assertThat(me.id()).isEqualTo("user-1");
+        assertThat(me.username()).isEqualTo("nurse01");
+        assertThat(me.realName()).isEqualTo("张护士");
+        assertThat(me.roles()).containsExactly("ASSESSOR");
+        assertThat(me.siteId()).isEqualTo("site-demo");
+        assertThat(me.siteCode()).isEqualTo("DEMO");
+        assertThat(me.siteName()).isEqualTo("演示中心");
+        assertThat(me.lastLoginAt()).isEqualTo(LocalDateTime.of(2026, 12, 22, 9, 30));
+    }
+
+    @Test
+    void changePasswordRejectsWrongOldPassword() {
+        loginAs("nurse01");
+        when(mapper.selectByUsername("nurse01"))
+                .thenReturn(user("user-1", "nurse01", encoder.encode("pass1234")));
+        ChangePasswordRequest req = new ChangePasswordRequest();
+        req.setOldPassword("wrong123");
+        req.setNewPassword("newpass123");
+
+        assertThatThrownBy(() -> service.changePassword(req))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("PASSWORD_INCORRECT");
+        verify(mapper, never()).updateById(any(SysUser.class));
+    }
+
+    @Test
+    void changePasswordRejectsSamePassword() {
+        loginAs("nurse01");
+        when(mapper.selectByUsername("nurse01"))
+                .thenReturn(user("user-1", "nurse01", encoder.encode("pass1234")));
+        ChangePasswordRequest req = new ChangePasswordRequest();
+        req.setOldPassword("pass1234");
+        req.setNewPassword("pass1234");
+
+        assertThatThrownBy(() -> service.changePassword(req))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("PASSWORD_UNCHANGED");
+        verify(mapper, never()).updateById(any(SysUser.class));
+    }
+
+    @Test
+    void changePasswordUpdatesBcryptHashAndAudits() {
+        loginAs("nurse01");
+        when(mapper.selectByUsername("nurse01"))
+                .thenReturn(user("user-1", "nurse01", encoder.encode("pass1234")));
+        ChangePasswordRequest req = new ChangePasswordRequest();
+        req.setOldPassword("pass1234");
+        req.setNewPassword("newpass123");
+
+        service.changePassword(req);
+
+        ArgumentCaptor<SysUser> captor = ArgumentCaptor.forClass(SysUser.class);
+        verify(mapper).updateById(captor.capture());
+        SysUser patch = captor.getValue();
+        assertThat(patch.getId()).isEqualTo("user-1");
+        assertThat(patch.getPasswordHash()).isNotEqualTo("newpass123");
+        assertThat(encoder.matches("newpass123", patch.getPasswordHash())).isTrue();
+        verify(auditService).recordAccount("sys_user", "user-1", "CHANGE_PASSWORD", null,
+                Map.of("username", "nurse01"));
     }
 }

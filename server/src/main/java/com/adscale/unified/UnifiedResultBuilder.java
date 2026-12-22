@@ -8,12 +8,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -45,7 +49,20 @@ public final class UnifiedResultBuilder {
             Map.entry("H8-MES", "mes"),
             Map.entry("SCD-A", "baseline_profile"),
             Map.entry("SCD-D", "scd_q9"),
-            Map.entry("SCD-E", "structured_interview"));
+            Map.entry("SCD-E", "structured_interview"),
+            Map.entry("F9-HAMD", "hamd17"),
+            Map.entry("F10-HAMA", "hama14"),
+            Map.entry("H9-FAQ", "faq"),
+            Map.entry("H10-NPI", "npi"),
+            Map.entry("H11-ECOG", "ecog"),
+            Map.entry("H12-PSQI", "psqi"),
+            Map.entry("H13-RBDSQ", "rbdsq"),
+            Map.entry("H14-ESS", "ess"),
+            Map.entry("H15-MOCA", "mocab"),
+            Map.entry("H16-SCEN", "scenario"),
+            Map.entry("LMEM", "logical_memory"),
+            Map.entry("SCD-F", "present_illness"),
+            Map.entry("SCD-G", "exam_diagnosis"));
 
     private static final String[] EDIN_FIELDS = {
             "write", "draw", "throw", "scissors", "brush", "knife", "spoon", "comb", "match", "lid"};
@@ -87,6 +104,25 @@ public final class UnifiedResultBuilder {
     // 本地三选一选项码 A/B/C 与字典 cards[item_N].recognition 选项码 1/2/3 一一对应
     private static final String BNT_CHOICE_CODES = "ABC";
 
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
+
+    // 本地 LMEM 故事单元 / 主题单元顺序对应字典选项码
+    private static final String[] LMEM_STORY_CODES = {
+            "six", "monday", "evening", "wang", "jianguo", "shenzhen", "tv_start", "put_on_coat",
+            "go_out", "forecast", "changed_plan", "storm_warning", "surroundings", "next_hours",
+            "until_morning", "forecaster", "hail", "one_meter", "rain", "drop", "fifteen",
+            "stay_home", "take_off_coat", "sit_down", "tv_end"};
+    private static final String[] LMEM_THEME_CODES = {
+            "man", "ready_to_leave", "forecast", "storm_area", "storm_duration", "storm_details",
+            "stay_inside", "tv_end"};
+
+    // 本地 MoCA-B 条目标号顺序对应字典选项码
+    private static final String[] MOCA_ORIENTATION_CODES = {"time", "weekday", "month", "year", "place", "city"};
+    private static final String[] MOCA_ABSTRACTION_CODES = {"transport", "instruments", "direction"};
+    private static final String[] MOCA_RECALL_CODES = {"1", "2", "3", "4", "5"};
+    private static final String[] MOCA_NAMING_CODES = {"zebra", "peacock", "tiger", "butterfly"};
+
     private UnifiedResultBuilder() {
     }
 
@@ -118,6 +154,19 @@ public final class UnifiedResultBuilder {
             case "SCD-A" -> mapScdA(c);
             case "SCD-D" -> mapScdD(c);
             case "SCD-E" -> mapScdE(c);
+            case "F9-HAMD" -> mapHamd(c);
+            case "F10-HAMA" -> mapHama(c);
+            case "H9-FAQ" -> mapFaq(c);
+            case "H10-NPI" -> mapNpi(c);
+            case "H11-ECOG" -> mapEcog(c);
+            case "H12-PSQI" -> mapPsqi(c);
+            case "H13-RBDSQ" -> mapRbdsq(c);
+            case "H14-ESS" -> mapEss(c);
+            case "H15-MOCA" -> mapMoca(c);
+            case "H16-SCEN" -> mapScen(c);
+            case "LMEM" -> mapLmem(c);
+            case "SCD-F" -> mapScdF(c);
+            case "SCD-G" -> mapScdG(c);
             default -> {
                 return Optional.empty();
             }
@@ -737,6 +786,620 @@ public final class UnifiedResultBuilder {
         });
     }
 
+    private static void mapHamd(Ctx c) {
+        int total = 0;
+        boolean complete = true;
+        for (int i = 1; i <= 17; i++) {
+            String itemCode = String.format("HAMD.%02d", i);
+            c.mapRadioNumber(itemCode, String.format("score_%02d", i), UnifiedResultBuilder::numericCode);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            total += numericCode(a.optionCode()).intValueExact();
+        }
+        if (complete) {
+            c.number(c.field("total"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapHama(Ctx c) {
+        int total = 0;
+        boolean complete = true;
+        for (int i = 1; i <= 14; i++) {
+            String itemCode = String.format("HAMA.%02d", i);
+            c.mapRadioNumber(itemCode, String.format("score_%02d", i), UnifiedResultBuilder::numericCode);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+                continue;
+            }
+            total += numericCode(a.optionCode()).intValueExact();
+        }
+        if (complete) {
+            c.number(c.field("total"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapFaq(Ctx c) {
+        Function<String, String> same = Function.identity();
+        int total = 0;
+        boolean complete = true;
+        for (int i = 1; i <= 10; i++) {
+            String itemCode = String.format("FAQ.%02d", i);
+            c.mapRadioChoice(itemCode, "q" + i, same);
+            LocalAnswer a = c.answer(itemCode);
+            if (a == null) {
+                complete = false;
+                continue;
+            }
+            if (a.isNa()) {
+                continue;
+            }
+            String code = a.optionCode();
+            if ("NA".equals(code)) {
+                continue;
+            }
+            total += switch (code == null ? "" : code) {
+                case "0" -> 0;
+                case "1" -> 1;
+                case "2" -> 2;
+                case "3" -> 3;
+                default -> throw invalid(itemCode + " 选项非法：" + code);
+            };
+        }
+        if (complete) {
+            c.number(c.field("total"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapEcog(Ctx c) {
+        Function<String, String> same = Function.identity();
+        int sum = 0;
+        boolean complete = true;
+        for (int i = 1; i <= 12; i++) {
+            String itemCode = String.format("ECOG.%02d", i);
+            c.mapRadioChoice(itemCode, "q" + i, same);
+            LocalAnswer a = c.answer(itemCode);
+            if (a == null) {
+                complete = false;
+                continue;
+            }
+            if (a.isNa()) {
+                continue;
+            }
+            String code = a.optionCode();
+            if ("NA".equals(code)) {
+                continue;
+            }
+            sum += switch (code == null ? "" : code) {
+                case "1" -> 1;
+                case "2" -> 2;
+                case "3" -> 3;
+                case "4" -> 4;
+                default -> throw invalid(itemCode + " 选项非法：" + code);
+            };
+        }
+        if (complete) {
+            c.number(c.field("item_sum"), BigDecimal.valueOf(sum));
+        }
+    }
+
+    private static void mapNpi(Ctx c) {
+        Function<String, String> same = Function.identity();
+        boolean symptomComplete = true;
+        boolean distressComplete = true;
+        int symptomTotal = 0;
+        int distressTotal = 0;
+        for (int i = 1; i <= 12; i++) {
+            String itemCode = String.format("NPI.%02d", i);
+            String prefix = "symptoms[q" + i + "]";
+            c.mapRadioChoice(itemCode + ".A", prefix + ".present", same);
+            c.mapRadioNumber(itemCode + ".B", prefix + ".frequency", UnifiedResultBuilder::numericCode);
+            c.mapRadioNumber(itemCode + ".C", prefix + ".severity", UnifiedResultBuilder::numericCode);
+            c.mapRadioNumber(itemCode + ".D", prefix + ".distress", UnifiedResultBuilder::numericCode);
+            LocalAnswer a = c.answer(itemCode + ".A");
+            if (!present(a)) {
+                symptomComplete = false;
+                distressComplete = false;
+                continue;
+            }
+            String codeA = a.optionCode();
+            if ("1".equals(codeA)) {
+                LocalAnswer b = c.answer(itemCode + ".B");
+                LocalAnswer sev = c.answer(itemCode + ".C");
+                if (present(b) && present(sev)) {
+                    int product = numericCode(b.optionCode()).intValueExact()
+                            * numericCode(sev.optionCode()).intValueExact();
+                    c.number(c.field(prefix + ".product"), BigDecimal.valueOf(product));
+                    symptomTotal += product;
+                } else {
+                    symptomComplete = false;
+                }
+                LocalAnswer d = c.answer(itemCode + ".D");
+                if (present(d)) {
+                    distressTotal += numericCode(d.optionCode()).intValueExact();
+                } else {
+                    distressComplete = false;
+                }
+            } else if (!"0".equals(codeA)) {
+                throw invalid(itemCode + ".A 选项非法：" + codeA);
+            }
+        }
+        if (symptomComplete) {
+            c.number(c.field("symptom_total"), BigDecimal.valueOf(symptomTotal));
+        }
+        if (distressComplete) {
+            c.number(c.field("distress_total"), BigDecimal.valueOf(distressTotal));
+        }
+    }
+
+    private static void mapEss(Ctx c) {
+        Function<String, String> same = Function.identity();
+        for (int i = 1; i <= 8; i++) {
+            c.mapRadioChoice(String.format("ESS.%02d", i), "situations[q" + i + "].response", same);
+        }
+    }
+
+    private static void mapScen(Ctx c) {
+        Function<String, String> same = Function.identity();
+        c.mapRadioChoice("SCEN.COG.1", "cognitive_1.severity", same);
+        c.mapRadioChoice("SCEN.COG.2", "cognitive_3.severity", same);
+        c.mapRadioChoice("SCEN.COG.3", "cognitive_4.severity", same);
+        c.mapRadioChoice("SCEN.MOOD.1", "emotional_1.severity", same);
+        c.mapRadioChoice("SCEN.MOOD.2", "emotional_2.severity", same);
+        c.mapRadioChoice("SCEN.MOOD.3", "emotional_3.severity", same);
+    }
+
+    private static void mapRbdsq(Ctx c) {
+        Function<String, String> yn = yesNo("Y", "1", "N", "0");
+        int total = 0;
+        boolean complete = true;
+        for (int i = 1; i <= 10; i++) {
+            String itemCode = String.format("RBDSQ.%02d", i);
+            c.mapRadioChoice(itemCode, "q" + i, yn);
+            if (i == 6) {
+                continue;
+            }
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+            } else if ("Y".equals(a.optionCode())) {
+                total++;
+            }
+        }
+        for (int j = 1; j <= 4; j++) {
+            String itemCode = "RBDSQ.06." + j;
+            c.mapRadioChoice(itemCode, "q6_" + j, yn);
+            LocalAnswer a = c.answer(itemCode);
+            if (!present(a)) {
+                complete = false;
+            } else if ("Y".equals(a.optionCode())) {
+                total++;
+            }
+        }
+        if (complete) {
+            c.number(c.field("total_score"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapPsqi(Ctx c) {
+        Function<String, String> same = Function.identity();
+        c.mapTimeInput("PSQI.01", "q1");
+        c.mapNumberInput("PSQI.02", "q2");
+        c.mapTimeInput("PSQI.03", "q3");
+        LocalAnswer q4 = c.answer("PSQI.04");
+        if (q4 != null) {
+            UnifiedField field = c.field("q4");
+            if (q4.isNa()) {
+                c.missing(field, "na");
+            } else {
+                c.duration(field, c.numberValue("PSQI.04", q4).multiply(BigDecimal.valueOf(3600)));
+            }
+        }
+        String[] letters = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+        for (String letter : letters) {
+            c.mapRadioChoice("PSQI.05" + letter, "q5" + letter.toLowerCase(Locale.ROOT), same);
+        }
+        for (int i = 6; i <= 10; i++) {
+            c.mapRadioChoice(String.format("PSQI.%02d", i), "q" + i, same);
+        }
+        String[] partners = {"A", "B", "C", "D", "E"};
+        for (String partner : partners) {
+            c.mapRadioChoice("PSQI.10" + partner, "partner_" + partner.toLowerCase(Locale.ROOT), same);
+        }
+        mapPsqiDerived(c);
+    }
+
+    private static void mapPsqiDerived(Ctx c) {
+        Integer qualityRaw = radioInt(c, "PSQI.06");
+        Integer qualityScore = null;
+        if (qualityRaw != null) {
+            qualityScore = qualityRaw - 1;
+            c.number(c.field("sleep_quality_score"), BigDecimal.valueOf(qualityScore));
+        }
+        Integer latencyScore = null;
+        Integer minutesToSleep = numericInputInt(c, "PSQI.02");
+        Integer q5a = radioInt(c, "PSQI.05A");
+        if (minutesToSleep != null && q5a != null) {
+            int minutesScore = minutesToSleep <= 15 ? 0 : minutesToSleep <= 30 ? 1 : minutesToSleep <= 60 ? 2 : 3;
+            int sum = minutesScore + (q5a - 1);
+            latencyScore = sum <= 0 ? 0 : sum <= 2 ? 1 : sum <= 4 ? 2 : 3;
+            c.number(c.field("sleep_latency_score"), BigDecimal.valueOf(latencyScore));
+        }
+        BigDecimal sleepHours = numberInput(c, "PSQI.04");
+        Integer durationScore = null;
+        if (sleepHours != null) {
+            if (sleepHours.compareTo(BigDecimal.valueOf(7)) > 0) {
+                durationScore = 0;
+            } else if (sleepHours.compareTo(BigDecimal.valueOf(6)) > 0) {
+                durationScore = 1;
+            } else if (sleepHours.compareTo(BigDecimal.valueOf(5)) > 0) {
+                durationScore = 2;
+            } else {
+                durationScore = 3;
+            }
+            c.number(c.field("sleep_duration_score"), BigDecimal.valueOf(durationScore));
+        }
+        Integer efficiencyScore = null;
+        LocalTime bed = timeValue(c, "PSQI.01");
+        LocalTime wake = timeValue(c, "PSQI.03");
+        if (bed != null && wake != null && sleepHours != null && sleepHours.signum() > 0) {
+            int inbedMinutes = wake.getHour() * 60 + wake.getMinute() - (bed.getHour() * 60 + bed.getMinute());
+            if (inbedMinutes <= 0) {
+                inbedMinutes += 24 * 60;
+            }
+            BigDecimal effective = sleepHours.multiply(BigDecimal.valueOf(6000));
+            BigDecimal inbed = BigDecimal.valueOf(inbedMinutes);
+            if (effective.compareTo(inbed.multiply(BigDecimal.valueOf(85))) >= 0) {
+                efficiencyScore = 0;
+            } else if (effective.compareTo(inbed.multiply(BigDecimal.valueOf(75))) >= 0) {
+                efficiencyScore = 1;
+            } else if (effective.compareTo(inbed.multiply(BigDecimal.valueOf(65))) >= 0) {
+                efficiencyScore = 2;
+            } else {
+                efficiencyScore = 3;
+            }
+            c.number(c.field("sleep_efficiency_score"), BigDecimal.valueOf(efficiencyScore));
+        }
+        Integer disturbanceScore = null;
+        boolean disturbanceComplete = true;
+        int disturbanceSum = 0;
+        for (int i = 1; i <= 9; i++) {
+            String letter = String.valueOf((char) ('A' + i));
+            Integer value = radioInt(c, "PSQI.05" + letter);
+            if (value == null) {
+                disturbanceComplete = false;
+                continue;
+            }
+            disturbanceSum += value - 1;
+        }
+        if (disturbanceComplete) {
+            disturbanceScore = disturbanceSum <= 0 ? 0 : disturbanceSum <= 9 ? 1 : disturbanceSum <= 18 ? 2 : 3;
+            c.number(c.field("sleep_disturbances_score"), BigDecimal.valueOf(disturbanceScore));
+        }
+        Integer medicationRaw = radioInt(c, "PSQI.07");
+        Integer medicationScore = null;
+        if (medicationRaw != null) {
+            medicationScore = medicationRaw - 1;
+            c.number(c.field("sleeping_medication_score"), BigDecimal.valueOf(medicationScore));
+        }
+        Integer q8 = radioInt(c, "PSQI.08");
+        Integer q9 = radioInt(c, "PSQI.09");
+        Integer daytimeScore = null;
+        if (q8 != null && q9 != null) {
+            int sum = (q8 - 1) + (q9 - 1);
+            daytimeScore = sum <= 0 ? 0 : sum <= 2 ? 1 : sum <= 4 ? 2 : 3;
+            c.number(c.field("daytime_dysfunction_score"), BigDecimal.valueOf(daytimeScore));
+        }
+        if (qualityScore != null && latencyScore != null && durationScore != null && efficiencyScore != null
+                && disturbanceScore != null && medicationScore != null && daytimeScore != null) {
+            int total = qualityScore + latencyScore + durationScore + efficiencyScore
+                    + disturbanceScore + medicationScore + daytimeScore;
+            c.number(c.field("total_score"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapMoca(Ctx c) {
+        c.mapRadioNumber("MOCA.EXEC.1", "executive_score", UnifiedResultBuilder::numericCode);
+        Integer exec = null;
+        LocalAnswer execAnswer = c.answer("MOCA.EXEC.1");
+        if (present(execAnswer)) {
+            BigDecimal value = numericCode(execAnswer.optionCode());
+            if (value == null) {
+                throw invalid("MOCA.EXEC.1 选项无法映射：" + execAnswer.optionCode());
+            }
+            exec = value.intValueExact();
+        }
+        mapMocaImmediateRecall(c);
+        c.mapNumberInput("MOCA.VF.N", "fruit_count");
+        Integer fluencyScore = null;
+        Integer fruitCount = numericInputInt(c, "MOCA.VF.N");
+        if (fruitCount != null) {
+            fluencyScore = fruitCount >= 13 ? 2 : fruitCount >= 8 ? 1 : 0;
+            c.number(c.field("fluency_score"), BigDecimal.valueOf(fluencyScore));
+        }
+        Integer orientationScore = mapCorrectFlags(c, "MOCA.OR.%d", 6, "orientation_correct",
+                MOCA_ORIENTATION_CODES);
+        if (orientationScore != null) {
+            c.number(c.field("orientation_score"), BigDecimal.valueOf(orientationScore));
+        }
+        c.mapNumberInput("MOCA.CALC.N", "calculation_score");
+        Integer calculationScore = numericInputInt(c, "MOCA.CALC.N");
+        Integer abstractionScore = mapCorrectFlags(c, "MOCA.ABS.%d", 3, "abstraction_correct",
+                MOCA_ABSTRACTION_CODES);
+        if (abstractionScore != null) {
+            c.number(c.field("abstraction_score"), BigDecimal.valueOf(abstractionScore));
+        }
+        Integer delayedScore = mapCorrectFlags(c, "MOCA.DR.%02d", 5, "recall.free", MOCA_RECALL_CODES);
+        if (delayedScore != null) {
+            c.number(c.field("delayed_score"), BigDecimal.valueOf(delayedScore));
+        }
+        c.mapNumberInput("MOCA.VS.N", "visual_count");
+        Integer visualScore = null;
+        Integer visualCount = numericInputInt(c, "MOCA.VS.N");
+        if (visualCount != null) {
+            visualScore = visualCount >= 9 ? 3 : visualCount >= 6 ? 2 : visualCount >= 4 ? 1 : 0;
+            c.number(c.field("visual_score"), BigDecimal.valueOf(visualScore));
+        }
+        Integer namingScore = mapCorrectFlags(c, "MOCA.NAM.%d", 4, "naming_correct", MOCA_NAMING_CODES);
+        if (namingScore != null) {
+            c.number(c.field("naming_score"), BigDecimal.valueOf(namingScore));
+        }
+        c.mapNumberInput("MOCA.ATT.1", "attention_white_errors");
+        Integer attentionWhiteScore = null;
+        Integer whiteErrors = numericInputInt(c, "MOCA.ATT.1");
+        if (whiteErrors != null) {
+            attentionWhiteScore = whiteErrors <= 1 ? 1 : 0;
+            c.number(c.field("attention_white_score"), BigDecimal.valueOf(attentionWhiteScore));
+        }
+        c.mapNumberInput("MOCA.ATT.2", "attention_black_errors");
+        Integer attentionBlackScore = null;
+        Integer blackErrors = numericInputInt(c, "MOCA.ATT.2");
+        if (blackErrors != null) {
+            attentionBlackScore = blackErrors <= 2 ? 2 : blackErrors <= 3 ? 1 : 0;
+            c.number(c.field("attention_black_score"), BigDecimal.valueOf(attentionBlackScore));
+        }
+        c.mapTimeInput("MOCA.TIME.START", "timing.started_at");
+        c.mapTimeInput("MOCA.TIME.END", "timing.ended_at");
+        LocalTime start = timeValue(c, "MOCA.TIME.START");
+        LocalTime end = timeValue(c, "MOCA.TIME.END");
+        if (start != null && end != null) {
+            int minutes = end.getHour() * 60 + end.getMinute() - (start.getHour() * 60 + start.getMinute());
+            if (minutes < 0) {
+                minutes += 24 * 60;
+            }
+            c.duration(c.field("timing.elapsed"), BigDecimal.valueOf(minutes * 60L));
+        }
+        if (exec != null && fluencyScore != null && orientationScore != null && calculationScore != null
+                && abstractionScore != null && delayedScore != null && visualScore != null
+                && namingScore != null && attentionWhiteScore != null && attentionBlackScore != null) {
+            int total = exec + fluencyScore + orientationScore + calculationScore + abstractionScore
+                    + delayedScore + visualScore + namingScore + attentionWhiteScore + attentionBlackScore;
+            c.number(c.field("total_score"), BigDecimal.valueOf(total));
+        }
+    }
+
+    private static void mapMocaImmediateRecall(Ctx c) {
+        String[] fieldCodes = {"immediate[immediate_1].words", "immediate[immediate_2].words"};
+        String[] tags = {"T1", "T2"};
+        for (int t = 0; t < tags.length; t++) {
+            boolean complete = true;
+            boolean anyNa = false;
+            List<String> words = new ArrayList<>();
+            for (int i = 1; i <= 5; i++) {
+                String itemCode = String.format("MOCA.IR.%02d", i);
+                LocalAnswer a = c.answer(itemCode);
+                if (a == null) {
+                    complete = false;
+                    continue;
+                }
+                if (a.isNa()) {
+                    anyNa = true;
+                    continue;
+                }
+                JsonNode value = a.value();
+                if (value == null || !value.isArray()) {
+                    throw invalid(itemCode + " 必须为选项数组");
+                }
+                boolean hit = false;
+                for (JsonNode element : value) {
+                    if (!element.isTextual()
+                            || (!"T1".equals(element.asText()) && !"T2".equals(element.asText()))) {
+                        throw invalid(itemCode + " 选项非法："
+                                + (element.isTextual() ? element.asText() : element.toString()));
+                    }
+                    if (tags[t].equals(element.asText())) {
+                        hit = true;
+                    }
+                }
+                if (hit) {
+                    words.add(String.valueOf(i));
+                }
+            }
+            UnifiedField field = c.field(fieldCodes[t]);
+            if (complete && anyNa) {
+                c.missing(field, "na");
+            } else if (complete) {
+                c.choices(field, words);
+            }
+        }
+    }
+
+    private static void mapLmem(Ctx c) {
+        mapStoryGroup(c, "LMEM.I.", 25, LMEM_STORY_CODES, "immediate_story", "immediate_story_score");
+        mapStoryGroup(c, "LMEM.I.T", 8, LMEM_THEME_CODES, "immediate_theme", "immediate_theme_score");
+        mapStoryGroup(c, "LMEM.D.", 25, LMEM_STORY_CODES, "delayed_story", "delayed_result");
+        mapStoryGroup(c, "LMEM.D.T", 8, LMEM_THEME_CODES, "delayed_theme", "delayed_theme_score");
+    }
+
+    private static void mapStoryGroup(Ctx c, String itemPrefix, int count, String[] codes,
+                                      String choicesField, String scoreField) {
+        boolean complete = true;
+        boolean anyNa = false;
+        List<String> recalled = new ArrayList<>();
+        int hits = 0;
+        for (int i = 1; i <= count; i++) {
+            String itemCode = itemPrefix + String.format("%02d", i);
+            LocalAnswer a = c.answer(itemCode);
+            if (a == null) {
+                complete = false;
+                continue;
+            }
+            if (a.isNa()) {
+                anyNa = true;
+                continue;
+            }
+            String code = a.optionCode();
+            if ("Y".equals(code)) {
+                recalled.add(codes[i - 1]);
+                hits++;
+            } else if (!"N".equals(code)) {
+                throw invalid(itemCode + " 选项非法：" + code);
+            }
+        }
+        UnifiedField field = c.field(choicesField);
+        if (complete && anyNa) {
+            c.missing(field, "na");
+        } else if (complete) {
+            c.choices(field, recalled);
+            c.number(c.field(scoreField), BigDecimal.valueOf(hits));
+        }
+    }
+
+    private static void mapScdF(Ctx c) {
+        mapOptionalText(c, "SCD.F1", "chief_complaint");
+        mapOptionalText(c, "SCD.F3", "cognitive_manifestations");
+        mapOptionalText(c, "SCD.F4", "bpsd");
+    }
+
+    private static void mapOptionalText(Ctx c, String itemCode, String fieldCode) {
+        LocalAnswer answer = c.answer(itemCode);
+        if (answer == null) {
+            return;
+        }
+        UnifiedField field = c.field(fieldCode);
+        if (answer.isNa()) {
+            c.missing(field, "na");
+            return;
+        }
+        JsonNode value = answer.value();
+        if (value == null || !value.isTextual()) {
+            throw invalid(itemCode + " 必须为文本");
+        }
+        if (value.asText().trim().isEmpty()) {
+            return;
+        }
+        c.text(field, value.asText());
+    }
+
+    private static void mapScdG(Ctx c) {
+        Function<String, String> same = Function.identity();
+        for (int i = 1; i <= 6; i++) {
+            c.mapRadioChoice("SCD.G" + i, "g" + i, same);
+        }
+    }
+
+    private static Integer mapCorrectFlags(Ctx c, String itemFormat, int count, String fieldCode, String[] codes) {
+        boolean complete = true;
+        boolean anyNa = false;
+        List<String> correct = new ArrayList<>();
+        int correctCount = 0;
+        for (int i = 1; i <= count; i++) {
+            String itemCode = String.format(itemFormat, i);
+            LocalAnswer a = c.answer(itemCode);
+            if (a == null) {
+                complete = false;
+                continue;
+            }
+            if (a.isNa()) {
+                anyNa = true;
+                continue;
+            }
+            String code = a.optionCode();
+            if ("1".equals(code)) {
+                correct.add(codes[i - 1]);
+                correctCount++;
+            } else if (!"0".equals(code)) {
+                throw invalid(itemCode + " 选项非法：" + code);
+            }
+        }
+        UnifiedField field = c.field(fieldCode);
+        if (complete && anyNa) {
+            c.missing(field, "na");
+            return null;
+        }
+        if (!complete) {
+            return null;
+        }
+        c.choices(field, correct);
+        return correctCount;
+    }
+
+    private static BigDecimal numericCode(String code) {
+        if (code == null) {
+            return null;
+        }
+        try {
+            return new BigDecimal(code);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Integer radioInt(Ctx c, String itemCode) {
+        LocalAnswer a = c.answer(itemCode);
+        if (!present(a)) {
+            return null;
+        }
+        BigDecimal value = numericCode(a.optionCode());
+        if (value == null) {
+            throw invalid(itemCode + " 选项无法映射：" + a.optionCode());
+        }
+        return value.intValueExact();
+    }
+
+    private static BigDecimal numberInput(Ctx c, String itemCode) {
+        LocalAnswer a = c.answer(itemCode);
+        if (!present(a)) {
+            return null;
+        }
+        return c.numberValue(itemCode, a);
+    }
+
+    private static Integer numericInputInt(Ctx c, String itemCode) {
+        BigDecimal value = numberInput(c, itemCode);
+        if (value == null) {
+            return null;
+        }
+        try {
+            return value.intValueExact();
+        } catch (ArithmeticException e) {
+            throw invalid(itemCode + " 必须为整数");
+        }
+    }
+
+    private static LocalTime timeValue(Ctx c, String itemCode) {
+        LocalAnswer a = c.answer(itemCode);
+        if (!present(a)) {
+            return null;
+        }
+        JsonNode value = a.value();
+        if (value == null || !value.isTextual()) {
+            throw invalid(itemCode + " 必须为时间文本");
+        }
+        return parseTime(itemCode, value.asText());
+    }
+
+    private static LocalTime parseTime(String itemCode, String raw) {
+        try {
+            return LocalTime.parse(raw, TIME_FORMAT);
+        } catch (RuntimeException e) {
+            throw invalid(itemCode + " 时间格式非法：" + raw);
+        }
+    }
+
     private static Function<String, String> yesNo(String yesLocal, String yesDict, String noLocal, String noDict) {
         return code -> {
             if (yesLocal.equals(code)) {
@@ -1063,6 +1726,31 @@ public final class UnifiedResultBuilder {
             } else {
                 date(field, value.asText());
             }
+        }
+
+        void time(UnifiedField field, String raw) {
+            if (!"time".equals(field.valueType())) {
+                throw new IllegalStateException("映射值类型不符：" + field.fieldCode());
+            }
+            LocalTime parsed = parseTime(field.fieldCode(), raw);
+            addRow(field, "answered", jsonString(TIME_FORMAT.format(parsed)), null);
+        }
+
+        void mapTimeInput(String itemCode, String fieldCode) {
+            LocalAnswer answer = answer(itemCode);
+            if (answer == null) {
+                return;
+            }
+            UnifiedField field = field(fieldCode);
+            if (answer.isNa()) {
+                missing(field, "na");
+                return;
+            }
+            JsonNode value = answer.value();
+            if (value == null || !value.isTextual()) {
+                throw invalid(itemCode + " 必须为时间文本");
+            }
+            time(field, value.asText());
         }
 
         void mapCheckbox(String itemCode, String fieldCode, Function<String, String> mapper) {

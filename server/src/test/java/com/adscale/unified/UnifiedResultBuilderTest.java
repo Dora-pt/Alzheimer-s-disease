@@ -670,6 +670,386 @@ class UnifiedResultBuilderTest {
                 new LocalAnswer("CDR.SB", new TextNode("3"), null, false)));
     }
 
+    @Test
+    void hamdMapsScoresAndSumsWhenComplete() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        int total = 0;
+        for (int i = 1; i <= 17; i++) {
+            String code = i <= 3 ? "4" : "2";
+            answers.add(choice(String.format("HAMD.%02d", i), code));
+            total += i <= 3 ? 4 : 2;
+        }
+        Map<String, UnifiedResultRow> rows = build("F9-HAMD", answers);
+        assertThat(rows.get("score_01").valueJson()).isEqualTo("4");
+        assertThat(rows.get("score_01").purpose()).isEqualTo("rating");
+        assertThat(rows.get("score_04").valueJson()).isEqualTo("2");
+        assertThat(rows.get("score_17").valueJson()).isEqualTo("2");
+        assertThat(rows.get("total").valueJson()).isEqualTo(String.valueOf(total));
+        assertThat(rows.get("total").purpose()).isEqualTo("derived");
+
+        answers.removeIf(a -> a.itemCode().equals("HAMD.17"));
+        assertThat(build("F9-HAMD", answers)).doesNotContainKey("total");
+
+        assertInvalid(() -> build("F9-HAMD", choice("HAMD.01", "4"), choice("HAMD.04", "3")));
+    }
+
+    @Test
+    void hamaMapsScoresAndSumsWhenComplete() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        int total = 0;
+        for (int i = 1; i <= 14; i++) {
+            String code = String.valueOf(i % 5);
+            answers.add(choice(String.format("HAMA.%02d", i), code));
+            total += i % 5;
+        }
+        Map<String, UnifiedResultRow> rows = build("F10-HAMA", answers);
+        assertThat(rows.get("score_01").valueJson()).isEqualTo("1");
+        assertThat(rows.get("score_05").valueJson()).isEqualTo("0");
+        assertThat(rows.get("score_14").valueJson()).isEqualTo("4");
+        assertThat(rows.get("total").valueJson()).isEqualTo(String.valueOf(total));
+
+        answers.removeIf(a -> a.itemCode().equals("HAMA.07"));
+        assertThat(build("F10-HAMA", answers)).doesNotContainKey("total");
+    }
+
+    @Test
+    void faqTreatsNaAsZeroAndSums() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        int total = 0;
+        for (int i = 1; i <= 10; i++) {
+            if (i == 3) {
+                answers.add(choice("FAQ.03", "NA"));
+            } else if (i == 7) {
+                answers.add(na("FAQ.07"));
+            } else {
+                String code = String.valueOf(i % 4);
+                answers.add(choice(String.format("FAQ.%02d", i), code));
+                total += i % 4;
+            }
+        }
+        Map<String, UnifiedResultRow> rows = build("H9-FAQ", answers);
+        assertThat(rows.get("q3").answerState()).isEqualTo("na");
+        assertThat(rows.get("q3").optionCode()).isEqualTo("NA");
+        assertThat(rows.get("q3").valueJson()).isNull();
+        assertThat(rows.get("q7").answerState()).isEqualTo("na");
+        assertThat(rows.get("q7").optionCode()).isNull();
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("total").valueJson()).isEqualTo(String.valueOf(total));
+
+        answers.removeIf(a -> a.itemCode().equals("FAQ.10"));
+        assertThat(build("H9-FAQ", answers)).doesNotContainKey("total");
+        assertInvalid(() -> build("H9-FAQ", choice("FAQ.01", "9")));
+    }
+
+    @Test
+    void ecogSkipsNaInItemSum() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        int sum = 0;
+        for (int i = 1; i <= 12; i++) {
+            if (i == 5) {
+                answers.add(choice("ECOG.05", "NA"));
+            } else {
+                String code = String.valueOf(i % 4 + 1);
+                answers.add(choice(String.format("ECOG.%02d", i), code));
+                sum += i % 4 + 1;
+            }
+        }
+        Map<String, UnifiedResultRow> rows = build("H11-ECOG", answers);
+        assertThat(rows.get("q5").answerState()).isEqualTo("na");
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("item_sum").valueJson()).isEqualTo(String.valueOf(sum));
+        assertInvalid(() -> build("H11-ECOG", choice("ECOG.01", "1"), choice("ECOG.02", "5")));
+    }
+
+    @Test
+    void npiComputesProductsAndTotals() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            String p = String.format("NPI.%02d", i);
+            if (i == 1) {
+                answers.add(choice(p + ".A", "1"));
+                answers.add(choice(p + ".B", "2"));
+                answers.add(choice(p + ".C", "3"));
+                answers.add(choice(p + ".D", "4"));
+            } else if (i == 2) {
+                answers.add(choice(p + ".A", "1"));
+                answers.add(choice(p + ".B", "4"));
+                answers.add(choice(p + ".C", "1"));
+                answers.add(choice(p + ".D", "5"));
+            } else {
+                answers.add(choice(p + ".A", "0"));
+            }
+        }
+        Map<String, UnifiedResultRow> rows = build("H10-NPI", answers);
+        assertThat(rows.get("symptoms[q1].present").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("symptoms[q1].frequency").valueJson()).isEqualTo("2");
+        assertThat(rows.get("symptoms[q1].severity").valueJson()).isEqualTo("3");
+        assertThat(rows.get("symptoms[q1].product").valueJson()).isEqualTo("6");
+        assertThat(rows.get("symptoms[q2].product").valueJson()).isEqualTo("4");
+        assertThat(rows).doesNotContainKey("symptoms[q3].product");
+        assertThat(rows.get("symptom_total").valueJson()).isEqualTo("10");
+        assertThat(rows.get("distress_total").valueJson()).isEqualTo("9");
+
+        List<LocalAnswer> partial = new ArrayList<>(answers);
+        replace(partial, choice("NPI.01.D", "3"));
+        partial.removeIf(a -> a.itemCode().equals("NPI.02.D"));
+        Map<String, UnifiedResultRow> partialRows = build("H10-NPI", partial);
+        assertThat(partialRows.get("symptom_total").valueJson()).isEqualTo("10");
+        assertThat(partialRows).doesNotContainKey("distress_total");
+
+        assertInvalid(() -> build("H10-NPI", choice("NPI.01.A", "2")));
+    }
+
+    @Test
+    void essMapsSituations() {
+        for (int i = 1; i <= 8; i++) {
+            List<LocalAnswer> answers = new ArrayList<>();
+            answers.add(choice("ESS.01", "0"));
+            if (i != 1) {
+                answers.add(choice(String.format("ESS.%02d", i), String.valueOf(i % 4)));
+            }
+            Map<String, UnifiedResultRow> rows = build("H14-ESS", answers);
+            assertThat(rows.get("situations[q" + i + "].response").valueJson())
+                    .isEqualTo("\"" + (i == 1 ? 0 : i % 4) + "\"");
+        }
+        assertInvalid(() -> build("H14-ESS", choice("ESS.01", "4")));
+    }
+
+    @Test
+    void scenMapsSeverityFields() {
+        Map<String, UnifiedResultRow> rows = build("H16-SCEN",
+                choice("SCEN.COG.1", "1"),
+                choice("SCEN.COG.2", "2"),
+                choice("SCEN.COG.3", "5"),
+                choice("SCEN.MOOD.1", "3"));
+        assertThat(rows.get("cognitive_1.severity").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("cognitive_3.severity").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("cognitive_4.severity").valueJson()).isEqualTo("\"5\"");
+        assertThat(rows.get("emotional_1.severity").valueJson()).isEqualTo("\"3\"");
+        assertInvalid(() -> build("H16-SCEN", choice("SCEN.COG.1", "6")));
+    }
+
+    @Test
+    void rbdsqCountsYesOverThirteenItems() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        int yes = 0;
+        for (int i = 1; i <= 5; i++) {
+            String code = i % 2 == 0 ? "Y" : "N";
+            answers.add(choice(String.format("RBDSQ.%02d", i), code));
+            if ("Y".equals(code)) {
+                yes++;
+            }
+        }
+        for (int j = 1; j <= 4; j++) {
+            String code = j == 1 ? "Y" : "N";
+            answers.add(choice("RBDSQ.06." + j, code));
+            if ("Y".equals(code)) {
+                yes++;
+            }
+        }
+        for (int i = 7; i <= 10; i++) {
+            String code = i == 10 ? "Y" : "N";
+            answers.add(choice(String.format("RBDSQ.%02d", i), code));
+            if ("Y".equals(code)) {
+                yes++;
+            }
+        }
+        Map<String, UnifiedResultRow> rows = build("H13-RBDSQ", answers);
+        assertThat(rows.get("q2").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"0\"");
+        assertThat(rows.get("q6_1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("total_score").valueJson()).isEqualTo(String.valueOf(yes));
+
+        answers.removeIf(a -> a.itemCode().equals("RBDSQ.10"));
+        assertThat(build("H13-RBDSQ", answers)).doesNotContainKey("total_score");
+    }
+
+    @Test
+    void psqiMapsRawFieldsAndDerivesScores() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        answers.add(text("PSQI.01", "23:00"));
+        answers.add(number("PSQI.02", "20"));
+        answers.add(text("PSQI.03", "07:00"));
+        answers.add(number("PSQI.04", "6.5"));
+        for (String letter : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"}) {
+            answers.add(choice("PSQI.05" + letter, "1"));
+        }
+        answers.add(choice("PSQI.06", "3"));
+        answers.add(choice("PSQI.07", "1"));
+        answers.add(choice("PSQI.08", "2"));
+        answers.add(choice("PSQI.09", "2"));
+        answers.add(choice("PSQI.10", "1"));
+        answers.add(choice("PSQI.10A", "2"));
+        Map<String, UnifiedResultRow> rows = build("H12-PSQI", answers);
+        assertThat(rows.get("q1").valueJson()).isEqualTo("\"23:00\"");
+        assertThat(rows.get("q1").valueType()).isEqualTo("time");
+        assertThat(rows.get("q2").valueJson()).isEqualTo("20");
+        assertThat(rows.get("q3").valueJson()).isEqualTo("\"07:00\"");
+        assertThat(rows.get("q4").valueJson()).isEqualTo("23400");
+        assertThat(rows.get("q4").valueType()).isEqualTo("duration");
+        assertThat(rows.get("q5a").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("q10").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("partner_a").valueJson()).isEqualTo("\"2\"");
+        assertThat(rows.get("sleep_quality_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("sleep_latency_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("sleep_duration_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("sleep_efficiency_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("sleep_disturbances_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("sleeping_medication_score").valueJson()).isEqualTo("0");
+        assertThat(rows.get("daytime_dysfunction_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("total_score").valueJson()).isEqualTo("6");
+        assertThat(rows.get("total_score").purpose()).isEqualTo("rating");
+
+        Map<String, UnifiedResultRow> partial = build("H12-PSQI",
+                text("PSQI.01", "23:00"),
+                choice("PSQI.06", "1"));
+        assertThat(partial.get("sleep_quality_score").valueJson()).isEqualTo("0");
+        assertThat(partial).doesNotContainKeys("sleep_latency_score", "total_score");
+
+        Map<String, UnifiedResultRow> zeroHours = build("H12-PSQI",
+                text("PSQI.01", "23:00"),
+                text("PSQI.03", "07:00"),
+                number("PSQI.04", "0"));
+        assertThat(zeroHours).doesNotContainKey("sleep_efficiency_score");
+        assertThat(zeroHours.get("sleep_duration_score").valueJson()).isEqualTo("3");
+
+        Map<String, UnifiedResultRow> naRows = build("H12-PSQI", choice("PSQI.06", "1"), na("PSQI.02"));
+        assertThat(naRows.get("q2").answerState()).isEqualTo("na");
+        assertInvalid(() -> build("H12-PSQI", text("PSQI.01", "25:00")));
+    }
+
+    @Test
+    void mocaMapsComponentsAndDerivesTotal() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        answers.add(choice("MOCA.EXEC.1", "1"));
+        answers.add(options("MOCA.IR.01", "T1"));
+        answers.add(options("MOCA.IR.02", "T2"));
+        answers.add(options("MOCA.IR.03", "T1", "T2"));
+        answers.add(options("MOCA.IR.04"));
+        answers.add(options("MOCA.IR.05", "T2"));
+        answers.add(number("MOCA.VF.N", "14"));
+        String[] or = {"1", "1", "0", "0", "0", "0"};
+        for (int i = 1; i <= 6; i++) {
+            answers.add(choice("MOCA.OR." + i, or[i - 1]));
+        }
+        answers.add(number("MOCA.CALC.N", "3"));
+        String[] abs = {"1", "0", "1"};
+        for (int i = 1; i <= 3; i++) {
+            answers.add(choice("MOCA.ABS." + i, abs[i - 1]));
+        }
+        String[] dr = {"1", "0", "1", "0", "0"};
+        for (int i = 1; i <= 5; i++) {
+            answers.add(choice(String.format("MOCA.DR.%02d", i), dr[i - 1]));
+        }
+        answers.add(number("MOCA.VS.N", "9"));
+        for (int i = 1; i <= 4; i++) {
+            answers.add(choice("MOCA.NAM." + i, "1"));
+        }
+        answers.add(number("MOCA.ATT.1", "1"));
+        answers.add(number("MOCA.ATT.2", "2"));
+        answers.add(text("MOCA.TIME.START", "09:00"));
+        answers.add(text("MOCA.TIME.END", "09:10"));
+
+        Map<String, UnifiedResultRow> rows = build("H15-MOCA", answers);
+        assertThat(rows.get("executive_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("immediate[immediate_1].words").valueJson()).isEqualTo("[\"1\",\"3\"]");
+        assertThat(rows.get("immediate[immediate_2].words").valueJson()).isEqualTo("[\"2\",\"3\",\"5\"]");
+        assertThat(rows.get("fruit_count").valueJson()).isEqualTo("14");
+        assertThat(rows.get("fluency_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("orientation_correct").valueJson()).isEqualTo("[\"time\",\"weekday\"]");
+        assertThat(rows.get("orientation_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("calculation_score").valueJson()).isEqualTo("3");
+        assertThat(rows.get("abstraction_correct").valueJson())
+                .isEqualTo("[\"transport\",\"direction\"]");
+        assertThat(rows.get("abstraction_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("recall.free").valueJson()).isEqualTo("[\"1\",\"3\"]");
+        assertThat(rows.get("delayed_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("visual_count").valueJson()).isEqualTo("9");
+        assertThat(rows.get("visual_score").valueJson()).isEqualTo("3");
+        assertThat(rows.get("naming_correct").valueJson())
+                .isEqualTo("[\"zebra\",\"peacock\",\"tiger\",\"butterfly\"]");
+        assertThat(rows.get("naming_score").valueJson()).isEqualTo("4");
+        assertThat(rows.get("attention_white_errors").valueJson()).isEqualTo("1");
+        assertThat(rows.get("attention_white_score").valueJson()).isEqualTo("1");
+        assertThat(rows.get("attention_black_errors").valueJson()).isEqualTo("2");
+        assertThat(rows.get("attention_black_score").valueJson()).isEqualTo("2");
+        assertThat(rows.get("timing.started_at").valueJson()).isEqualTo("\"09:00\"");
+        assertThat(rows.get("timing.ended_at").valueJson()).isEqualTo("\"09:10\"");
+        assertThat(rows.get("timing.elapsed").valueJson()).isEqualTo("600");
+        assertThat(rows.get("total_score").valueJson()).isEqualTo("22");
+
+        List<LocalAnswer> naOrientation = new ArrayList<>(answers);
+        replace(naOrientation, na("MOCA.OR.2"));
+        Map<String, UnifiedResultRow> naRows = build("H15-MOCA", naOrientation);
+        assertThat(naRows.get("orientation_correct").answerState()).isEqualTo("na");
+        assertThat(naRows).doesNotContainKeys("orientation_score", "total_score");
+
+        assertInvalid(() -> build("H15-MOCA", options("MOCA.IR.01", "T3")));
+        assertInvalid(() -> build("H15-MOCA", choice("MOCA.EXEC.1", "2")));
+        assertInvalid(() -> build("H15-MOCA", text("MOCA.TIME.START", "9:00")));
+    }
+
+    @Test
+    void lmemMapsRecalledChoicesAndScores() {
+        List<LocalAnswer> answers = new ArrayList<>();
+        for (int i = 1; i <= 25; i++) {
+            answers.add(choice(String.format("LMEM.I.%02d", i), i <= 3 ? "Y" : "N"));
+        }
+        Map<String, UnifiedResultRow> rows = build("LMEM", answers);
+        assertThat(rows.get("immediate_story").valueJson())
+                .isEqualTo("[\"six\",\"monday\",\"evening\"]");
+        assertThat(rows.get("immediate_story_score").valueJson()).isEqualTo("3");
+        assertThat(rows).doesNotContainKeys("immediate_theme", "immediate_theme_score",
+                "delayed_story", "delayed_result");
+
+        List<LocalAnswer> withNa = new ArrayList<>(answers);
+        replace(withNa, na("LMEM.I.05"));
+        Map<String, UnifiedResultRow> naRows = build("LMEM", withNa);
+        assertThat(naRows.get("immediate_story").answerState()).isEqualTo("na");
+        assertThat(naRows).doesNotContainKey("immediate_story_score");
+
+        assertInvalid(() -> build("LMEM", choice("LMEM.I.01", "X")));
+    }
+
+    @Test
+    void scdFMapsTextSkipsBlankAndMarksNa() {
+        Map<String, UnifiedResultRow> rows = build("SCD-F",
+                text("SCD.F1", "记忆下降半年"),
+                text("SCD.F2", "高血压病史"),
+                text("SCD.F3", "   "),
+                na("SCD.F4"));
+        assertThat(rows.get("chief_complaint").valueJson()).isEqualTo("\"记忆下降半年\"");
+        assertThat(rows.get("chief_complaint").purpose()).isEqualTo("response");
+        assertThat(rows).doesNotContainKey("cognitive_manifestations");
+        assertThat(rows.get("bpsd").answerState()).isEqualTo("na");
+        assertInvalid(() -> build("SCD-F", number("SCD.F1", "1")));
+    }
+
+    @Test
+    void scdGMapsNotCheckedToMissingState() {
+        Map<String, UnifiedResultRow> rows = build("SCD-G",
+                choice("SCD.G1", "1"),
+                choice("SCD.G2", "3"),
+                choice("SCD.G3", "2"));
+        assertThat(rows.get("g1").valueJson()).isEqualTo("\"1\"");
+        assertThat(rows.get("g2").answerState()).isEqualTo("not_checked");
+        assertThat(rows.get("g2").valueJson()).isNull();
+        assertThat(rows.get("g2").optionCode()).isEqualTo("3");
+        assertThat(rows.get("g3").valueJson()).isEqualTo("\"2\"");
+        assertInvalid(() -> build("SCD-G", choice("SCD.G1", "4")));
+    }
+
+    @Test
+    void dictionaryParsesFieldLevels() {
+        UnifiedField duration = dictionary.field("psqi", "sleep_duration_score");
+        assertThat(duration.levels()).hasSize(4);
+        assertThat(duration.levels().get(0).code()).isEqualTo("0");
+        assertThat(duration.levels().get(3).label()).isEqualTo("不足 5 小时");
+        assertThat(dictionary.field("hama14", "score_01").levels()).hasSize(5);
+        assertThat(dictionary.field("psqi", "q1").levels()).isEmpty();
+        assertThat(dictionary.field("psqi", "total_score").levels()).isEmpty();
+    }
+
     private Map<String, UnifiedResultRow> build(String scaleCode, LocalAnswer... answers) {
         return build(scaleCode, List.of(answers));
     }

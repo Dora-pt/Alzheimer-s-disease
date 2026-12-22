@@ -33,16 +33,38 @@
           <span class="nav-text">受试者</span>
           <span class="nav-tag">主档</span>
         </router-link>
+
+        <router-link to="/stats" class="nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h16" />
+            <path d="M7 20v-7M12 20V6M17 20v-10" />
+          </svg>
+          <span class="nav-text">统计报表</span>
+          <span class="nav-tag">汇总</span>
+        </router-link>
+
+        <template v-if="auth.isAdmin">
+          <p class="nav-label nav-label-gap">系统管理</p>
+          <router-link to="/sites" class="nav-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V9l8-5 8 5v11" />
+              <path d="M9 20v-5h6v5" />
+              <path d="M12 7.5v3M10.5 9h3" />
+            </svg>
+            <span class="nav-text">中心管理</span>
+            <span class="nav-tag">多院</span>
+          </router-link>
+        </template>
       </nav>
 
       <div class="sidebar-foot">
-        <div class="user">
+        <router-link to="/profile" class="user" title="个人中心">
           <span class="avatar">{{ auth.displayName.slice(0, 1) }}</span>
           <div class="user-text">
             <strong>{{ auth.displayName }}</strong>
             <span>{{ roleLabel }}<template v-if="siteLabel"> · {{ siteLabel }}</template></span>
           </div>
-        </div>
+        </router-link>
         <button type="button" class="logout" aria-label="退出登录" @click="onLogout">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
@@ -55,7 +77,7 @@
     <div class="main">
       <header class="topbar">
         <div class="topbar-title">
-          <p class="crumb">评估工作 <span>/</span> {{ pageTitle }}</p>
+          <p class="crumb">{{ crumbGroup }} <span>/</span> {{ pageTitle }}</p>
           <h1>{{ pageTitle }}</h1>
         </div>
         <div class="topbar-side">
@@ -86,8 +108,9 @@ const router = useRouter()
 const { online } = useOnline()
 
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '受试者')
+const crumbGroup = computed(() => (route.meta.group as string | undefined) ?? '评估工作')
 const roleLabel = computed(() => (auth.isAdmin ? '管理员' : '评估者'))
-const siteLabel = computed(() => (auth.siteId ? `中心 ${auth.siteId.slice(0, 8)}` : ''))
+const siteLabel = computed(() => auth.siteLabel)
 
 const today = new Date().toLocaleDateString('zh-CN', {
   month: 'long',
@@ -178,6 +201,10 @@ const onLogout = () => {
   color: rgba(220, 239, 236, 0.42);
 }
 
+.nav-label-gap {
+  margin-top: 14px;
+}
+
 .nav-item {
   position: relative;
   display: flex;
@@ -259,6 +286,15 @@ const onLogout = () => {
   gap: 10px;
   min-width: 0;
   flex: 1;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 9px;
+  transition: background-color 0.15s ease;
+}
+
+.user:hover,
+.user.router-link-active {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .avatar {

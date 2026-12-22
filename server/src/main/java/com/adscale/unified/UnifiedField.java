@@ -5,7 +5,9 @@ import java.util.List;
 
 public record UnifiedField(
         String scaleCode,
+        String title,
         String fieldCode,
+        String label,
         boolean core,
         String purpose,
         String valueType,
@@ -14,7 +16,8 @@ public record UnifiedField(
         Integer decimals,
         boolean allowEmpty,
         List<String> exclusive,
-        List<UnifiedOption> options
+        List<UnifiedOption> options,
+        List<UnifiedLevel> levels
 ) {
 
     public UnifiedOption option(String code) {

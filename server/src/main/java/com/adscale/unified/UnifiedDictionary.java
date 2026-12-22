@@ -47,6 +47,18 @@ public class UnifiedDictionary {
         return byScale.values().stream().mapToInt(Map::size).sum();
     }
 
+    public List<String> scaleCodes() {
+        return List.copyOf(byScale.keySet());
+    }
+
+    public String scaleTitle(String scaleCode) {
+        Map<String, UnifiedField> fields = byScale.get(scaleCode);
+        if (fields == null || fields.isEmpty()) {
+            return scaleCode;
+        }
+        return fields.values().iterator().next().title();
+    }
+
     private static String readResource() {
         try (InputStream in = new ClassPathResource(RESOURCE).getInputStream()) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -73,7 +85,9 @@ public class UnifiedDictionary {
             String fieldCode = cell(row, col, "field_code");
             UnifiedField field = new UnifiedField(
                     scaleCode,
+                    cell(row, col, "title"),
                     fieldCode,
+                    cell(row, col, "label"),
                     "1".equals(cell(row, col, "core")),
                     cell(row, col, "purpose"),
                     cell(row, col, "value_type"),
@@ -82,7 +96,8 @@ public class UnifiedDictionary {
                     intOrNull(cell(row, col, "decimals")),
                     "1".equals(cell(row, col, "allow_empty")),
                     parseExclusive(cell(row, col, "exclusive"), mapper),
-                    parseOptions(cell(row, col, "options"), mapper));
+                    parseOptions(cell(row, col, "options"), mapper),
+                    parseLevels(cell(row, col, "levels"), mapper));
             Map<String, UnifiedField> fields = result.computeIfAbsent(scaleCode, k -> new LinkedHashMap<>());
             if (fields.putIfAbsent(fieldCode, field) != null) {
                 throw new IllegalStateException("统一结果字段字典重复定义：" + scaleCode + "." + fieldCode);
@@ -147,7 +162,24 @@ public class UnifiedDictionary {
         }
     }
 
-    private static List<List<String>> parseCsv(String content) {
+    private static List<UnifiedLevel> parseLevels(String raw, ObjectMapper mapper) {
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+        try {
+            JsonNode node = mapper.readTree(raw);
+            List<UnifiedLevel> levels = new ArrayList<>();
+            for (JsonNode item : node) {
+                levels.add(new UnifiedLevel(item.get(0).asText(), item.get(1).asText()));
+            }
+            return Collections.unmodifiableList(levels);
+        } catch (IOException e) {
+            throw new IllegalStateException("统一结果字段字典 levels 非法：" + raw, e);
+        }
+    }
+
+    public static List<List<String>> parseCsv(String content) {
+
         List<List<String>> rows = new ArrayList<>();
         List<String> row = new ArrayList<>();
         StringBuilder cell = new StringBuilder();

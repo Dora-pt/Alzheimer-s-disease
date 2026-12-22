@@ -65,12 +65,13 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
-                        // 放行：注册、登录、健康检查、邀请码校验、填写模式、swagger
+                        // 放行：注册、登录、健康检查、邀请码校验、填写模式、中心选项、swagger
                         // 填写模式接口不依赖登录态，靠每次请求的 X-Invite-Code 校验（禁止入 URL）
                         .requestMatchers(
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/health",
+                                "/api/v1/sites/options",
                                 "/api/v1/invite-codes/validate",
                                 "/api/v1/fill/**",
                                 "/swagger-ui/**",

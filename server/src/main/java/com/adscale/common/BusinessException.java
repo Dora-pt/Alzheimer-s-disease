@@ -37,6 +37,10 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "无权访问该资源", null, List.of());
     }
 
+    public static BusinessException unauthorized(String code, String message) {
+        return new BusinessException(HttpStatus.UNAUTHORIZED, code, message, null, List.of());
+    }
+
     public static BusinessException visitLocked() {
         return new BusinessException(HttpStatus.CONFLICT, "VISIT_LOCKED", "访视已锁定，禁止修改", null, List.of());
     }

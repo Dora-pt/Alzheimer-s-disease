@@ -2,6 +2,7 @@ import type { ResponsePayload } from '@r4/renderer'
 import { apiRequest, apiRequestBlob } from './api'
 import type {
   Assessment,
+  ChangePasswordPayload,
   FillEnterResult,
   Informant,
   InformantPayload,
@@ -11,6 +12,7 @@ import type {
   InviteValidateResult,
   ItemResponse,
   LoginResult,
+  MeProfile,
   OperationEventPayload,
   PageResult,
   RegisterPayload,
@@ -18,8 +20,14 @@ import type {
   SaveResponsesResult,
   ScaleDetail,
   ScaleSummary,
+  Site,
+  SiteOption,
+  SitePayload,
   Subject,
   SubjectPayload,
+  UnifiedMergeResult,
+  UnifiedScaleStats,
+  UnifiedStatsOverview,
   Visit,
   VisitPayload
 } from './types'
@@ -38,7 +46,61 @@ export const authApi = {
       method: 'POST',
       body: { username, password },
       auth: false
+    }),
+  me: () => apiRequest<MeProfile>('/api/v1/auth/me'),
+  changePassword: (payload: ChangePasswordPayload) =>
+    apiRequest<void>('/api/v1/auth/change-password', { method: 'POST', body: payload })
+}
+
+export const siteApi = {
+  options: () => apiRequest<SiteOption[]>('/api/v1/sites/options', { auth: false }),
+  list: () => apiRequest<Site[]>('/api/v1/sites'),
+  create: (payload: SitePayload) =>
+    apiRequest<Site>('/api/v1/sites', { method: 'POST', body: payload }),
+  updateStatus: (id: string, status: number) =>
+    apiRequest<Site>(`/api/v1/sites/${enc(id)}/status`, {
+      method: 'PATCH',
+      body: { status }
     })
+}
+
+type UnifiedScopeParams = {
+  scaleCode?: string
+  hospital?: string
+  dateFrom?: string
+  dateTo?: string
+}
+
+const unifiedQuery = (params: UnifiedScopeParams): string => {
+  const query = new URLSearchParams()
+  if (params.scaleCode && params.scaleCode.trim()) query.set('scaleCode', params.scaleCode.trim())
+  if (params.hospital && params.hospital.trim()) query.set('hospital', params.hospital.trim())
+  if (params.dateFrom) query.set('dateFrom', params.dateFrom)
+  if (params.dateTo) query.set('dateTo', params.dateTo)
+  const text = query.toString()
+  return text ? `?${text}` : ''
+}
+
+export const unifiedApi = {
+  exportCsv: (params: UnifiedScopeParams = {}) =>
+    apiRequestBlob(`/api/v1/unified-results/export${unifiedQuery(params)}`, { timeoutMs: 60000 }),
+  exportFieldsCsv: (scaleCode?: string) =>
+    apiRequestBlob(
+      `/api/v1/unified-results/export/fields${unifiedQuery({ scaleCode })}`
+    ),
+  importCsv: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return apiRequest<UnifiedMergeResult>('/api/v1/unified-results/import', {
+      method: 'POST',
+      body: form,
+      timeoutMs: 120000
+    })
+  },
+  overview: (params: Pick<UnifiedScopeParams, 'hospital' | 'dateFrom' | 'dateTo'> = {}) =>
+    apiRequest<UnifiedStatsOverview>(`/api/v1/unified-results/stats${unifiedQuery(params)}`),
+  scaleStats: (params: UnifiedScopeParams & { scaleCode: string }) =>
+    apiRequest<UnifiedScaleStats>(`/api/v1/unified-results/stats${unifiedQuery(params)}`)
 }
 
 export const scaleApi = {
