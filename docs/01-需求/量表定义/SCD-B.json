@@ -1,0 +1,863 @@
+{
+  "scaleCode": "SCD-B",
+  "name": "既往史",
+  "version": "1.0",
+  "status": "active",
+  "category": 1,
+  "batch": 2,
+  "itemCount": 51,
+  "filler": 4,
+  "sections": [
+    {
+      "code": "b",
+      "title": "B 既往史",
+      "instruction": "主问题答「否」时，其子题不显示。",
+      "items": [
+        {
+          "code": "SCD.B1",
+          "label": "是否有脑血管病史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B1.1",
+          "label": "患脑血管病年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B1 == 'Y'"
+        },
+        {
+          "code": "SCD.B1.2",
+          "label": "脑血管病属于哪种类型",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "多发脑梗死",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "关键部位梗死",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "腔隙性脑梗死、白质变性",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "脑出血",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "其他",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B1 == 'Y'"
+        },
+        {
+          "code": "SCD.B1.3",
+          "label": "脑血管病是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B1 == 'Y'"
+        },
+        {
+          "code": "SCD.B1.4",
+          "label": "脑血管病病情是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B1 == 'Y'"
+        },
+        {
+          "code": "SCD.B1.5",
+          "label": "脑血管病是否导致急性认知障碍",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B1 == 'Y'"
+        },
+        {
+          "code": "SCD.B2",
+          "label": "是否有高血压病史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B2.1",
+          "label": "患高血压年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B2 == 'Y'"
+        },
+        {
+          "code": "SCD.B2.2",
+          "label": "最高血压（收缩压/舒张压，mmHg）",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.B2 == 'Y'"
+        },
+        {
+          "code": "SCD.B2.3",
+          "label": "高血压是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B2 == 'Y'"
+        },
+        {
+          "code": "SCD.B2.4",
+          "label": "平素血压水平（收缩压/舒张压，mmHg）",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.B2 == 'Y'"
+        },
+        {
+          "code": "SCD.B2.5",
+          "label": "血压是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B2 == 'Y'"
+        },
+        {
+          "code": "SCD.B3",
+          "label": "是否有糖尿病病史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B3.1",
+          "label": "患糖尿病年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B3 == 'Y'"
+        },
+        {
+          "code": "SCD.B3.2",
+          "label": "是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B3 == 'Y'"
+        },
+        {
+          "code": "SCD.B3.3",
+          "label": "血糖是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B3 == 'Y'"
+        },
+        {
+          "code": "SCD.B4",
+          "label": "是否有冠心病病史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B4.1",
+          "label": "患冠心病年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B4 == 'Y'"
+        },
+        {
+          "code": "SCD.B4.2",
+          "label": "是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B4 == 'Y'"
+        },
+        {
+          "code": "SCD.B4.3",
+          "label": "冠心病病情是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B4 == 'Y'"
+        },
+        {
+          "code": "SCD.B4.4",
+          "label": "是否有心功能不全",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B4 == 'Y'"
+        },
+        {
+          "code": "SCD.B5",
+          "label": "是否有高脂血症史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B5.1",
+          "label": "患高脂血症年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B5 == 'Y'"
+        },
+        {
+          "code": "SCD.B5.2",
+          "label": "是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B5 == 'Y'"
+        },
+        {
+          "code": "SCD.B5.3",
+          "label": "高脂血症病情是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B5 == 'Y'"
+        },
+        {
+          "code": "SCD.B6",
+          "label": "是否有贫血病史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B6.1",
+          "label": "患贫血年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B6 == 'Y'"
+        },
+        {
+          "code": "SCD.B6.2",
+          "label": "是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B6 == 'Y'"
+        },
+        {
+          "code": "SCD.B6.3",
+          "label": "贫血病情是否稳定",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B6 == 'Y'"
+        },
+        {
+          "code": "SCD.B7",
+          "label": "是否有 CO 中毒史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B7.1",
+          "label": "患 CO 中毒年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B7 == 'Y'"
+        },
+        {
+          "code": "SCD.B7.2",
+          "label": "CO 中毒是否导致急性认知障碍",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B7 == 'Y'"
+        },
+        {
+          "code": "SCD.B7.3",
+          "label": "CO 中毒是否导致原有认知障碍加重",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B7 == 'Y'"
+        },
+        {
+          "code": "SCD.B8",
+          "label": "是否有手术全身麻醉史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B8.1",
+          "label": "曾经有一次手术全麻年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B8 == 'Y'"
+        },
+        {
+          "code": "SCD.B8.2",
+          "label": "手术全身麻醉是否导致急性认知障碍",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B8 == 'Y'"
+        },
+        {
+          "code": "SCD.B8.3",
+          "label": "麻醉是否导致原有认知障碍加重",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B8 == 'Y'"
+        },
+        {
+          "code": "SCD.B9",
+          "label": "是否有甲状腺功能异常史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B9.1",
+          "label": "诊断甲状腺功能异常年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B9 == 'Y'"
+        },
+        {
+          "code": "SCD.B9.2",
+          "label": "是否规律服药",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B9 == 'Y'"
+        },
+        {
+          "code": "SCD.B9.3",
+          "label": "该病是否导致急性认知功能障碍",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B9 == 'Y'"
+        },
+        {
+          "code": "SCD.B9.4",
+          "label": "该病是否导致原有认知障碍加重",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B9 == 'Y'"
+        },
+        {
+          "code": "SCD.B10",
+          "label": "是否有脑外伤史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B10.1",
+          "label": "患脑外伤年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.B10 == 'Y'"
+        },
+        {
+          "code": "SCD.B10.2",
+          "label": "脑外伤是否导致急性认知障碍",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B10 == 'Y'"
+        },
+        {
+          "code": "SCD.B10.3",
+          "label": "它是否导致原有认知障碍加重",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.B10 == 'Y'"
+        },
+        {
+          "code": "SCD.B11",
+          "label": "是否有痴呆家族史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B11.1",
+          "label": "一级亲属中患病人数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "人",
+          "showIf": "SCD.B11 == 'Y'"
+        },
+        {
+          "code": "SCD.B11.2",
+          "label": "二级亲属中患病人数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "人",
+          "showIf": "SCD.B11 == 'Y'"
+        },
+        {
+          "code": "SCD.B12",
+          "label": "有无支架/假牙等不能做 MRI 的情况",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "有",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.B13",
+          "label": "其他",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

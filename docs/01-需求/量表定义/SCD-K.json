@@ -1,0 +1,36 @@
+{
+  "scaleCode": "SCD-K",
+  "name": "随访",
+  "version": "1.0",
+  "status": "active",
+  "category": 7,
+  "batch": 2,
+  "itemCount": 2,
+  "filler": 3,
+  "sections": [
+    {
+      "code": "k",
+      "title": "K 随访",
+      "instruction": "填写预计随访日期与签字。",
+      "items": [
+        {
+          "code": "SCD.K1",
+          "label": "预计随访时间",
+          "type": "date",
+          "required": false
+        },
+        {
+          "code": "SCD.K2",
+          "label": "做量表者签字",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

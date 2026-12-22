@@ -1,0 +1,510 @@
+{
+  "scaleCode": "F9-HAMD",
+  "name": "汉密尔顿抑郁量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 3,
+  "batch": 2,
+  "itemCount": 17,
+  "scoreRange": {
+    "min": 0,
+    "max": 52
+  },
+  "filler": 3,
+  "sections": [
+    {
+      "code": "hamd",
+      "title": "汉密尔顿抑郁量表（HAMD，17 项）",
+      "instruction": "由经过培训的评定者询问并观察后评分。0=无，1=轻，2=中，3=重，4=极重。",
+      "items": [
+        {
+          "code": "HAMD.01",
+          "label": "忧郁情绪",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "问到才说",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "自发表达忧郁",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "表情音调中流露",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "言行极著",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.02",
+          "label": "有罪感",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "责备自己",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "反复思考自己过失",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "有罪恶妄想",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "威胁幻觉",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.03",
+          "label": "自杀",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "感生活没意义",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "常想与死相关的事",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "自杀念头",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "有严重自杀行为",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.04",
+          "label": "入睡困难",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有时有",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "每晚有",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.05",
+          "label": "睡眠不深",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "严重",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.06",
+          "label": "早醒",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "醒后能睡",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "醒后不能睡",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.07",
+          "label": "工作和兴趣",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "问到才说",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "自发表达兴趣减退",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "活动少，效率降",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "停止工作",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.08",
+          "label": "阻滞（缓慢）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "轻度缓慢",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "明显缓慢",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "交谈困难",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "木僵",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.09",
+          "label": "激越",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有点心神不定",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "明显心神不定",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "不能静坐",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "小动作多",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.10",
+          "label": "精神性焦虑",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "问到才说",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "自发表达",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "表情音调中流露",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "明显惊恐",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.11",
+          "label": "躯体性焦虑",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "轻度",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "中度",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "重度",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.12",
+          "label": "胃肠道症状",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "食欲减退",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要用消化药",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.13",
+          "label": "全身症状",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "疼痛或疲倦",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "症状明显",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.14",
+          "label": "性症状",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "性欲减退",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "症状明显",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.15",
+          "label": "疑病",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "过分关注身体",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "反复考虑健康问题",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "有疑病妄想",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "同时有幻觉",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMD.16",
+          "label": "体重减轻",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "可能有",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "肯定有",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "code": "HAMD.17",
+          "label": "自知力",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "承认有病",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "否认有病",
+              "score": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "17 项，各 0–4 分（部分 0–2），总分 = 各条目得分之和，范围 0–52。参考值：<7 正常；≥7 可能有抑郁；≥17 肯定有抑郁；≥24 严重抑郁。"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "scaleCode": "SCD-J",
+  "name": "诊断",
+  "version": "1.0",
+  "status": "active",
+  "category": 7,
+  "batch": 2,
+  "itemCount": 1,
+  "filler": 3,
+  "sections": [
+    {
+      "code": "j",
+      "title": "J 诊断",
+      "instruction": "由医生填写。",
+      "items": [
+        {
+          "code": "SCD.J1",
+          "label": "诊断",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "SCD",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "aMCI",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "AD",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "NC",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "svMCI",
+              "score": 0
+            },
+            {
+              "code": "6",
+              "label": "FTD",
+              "score": 0
+            },
+            {
+              "code": "7",
+              "label": "Depression",
+              "score": 0
+            },
+            {
+              "code": "8",
+              "label": "FAD",
+              "score": 0
+            },
+            {
+              "code": "9",
+              "label": "DLB",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "诊断单选，不评分。"
+  }
+}

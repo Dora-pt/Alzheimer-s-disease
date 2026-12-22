@@ -1,0 +1,620 @@
+{
+  "scaleCode": "H12-PSQI",
+  "name": "匹茨堡睡眠质量指数量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 6,
+  "batch": 2,
+  "itemCount": 24,
+  "scoreRange": {
+    "min": 0,
+    "max": 21
+  },
+  "filler": 4,
+  "sections": [
+    {
+      "code": "psqi",
+      "title": "匹茨堡睡眠质量指数量表（PSQI）",
+      "instruction": "以下问题仅与过去一个月的睡眠习惯有关。Q1–Q10 由受试者回答；Q10 的 a–e 由同床者或室友回答。",
+      "items": [
+        {
+          "code": "PSQI.01",
+          "label": "近 1 个月，晚上上床睡觉通常几点钟",
+          "type": "time",
+          "required": true
+        },
+        {
+          "code": "PSQI.02",
+          "label": "近 1 个月，从上床到入睡通常需要多少分钟",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 600,
+          "decimals": 0,
+          "unit": "分钟"
+        },
+        {
+          "code": "PSQI.03",
+          "label": "近 1 个月，通常早上几点起床",
+          "type": "time",
+          "required": true
+        },
+        {
+          "code": "PSQI.04",
+          "label": "近 1 个月，每夜通常实际睡眠小时数（不等于卧床时间）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 24,
+          "decimals": 1,
+          "unit": "小时"
+        },
+        {
+          "code": "PSQI.05A",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：入睡困难（30 分钟内不能入睡）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05B",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：夜间易醒或早醒",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05C",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：夜间去厕所",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05D",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：呼吸不畅",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05E",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：咳嗽或鼾声高",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05F",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：感觉冷",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05G",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：感觉热",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05H",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：做恶梦",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05I",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：疼痛不适",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.05J",
+          "label": "近 1 个月，因下列情况影响睡眠而烦恼：其它影响睡眠的事情（如有，请说明）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.06",
+          "label": "近 1 个月，总的来说您认为睡眠质量",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "很好",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "较好",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "较差",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "很差",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.07",
+          "label": "近 1 个月，您用药物催眠的情况（包括从医生处方或者在外面药店购买）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.08",
+          "label": "近 1 个月，您在开车、吃饭或参加社会活动时难以保持清醒状态吗",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.09",
+          "label": "近 1 个月，您做事情的精力不足吗",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "没有",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "偶尔有",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "有时有",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "经常有",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10",
+          "label": "您是否与人同睡一床（睡觉同伴，包括配偶等）或有室友",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "没有与人同睡一床或有室友",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "同伴或室友在另外房间",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "同伴在同一房间但不睡同床",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "同伴在同一床上",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10A",
+          "label": "（询问同床者/室友）在你睡觉时，有无大鼾声",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10B",
+          "label": "（询问同床者/室友）在你睡觉时，呼吸之间有没有长时间停顿",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10C",
+          "label": "（询问同床者/室友）在你睡觉时，你的腿是否有抽动或者有痉挛",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10D",
+          "label": "（询问同床者/室友）在你睡觉时是否出现不能辨认方向或混乱状态",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "PSQI.10E",
+          "label": "（询问同床者/室友）在你睡觉时你是否有其他睡不安宁的情况，请描述",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "小于 1 次/周",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "1–2 次/周",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "≥3 次/周",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "PSQI 由 7 个成分分构成（睡眠质量、入睡时间、睡眠时间、睡眠效率、睡眠障碍、催眠药物、日间功能障碍），各 0–3 分，总分 0–21；睡眠效率 = 实际睡眠时间 ÷ 在床时间 × 100%。成分分与总分由评定者按纸面规则计算，一期只保存原始作答，不计分。"
+  }
+}

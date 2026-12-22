@@ -1,0 +1,352 @@
+{
+  "scaleCode": "SCD-I",
+  "name": "生物标记物",
+  "version": "1.0",
+  "status": "active",
+  "category": 7,
+  "batch": 2,
+  "itemCount": 19,
+  "filler": 3,
+  "sections": [
+    {
+      "code": "i",
+      "title": "I 生物标记物",
+      "instruction": "按检查结果填写；答「否」时其子题不显示。",
+      "items": [
+        {
+          "code": "SCD.I1",
+          "label": "是否做了临床序列磁共振",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I1.1",
+          "label": "海马是否有萎缩",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.1.2",
+          "label": "海马萎缩程度",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "轻度",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "中度",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "重度",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1.1 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.1.3",
+          "label": "海马萎缩是哪一侧严重",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "左",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "右",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "大致相同",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1.1 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.2.2",
+          "label": "额颞叶是否有萎缩",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.2.2.1",
+          "label": "额颞叶萎缩是否为非对称性萎缩",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1.2.2 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.2.2.2",
+          "label": "是否为阶梯性萎缩",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1.2.2 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.2.3",
+          "label": "是否存在其他部位的萎缩",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I1 == 'Y'"
+        },
+        {
+          "code": "SCD.I1.2.3.1",
+          "label": "如果是，请指出部位",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.I1.2.3 == 'Y'"
+        },
+        {
+          "code": "SCD.I2",
+          "label": "是否行 Aβ-PET 检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I2.1",
+          "label": "Aβ-PET 是否有异常",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I2 == 'Y'"
+        },
+        {
+          "code": "SCD.I3",
+          "label": "是否行 tau-PET 检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I3.1",
+          "label": "tau-PET 检查是否异常",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.I3 == 'Y'"
+        },
+        {
+          "code": "SCD.I4",
+          "label": "是否行脑脊液 Aβ 与 Tau 检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I5",
+          "label": "是否行 AD 相关的尿检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I6",
+          "label": "是否行 AD 的风险基因 APOE ε4 检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I6.1",
+          "label": "如果知道了结果（填具体的数值）",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.I6 == 'Y'"
+        },
+        {
+          "code": "SCD.I7",
+          "label": "是否做了血浆 AD 标记物检查",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.I7.1",
+          "label": "如果知道了结果",
+          "type": "text",
+          "required": false,
+          "showIf": "SCD.I7 == 'Y'"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

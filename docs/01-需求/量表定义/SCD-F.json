@@ -1,0 +1,48 @@
+{
+  "scaleCode": "SCD-F",
+  "name": "现病史",
+  "version": "1.0",
+  "status": "active",
+  "category": 1,
+  "batch": 2,
+  "itemCount": 4,
+  "filler": 3,
+  "sections": [
+    {
+      "code": "f",
+      "title": "F 现病史",
+      "instruction": "概述主诉和现病史。",
+      "items": [
+        {
+          "code": "SCD.F1",
+          "label": "主诉",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "SCD.F2",
+          "label": "现病史",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "SCD.F3",
+          "label": "认知障碍（请举例描述认知障碍的表现）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "SCD.F4",
+          "label": "痴呆的精神行为症状（BPSD）",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

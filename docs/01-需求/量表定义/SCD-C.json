@@ -1,0 +1,417 @@
+{
+  "scaleCode": "SCD-C",
+  "name": "个人史",
+  "version": "1.0",
+  "status": "active",
+  "category": 1,
+  "batch": 2,
+  "itemCount": 21,
+  "filler": 1,
+  "sections": [
+    {
+      "code": "c",
+      "title": "C 个人史",
+      "instruction": "主问题答「否」时，其子题不显示。",
+      "items": [
+        {
+          "code": "SCD.C1",
+          "label": "是否有吸烟史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C1.1",
+          "label": "吸烟年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.C1 == 'Y'"
+        },
+        {
+          "code": "SCD.C1.2",
+          "label": "吸烟量（支/天）",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "支/d",
+          "showIf": "SCD.C1 == 'Y'"
+        },
+        {
+          "code": "SCD.C1.3",
+          "label": "是否已经戒烟",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C1 == 'Y'"
+        },
+        {
+          "code": "SCD.C1.4",
+          "label": "已戒烟年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.C1.3 == 'Y'"
+        },
+        {
+          "code": "SCD.C2",
+          "label": "是否有饮酒史",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C2.1A",
+          "label": "红酒每日饮酒量",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "两",
+          "showIf": "SCD.C2 == 'Y'"
+        },
+        {
+          "code": "SCD.C2.1B",
+          "label": "白酒每日饮酒量",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "两",
+          "showIf": "SCD.C2 == 'Y'"
+        },
+        {
+          "code": "SCD.C2.1C",
+          "label": "啤酒每日饮酒量",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "瓶",
+          "showIf": "SCD.C2 == 'Y'"
+        },
+        {
+          "code": "SCD.C2.2",
+          "label": "饮酒年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.C2 == 'Y'"
+        },
+        {
+          "code": "SCD.C2.3",
+          "label": "是否已经戒酒",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C2 == 'Y'"
+        },
+        {
+          "code": "SCD.C2.3.1",
+          "label": "已戒酒年数",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "unit": "年",
+          "showIf": "SCD.C2.3 == 'Y'"
+        },
+        {
+          "code": "SCD.C3.1",
+          "label": "平时的饮食偏向",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "素食",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "肉食",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "普通饮食",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C3.2",
+          "label": "平时是否饮酒",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C3.2.1",
+          "label": "频率（饮酒）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "每天",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "每周多次",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "每周一次",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "从不",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C3.2 == 'Y'"
+        },
+        {
+          "code": "SCD.C3.3",
+          "label": "平时是否喝茶",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C3.3.1",
+          "label": "频率（喝茶）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "每天",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "每周多次",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "每周一次",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "从不",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C3.3 == 'Y'"
+        },
+        {
+          "code": "SCD.C3.4",
+          "label": "平时是否喝咖啡",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C3.4.1",
+          "label": "频率（喝咖啡）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "每天",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "每周多次",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "每周一次",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "从不",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C3.4 == 'Y'"
+        },
+        {
+          "code": "SCD.C3.5",
+          "label": "平时是否吃鱼",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.C3.5.1",
+          "label": "频率（吃鱼）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "1",
+              "label": "每天",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "每周多次",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "每周一次",
+              "score": 0
+            },
+            {
+              "code": "4",
+              "label": "很少",
+              "score": 0
+            },
+            {
+              "code": "5",
+              "label": "从不",
+              "score": 0
+            }
+          ],
+          "showIf": "SCD.C3.5 == 'Y'"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

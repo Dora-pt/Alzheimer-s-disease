@@ -1,0 +1,491 @@
+{
+  "scaleCode": "F10-HAMA",
+  "name": "汉密尔顿焦虑量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 3,
+  "batch": 2,
+  "itemCount": 14,
+  "scoreRange": {
+    "min": 0,
+    "max": 56
+  },
+  "filler": 3,
+  "sections": [
+    {
+      "code": "hama",
+      "title": "汉密尔顿焦虑量表（HAMA，14 项）",
+      "instruction": "由经过培训的评定者询问并观察后评分。0=无，1=症状轻微，2=有肯定症状但不影响生活与活动，3=症状重需加处理，4=症状极重严重影响生活。",
+      "items": [
+        {
+          "code": "HAMA.01",
+          "label": "焦虑心境：担心、担忧，感到有最坏的事要发生，容易激惹",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.02",
+          "label": "紧张：紧张感、易疲劳、不能放松，情绪反应，易哭、颤抖、感到不安",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.03",
+          "label": "害怕：害怕黑暗、陌生人、一人独处、动物、乘车或旅行及人多的场合",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.04",
+          "label": "失眠：难以入睡、易醒、睡得不深、多梦、夜惊、醒后疲劳感",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.05",
+          "label": "认知功能：记忆、注意障碍，注意力不能集中、记忆力差",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.06",
+          "label": "抑郁心境：丧失兴趣、对以往爱好缺乏快感，抑郁、早醒、昼重夜轻",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.07",
+          "label": "躯体性焦虑（肌肉系统）：肌肉酸痛、活动不灵活、肌肉抽动、牙齿打颤、声音发颤",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.08",
+          "label": "躯体性焦虑（感觉系统）：视物模糊、发冷发热、软弱无力感、浑身刺痛",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.09",
+          "label": "心血管系统症状：心动过速、心悸、胸痛、血管跳动感、昏倒感、心搏脱漏",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.10",
+          "label": "呼吸系统症状：胸闷、窒息感、叹息、呼吸困难",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.11",
+          "label": "胃肠道症状：吞咽困难、嗳气、消化不良（进食后腹痛、恶心、胃部饱感）、肠动感、肠鸣、腹泻、体重减轻、便秘",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.12",
+          "label": "生殖泌尿系统症状：尿意频数、尿急、停经、性冷淡、早泄、阳痿",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.13",
+          "label": "植物神经系统症状：口干、潮红、苍白、易出汗、起鸡皮疙瘩、紧张性头痛、毛发竖起",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "code": "HAMA.14",
+          "label": "会谈时行为表现：（1）紧张、不能松弛、忐忑不安、咬手指、紧紧握拳、摸弄手帕、面肌抽动、不宁顿足、手发抖、皱眉、表情僵硬、肌张力高、叹气样呼吸、面色苍白。（2）生理表现：吞咽、呃逆、安静时心率快、呼吸 20 次/分以上、腱反射亢进、震颤、瞳孔放大、眼睑跳动、易出汗、眼球突出",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "无",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "症状轻微",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "有肯定症状但不影响生活与活动",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "症状重需加处理",
+              "score": 3
+            },
+            {
+              "code": "4",
+              "label": "症状极重严重影响生活",
+              "score": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "14 项，各 0–4 分，总分 = 各条目得分之和，范围 0–56。参考值：≥29 可能严重焦虑；≥21 明显焦虑；≥14 肯定有焦虑；>7 可能有焦虑；<7 没有焦虑症状。"
+  }
+}

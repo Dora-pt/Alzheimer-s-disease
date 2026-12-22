@@ -1,0 +1,359 @@
+{
+  "scaleCode": "H9-FAQ",
+  "name": "功能活动问卷",
+  "version": "1.0",
+  "status": "active",
+  "category": 4,
+  "batch": 2,
+  "itemCount": 10,
+  "scoreRange": {
+    "min": 0,
+    "max": 30
+  },
+  "filler": 2,
+  "sections": [
+    {
+      "code": "faq",
+      "title": "功能活动问卷（FAQ）",
+      "instruction": "须知情者和被试完成。知情者是否在现场（1 是，2 否）；知情者与患者的关系（1 老伴，2 子女，3 …）按纸质表记录。",
+      "items": [
+        {
+          "code": "FAQ.01",
+          "label": "使用电话或手机",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.02",
+          "label": "整理家庭物品井井有条、不凌乱",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.03",
+          "label": "自行购物（如购买衣服、食品及家庭用品）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.04",
+          "label": "参加需技巧性的游戏或活动（如：打扑克、下棋、打麻将、绘画、摄影、集邮、书法、木工）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.05",
+          "label": "使用各种电器（如电视、空调、微波炉、电饭煲）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.06",
+          "label": "准备和烧一顿饭菜（包括加工蔬菜、使用炉子、调味品用量恰当）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.07",
+          "label": "关心和了解新鲜事物（国家大事或邻居中发生的重要事情）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.08",
+          "label": "持续一小时以上注意力集中地看电视或小说，或收听收音机并能理解、评论或讨论其内容",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.09",
+          "label": "记得重要的时间点（如领退休金日期、按时服药、领送幼儿等）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "FAQ.10",
+          "label": "独自外出活动或走亲访友（指较远距离、如相当于三站公共车辆的距离）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "没有任何困难，能独立完成，不需他人帮助",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "有些困难，需要他人指导或监督",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "需要帮助才能完成，部分依赖",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "本人无法完成，或完全由他人代替完成",
+              "score": 3
+            },
+            {
+              "code": "NA",
+              "label": "该项目不适合，或老人从来不做",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "总分 = 10 个条目得分之和（NA 选项记 0 分，相当于不计入），范围 0–30，分数越高功能越差。"
+  }
+}

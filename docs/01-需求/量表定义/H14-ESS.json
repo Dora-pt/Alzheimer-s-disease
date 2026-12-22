@@ -1,0 +1,253 @@
+{
+  "scaleCode": "H14-ESS",
+  "name": "爱泼沃斯嗜睡量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 6,
+  "batch": 2,
+  "itemCount": 8,
+  "scoreRange": {
+    "min": 0,
+    "max": 24
+  },
+  "filler": 1,
+  "sections": [
+    {
+      "code": "ess",
+      "title": "爱泼沃斯嗜睡量表（ESS）",
+      "instruction": "在下列情况下你打瞌睡或睡着的可能性有多大？0=不会打瞌睡，1=可能性很小，2=可能性中等，3=很可能打瞌睡。",
+      "items": [
+        {
+          "code": "ESS.01",
+          "label": "坐着阅读书刊时",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.02",
+          "label": "看电视时",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.03",
+          "label": "在沉闷公共场所坐着不动时（如剧场、开会）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.04",
+          "label": "连续乘坐汽车 1 小时无间断",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.05",
+          "label": "条件允许情况下，下午躺下休息时",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.06",
+          "label": "坐着与人谈话时",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.07",
+          "label": "未饮酒午餐后安静地坐着",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "code": "ESS.08",
+          "label": "遇到堵车，在停车的几分钟里",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "0",
+              "label": "不会打瞌睡",
+              "score": 0
+            },
+            {
+              "code": "1",
+              "label": "打瞌睡的可能性很小",
+              "score": 1
+            },
+            {
+              "code": "2",
+              "label": "打瞌睡的可能性中等",
+              "score": 2
+            },
+            {
+              "code": "3",
+              "label": "很可能打瞌睡",
+              "score": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "8 个场景各 0–3 分，总分 = 各条目得分之和，范围 0–24；界值另行确认。"
+  }
+}

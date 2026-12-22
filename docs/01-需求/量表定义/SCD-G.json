@@ -1,0 +1,162 @@
+{
+  "scaleCode": "SCD-G",
+  "name": "化验检查",
+  "version": "1.0",
+  "status": "active",
+  "category": 1,
+  "batch": 2,
+  "itemCount": 6,
+  "filler": 3,
+  "sections": [
+    {
+      "code": "g",
+      "title": "G 化验检查（近 1 年内）",
+      "instruction": "按最近 1 年内的检查结果选择。",
+      "items": [
+        {
+          "code": "SCD.G1",
+          "label": "梅毒抗体是否阳性",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.G2",
+          "label": "同型半胱氨酸是否异常",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.G3",
+          "label": "是否有叶酸缺乏",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.G4",
+          "label": "血清维生素 B12 降低",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.G5",
+          "label": "甲状腺激素是否异常",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "SCD.G6",
+          "label": "血红蛋白是否低下",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "是",
+              "score": 0
+            },
+            {
+              "code": "2",
+              "label": "否",
+              "score": 0
+            },
+            {
+              "code": "3",
+              "label": "未查",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "资料节，不评分。"
+  }
+}

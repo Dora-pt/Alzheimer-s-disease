@@ -1,0 +1,632 @@
+{
+  "scaleCode": "H15-MOCA",
+  "name": "蒙特利尔认知评估基础量表中文版（MoCA-B）",
+  "version": "1.0",
+  "status": "active",
+  "category": 2,
+  "batch": 2,
+  "itemCount": 35,
+  "scoreRange": {
+    "min": 0,
+    "max": 30
+  },
+  "filler": 3,
+  "sections": [
+    {
+      "code": "exec",
+      "title": "执行功能（连线）",
+      "instruction": "请受试者按从数字到点并逐渐升高的顺序画一条连线：数字 1 → 一点方框 → 数字 2 → 两点方框 → 数字 3 → …→ 六点方框结束。完全按顺序完成得 1 分；未按顺序或出现任何错误得 0 分。开始时间记入 §施测时间。",
+      "items": [
+        {
+          "code": "MOCA.EXEC.1",
+          "label": "执行功能·连线是否正确",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "ir",
+      "title": "即刻回忆",
+      "instruction": "检查者念 5 个词（每秒 1 个），请受试者回忆；5 个词读完一遍后，再由检查者念一遍并回忆第二次。本项不计分。",
+      "items": [
+        {
+          "code": "MOCA.IR.01",
+          "label": "即刻回忆·桃花",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            {
+              "code": "T1",
+              "label": "第一次回忆正确",
+              "score": 0
+            },
+            {
+              "code": "T2",
+              "label": "第二次回忆正确",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.IR.02",
+          "label": "即刻回忆·萝卜",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            {
+              "code": "T1",
+              "label": "第一次回忆正确",
+              "score": 0
+            },
+            {
+              "code": "T2",
+              "label": "第二次回忆正确",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.IR.03",
+          "label": "即刻回忆·沙发",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            {
+              "code": "T1",
+              "label": "第一次回忆正确",
+              "score": 0
+            },
+            {
+              "code": "T2",
+              "label": "第二次回忆正确",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.IR.04",
+          "label": "即刻回忆·蓝色",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            {
+              "code": "T1",
+              "label": "第一次回忆正确",
+              "score": 0
+            },
+            {
+              "code": "T2",
+              "label": "第二次回忆正确",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.IR.05",
+          "label": "即刻回忆·筷子",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            {
+              "code": "T1",
+              "label": "第一次回忆正确",
+              "score": 0
+            },
+            {
+              "code": "T2",
+              "label": "第二次回忆正确",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "vf",
+      "title": "流畅性",
+      "instruction": "在 1 分钟内尽可能多地说出水果的名字；检查者记录并分段计数。评分：N≥13 得 2 分；N=8–12 得 1 分；N≤7 得 0 分。",
+      "items": [
+        {
+          "code": "MOCA.VF.B1",
+          "label": "流畅性·1–15 秒说出的水果名称数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "MOCA.VF.B2",
+          "label": "流畅性·16–30 秒说出的水果名称数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "MOCA.VF.B3",
+          "label": "流畅性·31–45 秒说出的水果名称数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "MOCA.VF.B4",
+          "label": "流畅性·46–60 秒说出的水果名称数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "MOCA.VF.N",
+          "label": "流畅性·1 分钟内说出的水果名称总数 N（四段之和）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 99,
+          "decimals": 0,
+          "unit": "个"
+        }
+      ]
+    },
+    {
+      "code": "ori",
+      "title": "定向",
+      "instruction": "依次询问时间、星期、月份、年份、地点、城市，每答对一项得 1 分。时间在 ±2 小时内均为正确。",
+      "items": [
+        {
+          "code": "MOCA.OR.1",
+          "label": "定向·时间（±2 小时）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.OR.2",
+          "label": "定向·星期几",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.OR.3",
+          "label": "定向·月份",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.OR.4",
+          "label": "定向·年份",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.OR.5",
+          "label": "定向·地点",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.OR.6",
+          "label": "定向·城市",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "calc",
+      "title": "计算",
+      "instruction": "用 1 元、5 元、10 元面值，购买 13 元物品，请受试者说出 3 种不需找零的付款方式。说出 3 种正确付款方式得 3 分，2 种得 2 分，1 种得 1 分，未说出得 0 分。",
+      "items": [
+        {
+          "code": "MOCA.CALC.N",
+          "label": "计算·说出的正确付款方式种数（0–3）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 3,
+          "decimals": 0,
+          "unit": "种"
+        }
+      ]
+    },
+    {
+      "code": "abs",
+      "title": "抽象",
+      "instruction": "询问每组词语属于什么类别，答对一组得 1 分（练习：香蕉 - 桔子 = 水果）。",
+      "items": [
+        {
+          "code": "MOCA.ABS.1",
+          "label": "抽象·火车 - 轮船",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.ABS.2",
+          "label": "抽象·锣鼓 - 笛子",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.ABS.3",
+          "label": "抽象·北方 - 南方",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "dr",
+      "title": "延迟回忆",
+      "instruction": "请受试者回忆刚才念过的 5 个词。未经提示自由回忆正确每个得 1 分；线索提示（分类提示、多选提示）不计分。",
+      "items": [
+        {
+          "code": "MOCA.DR.01",
+          "label": "延迟回忆·桃花（未经提示自由回忆正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.DR.02",
+          "label": "延迟回忆·萝卜（未经提示自由回忆正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.DR.03",
+          "label": "延迟回忆·沙发（未经提示自由回忆正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.DR.04",
+          "label": "延迟回忆·蓝色（未经提示自由回忆正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.DR.05",
+          "label": "延迟回忆·筷子（未经提示自由回忆正确）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "vs",
+      "title": "视知觉",
+      "instruction": "出示 MoCA-B 模板（重叠图，附录），请受试者在 1 分钟内尽可能找出重叠的物品（共 10 件：剪刀、T恤、香蕉、台灯、蜡烛、手表、杯子、叶子、钥匙、勺子）。评分：找出 9–10 件得 3 分，6–8 件得 2 分，4–5 件得 1 分，0–3 件得 0 分。",
+      "items": [
+        {
+          "code": "MOCA.VS.N",
+          "label": "视知觉·找出的物品数 N（0–10）",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10,
+          "decimals": 0,
+          "unit": "件"
+        }
+      ]
+    },
+    {
+      "code": "nam",
+      "title": "命名",
+      "instruction": "出示 MoCA-B 模板的 4 张动物图（自左向右、自上向下），每答对 1 个得 1 分：斑马（说马、驴不得分）、孔雀（说鸟不得分）、老虎（猎豹、美洲虎、黑虎不得分）、蝴蝶（说昆虫不得分）。",
+      "items": [
+        {
+          "code": "MOCA.NAM.1",
+          "label": "命名·斑马",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.NAM.2",
+          "label": "命名·孔雀",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.NAM.3",
+          "label": "命名·老虎",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "MOCA.NAM.4",
+          "label": "命名·蝴蝶",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "1",
+              "label": "正确",
+              "score": 1
+            },
+            {
+              "code": "0",
+              "label": "错误",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "att",
+      "title": "注意（数字朗读）",
+      "instruction": "第一行：请受试者朗读圆形中的数字，正方形和三角形中的数字不读（见模板）。错误数 0–1 得 1 分，≥2 得 0 分。第二行：朗读圆形和正方形中的数字，三角形不读。错误数 ≤2 得 2 分，3 个得 1 分，≥4 个得 0 分。",
+      "items": [
+        {
+          "code": "MOCA.ATT.1",
+          "label": "注意·第一行（圆形数字）朗读错误个数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 20,
+          "decimals": 0,
+          "unit": "个"
+        },
+        {
+          "code": "MOCA.ATT.2",
+          "label": "注意·第二行（圆形和正方形数字）朗读错误个数",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 30,
+          "decimals": 0,
+          "unit": "个"
+        }
+      ]
+    },
+    {
+      "code": "time",
+      "title": "施测时间",
+      "instruction": "记录本量表施测的开始与结束时间。",
+      "items": [
+        {
+          "code": "MOCA.TIME.START",
+          "label": "开始时间",
+          "type": "time",
+          "required": false
+        },
+        {
+          "code": "MOCA.TIME.END",
+          "label": "结束时间",
+          "type": "time",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "none",
+    "norms": [],
+    "description": "满分 30。执行功能 0–1（连线正确得 1）；流畅性 0–2（N≥13 得 2，8–12 得 1，≤7 得 0）；定向 0–6（每项 1）；计算 0–3（3 种付款方式得 3 分，2 种 2 分，1 种 1 分）；抽象 0–3（每组 1）；延迟回忆 0–5（自由回忆每词 1，提示不计分）；视知觉 0–3（9–10 件 3 分，6–8 件 2 分，4–5 件 1 分，0–3 件 0 分）；命名 0–4（每个 1）；注意 0–3（第一行错误 0–1 得 1；第二行错误 ≤2 得 2，3 个得 1，≥4 得 0）。即刻回忆、流畅性分段、施测时间不计分。界值参考：≤19（文盲/小学）、≤22（中学）、≤24（大学）为异常。分项阈值换算属算分形式 C（合成派生），需二期规则引擎；一期只保存原始作答，不计分、不显示界值。"
+  }
+}

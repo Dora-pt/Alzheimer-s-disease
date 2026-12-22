@@ -1,0 +1,263 @@
+{
+  "scaleCode": "H13-RBDSQ",
+  "name": "快速眼动睡眠期行为障碍量表",
+  "version": "1.0",
+  "status": "active",
+  "category": 6,
+  "batch": 2,
+  "itemCount": 13,
+  "scoreRange": {
+    "min": 0,
+    "max": 13
+  },
+  "filler": 4,
+  "sections": [
+    {
+      "code": "rbdsq",
+      "title": "快速眼动睡眠期行为障碍量表（RBDSQ）",
+      "instruction": "",
+      "items": [
+        {
+          "code": "RBDSQ.01",
+          "label": "我有时做很生动的梦",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.02",
+          "label": "我梦里常出现带攻击或暴力行为",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.03",
+          "label": "我睡着后所做的动作大部分与我的梦境一致",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.04",
+          "label": "我知道睡着时我的手或脚会动",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.05",
+          "label": "我睡着时曾发生或几乎要发生自己受伤或伤及床伴的事",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.06.1",
+          "label": "我睡着时发生过或现在存在下列情况：说梦话、大声哭喊、咒骂、大笑",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.06.2",
+          "label": "我睡着时发生过或现在存在下列情况：突发肢体大动作，如“打斗”",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.06.3",
+          "label": "我睡着时发生过或现在存在下列情况：睡觉时没必要的手势、复杂动作，如挥手、敬礼、拍蚊子、手伸出床外",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.06.4",
+          "label": "我睡着时发生过或现在存在下列情况：东西掉下床，如床头灯、书本、眼镜等",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.07",
+          "label": "我曾被睡觉后做出的动作惊醒",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.08",
+          "label": "醒后梦的大部分内容我记得很清楚",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.09",
+          "label": "我的睡眠常受上述情况影响",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "code": "RBDSQ.10",
+          "label": "我曾患或正患神经系统疾病（如脑卒中，脑外伤后帕金森综合征，不安腿综合征，发作性睡病，抑郁，癫痫，脑炎等）",
+          "type": "radio",
+          "required": true,
+          "options": [
+            {
+              "code": "Y",
+              "label": "是",
+              "score": 1
+            },
+            {
+              "code": "N",
+              "label": "否",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "sum",
+    "items": "*",
+    "norms": [],
+    "description": "回答“是”记 1 分、“否”记 0 分，总分 = 13 个条目得分之和，范围 0–13；界值另行确认。"
+  }
+}
