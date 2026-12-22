@@ -325,14 +325,26 @@
                 </label>
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
-                  <div v-if="inviteScales.length" class="scale-checks">
-                    <label v-for="scale in inviteScales" :key="scale.scaleCode" class="scale-check">
+                  <p v-if="scales.length" class="panel-hint">
+                    已按填写者类型默认勾选匹配量表（高亮项），可手动勾选或取消其他量表；评估者施测与混合多人量表通常由评估者端录入。
+                  </p>
+                  <div v-if="scales.length" class="scale-checks">
+                    <label
+                      v-for="scale in scales"
+                      :key="scale.scaleCode"
+                      class="scale-check"
+                      :class="{ 'is-default': isDefaultInviteScale(scale) }"
+                    >
                       <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
-                      <span>{{ scale.scaleName }} <em>{{ scale.scaleCode }}</em></span>
+                      <span>
+                        {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
+                        <em class="filler-tag">{{ FILLER_ROLE_LABELS[scale.filler ?? 3] ?? '评估者施测' }}</em>
+                      </span>
                     </label>
                   </div>
-                  <p v-else class="panel-hint">
-                    暂无{{ FILLER_TYPE_LABELS[inviteForm.fillerType] ?? '' }}填写量表；评估者施测与混合多人量表只能在评估者端录入。
+                  <p v-else class="panel-hint">暂无量表定义。</p>
+                  <p v-if="scales.length && !hasDefaultInviteScale" class="panel-hint">
+                    当前量表库暂无{{ FILLER_TYPE_LABELS[inviteForm.fillerType] ?? '' }}默认量表，可手动勾选需要其填写的量表。
                   </p>
                 </div>
               </div>
@@ -554,10 +566,16 @@ const assessmentScoreText = (item: Assessment): string => {
 const assessmentFilledByText = (item: Assessment): string =>
   FILLED_BY_ROLE_LABELS[item.filledByRole ?? 3] ?? '评估者录入'
 
-/** 邀请码只能发受试者自评（1）或知情者填写（2）量表，且需与填写者类型一致。 */
-const inviteScales = computed(() =>
-  scales.value.filter((scale) => (scale.filler ?? 3) === inviteForm.fillerType)
-)
+/** 邀请码页面展示全部量表；与填写者类型一致的表默认勾选，其余可手动勾选/取消。 */
+const isDefaultInviteScale = (scale: ScaleSummary): boolean =>
+  (scale.filler ?? 3) === inviteForm.fillerType
+
+const hasDefaultInviteScale = computed(() => scales.value.some(isDefaultInviteScale))
+
+const defaultInviteCodes = (fillerType: number): string[] =>
+  scales.value
+    .filter((scale) => (scale.filler ?? 3) === fillerType)
+    .map((scale) => scale.scaleCode)
 
 const loadAssessments = async () => {
   const visitId = selectedVisitId.value
@@ -603,6 +621,9 @@ const loadAll = async () => {
     visits.value = v
     informants.value = inf
     scales.value = sc
+    if (!inviteForm.allowed.length) {
+      inviteForm.allowed = defaultInviteCodes(inviteForm.fillerType)
+    }
     if (!selectedVisitId.value || !v.some((visit) => visit.id === selectedVisitId.value)) {
       selectedVisitId.value = v.length ? v[v.length - 1].id : ''
     }
@@ -780,8 +801,8 @@ const copiedKey = ref('')
 const revokingId = ref('')
 watch(
   () => inviteForm.fillerType,
-  () => {
-    inviteForm.allowed = []
+  (fillerType) => {
+    inviteForm.allowed = defaultInviteCodes(fillerType)
     inviteError.value = ''
   }
 )
@@ -1220,6 +1241,20 @@ const inviteBadgeClass = (status: number): string => {
   color: var(--ink-400);
   font-style: normal;
   font-size: 11.5px;
+}
+
+.scale-check.is-default {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+
+.scale-check .filler-tag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #eef6f4;
+  color: var(--brand-800);
+  font-size: 11px;
 }
 
 .created-invite {

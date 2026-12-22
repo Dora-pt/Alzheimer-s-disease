@@ -8,6 +8,10 @@
       <strong>量表已提交</strong>
       <span>提交后量表已锁定，不可再修改。</span>
     </div>
+    <div v-else-if="props.answersLocked" class="alert alert-info banner" role="status">
+      <strong>受邀者作答不可改写</strong>
+      <span>作答归填写者所有，评估者只能核对内容后点击「提交量表」确认，确认后系统锁定并自动计分。</span>
+    </div>
 
     <div v-if="!online || saveState === 'offline'" class="alert alert-amber banner" role="status">
       <strong>连接中断，已本地暂存草稿</strong>
@@ -91,7 +95,7 @@
       </div>
       <div class="bar-right">
         <button
-          v-if="!isReadonly"
+          v-if="!isReadonly && !props.answersLocked"
           type="button"
           class="btn btn-secondary"
           :disabled="!canSaveNow"
@@ -116,7 +120,7 @@
       :model-value="answers"
       :is-item-visible="isVisible"
       :font-size="fontSize"
-      :readonly="isReadonly"
+      :readonly="scaleReadonly"
       kicker="量表作答"
       :subtitle="`${props.subjectName} · ${props.visitLabel}`"
       @update:model-value="onAnswersUpdate"
@@ -189,8 +193,9 @@ const props = withDefaults(
     filledByRole?: number
     readonly?: boolean
     readonlyReason?: string
+    answersLocked?: boolean
   }>(),
-  { filledByRole: undefined, readonly: false, readonlyReason: '' }
+  { filledByRole: undefined, readonly: false, readonlyReason: '', answersLocked: false }
 )
 
 const emit = defineEmits<{
@@ -251,6 +256,7 @@ const {
 })
 
 const isReadonly = computed(() => props.readonly || lockedAfterSave.value)
+const scaleReadonly = computed(() => isReadonly.value || props.answersLocked)
 const fontSize = ref<'normal' | 'large'>('normal')
 const validationIssues = ref<AnswerIssue[]>([])
 const submitMessage = ref('')

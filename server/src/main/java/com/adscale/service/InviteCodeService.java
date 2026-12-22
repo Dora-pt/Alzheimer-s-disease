@@ -70,22 +70,10 @@ public class InviteCodeService {
             if (section == null || section.isBlank()) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
             }
-            Scale scale;
             try {
-                scale = scaleService.resolve(section, null);
+                scaleService.resolve(section, null);
             } catch (BusinessException e) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "量表不存在：" + section);
-            }
-            // 填写分类：仅受试者自评（1）/知情者填写（2）量表可经邀请码填写，
-            // 且须与邀请码填写者类型一致；评估者施测（3）与混合多人（4）量表只能评估者端录入。
-            int filler = scaleService.fillerOf(scale);
-            if (filler != 1 && filler != 2) {
-                throw BusinessException.badRequest("VALIDATION_FAILED",
-                        "量表《" + scale.getScaleName() + "》为评估者施测或混合填写，不能生成邀请码");
-            }
-            if (filler != req.fillerType()) {
-                throw BusinessException.badRequest("VALIDATION_FAILED",
-                        "量表《" + scale.getScaleName() + "》的填写者与邀请码类型不一致");
             }
         }
         InviteCode ic = new InviteCode();
@@ -138,9 +126,30 @@ public class InviteCodeService {
                 "subjectName", s.getName(),
                 "subjectNoMasked", SubjectService.mask(s.getSubjectNo()),
                 "allowedSections", parseJson(ic.getAllowedSections()),
+                "submittedSections", submittedSections(ic),
                 "fillerType", ic.getFillerType(),
                 "expiresAt", ic.getExpiresAt(),
                 "valid", true);
+    }
+
+    /** 已提交（待评估者确认或已完成）的量表编码，用于填写端区分剩余量表。 */
+    private List<String> submittedSections(InviteCode ic) {
+        List<String> submitted = new java.util.ArrayList<>();
+        for (String section : parseJsonList(ic.getAllowedSections())) {
+            Scale scale;
+            try {
+                scale = scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                continue;
+            }
+            Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                    .eq(Assessment::getVisitId, ic.getVisitId())
+                    .eq(Assessment::getScaleId, scale.getId()));
+            if (existing != null && existing.getStatus() != null && existing.getStatus() >= 1) {
+                submitted.add(section);
+            }
+        }
+        return submitted;
     }
 
     @Transactional
@@ -213,7 +222,24 @@ public class InviteCodeService {
         if (updated == 0) {
             throw BusinessException.versionConflict(latestVersion(assessmentId));
         }
-        ic.setStatus(2); // 已提交，码失效
+        // 一个邀请码可授权多张量表：仍有未提交量表时保持「使用中」，
+        // 全部提交后再置「已提交」使码失效。
+        List<String> remaining = new java.util.ArrayList<>();
+        for (String section : parseJsonList(ic.getAllowedSections())) {
+            Scale scale;
+            try {
+                scale = scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                continue;
+            }
+            Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                    .eq(Assessment::getVisitId, ic.getVisitId())
+                    .eq(Assessment::getScaleId, scale.getId()));
+            if (existing == null || existing.getStatus() == null || existing.getStatus() < 1) {
+                remaining.add(section);
+            }
+        }
+        ic.setStatus(remaining.isEmpty() ? 2 : 1);
         ic.setUpdatedAt(now);
         inviteCodeMapper.updateById(ic);
         a.setStatus(1);
@@ -222,6 +248,7 @@ public class InviteCodeService {
         Map<String, Object> result = new HashMap<>();
         result.put("assessmentVersion", requestVersion + 1);
         result.put("status", 1);
+        result.put("remainingSections", remaining);
         return result;
     }
 
@@ -272,6 +299,9 @@ public class InviteCodeService {
                 .eq(Assessment::getVisitId, ic.getVisitId())
                 .eq(Assessment::getScaleId, scale.getId()));
         if (existing != null) {
+            if (existing.getStatus() != null && existing.getStatus() >= 1) {
+                throw BusinessException.badRequest("ASSESSMENT_SUBMITTED", "该量表已提交，无需重复填写");
+            }
             if (existing.getInviteCodeId() == null) {
                 existing.setInviteCodeId(ic.getId());
                 existing.setUpdatedAt(LocalDateTime.now());
@@ -321,8 +351,8 @@ public class InviteCodeService {
         if (visit.getStatus() != null && visit.getStatus() == 3) {
             throw BusinessException.visitLocked();
         }
-        if (a.getStatus() != null && a.getStatus() >= 2) {
-            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已完成或已锁定，禁止修改");
+        if (a.getStatus() != null && a.getStatus() >= 1) {
+            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已提交，等待评估者确认，不能修改");
         }
     }
 

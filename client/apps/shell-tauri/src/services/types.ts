@@ -186,6 +186,7 @@ export type InviteValidateResult = {
   subjectName: string
   subjectNoMasked: string
   allowedSections: string[]
+  submittedSections?: string[]
   fillerType: number
   expiresAt?: string | null
   valid: boolean

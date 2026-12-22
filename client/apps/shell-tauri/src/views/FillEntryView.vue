@@ -67,6 +67,10 @@
           <template v-if="invite.expiresAt"> · 有效期至 {{ formatDateTime(invite.expiresAt) }}</template>
         </p>
 
+        <div v-if="submittedNotice" class="alert alert-info big-alert" role="status">
+          {{ submittedNotice }}
+        </div>
+
         <div v-if="enterError || hardFailIssues.length" class="alert alert-danger big-alert" role="alert">
           <p v-if="enterError" class="hard-fail-title">{{ enterError }}</p>
           <p
@@ -83,11 +87,20 @@
             <button
               type="button"
               class="scale-option"
-              :disabled="entering"
+              :class="{ 'is-submitted': isSubmittedScale(scaleCode) }"
+              :disabled="entering || isSubmittedScale(scaleCode)"
               @click="chooseScale(scaleCode)"
             >
               <span class="scale-option-code">{{ scaleCode }}</span>
-              <span class="scale-option-arrow">{{ entering ? '正在进入…' : '开始填写 →' }}</span>
+              <span class="scale-option-arrow">
+                {{
+                  isSubmittedScale(scaleCode)
+                    ? '已提交'
+                    : entering
+                      ? '正在进入…'
+                      : '开始填写 →'
+                }}
+              </span>
             </button>
           </li>
         </ul>
@@ -133,7 +146,7 @@
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <h1>已提交，等待评估者确认</h1>
+        <h1>全部量表已提交，等待评估者确认</h1>
         <p class="card-lead">
           您的作答已提交给医生，待评估者核对确认后完成评分。无需再次操作，可以关闭本页面。
         </p>
@@ -175,12 +188,17 @@ const validating = ref(false)
 const entering = ref(false)
 const codeError = ref('')
 const enterError = ref('')
+const submittedNotice = ref('')
 const inactivityNotice = ref('')
 const hardFailIssues = ref<ValidationIssue[]>([])
+
+const isSubmittedScale = (scaleCode: string): boolean =>
+  (invite.value?.submittedSections ?? []).includes(scaleCode)
 
 const submitCode = async () => {
   codeError.value = ''
   inactivityNotice.value = ''
+  submittedNotice.value = ''
   const value = code.value.trim()
   if (!value) {
     codeError.value = '请输入邀请码。'
@@ -287,7 +305,23 @@ const onReload = async () => {
 }
 
 const onSubmitted = () => {
-  step.value = 'done'
+  const current = active.value
+  if (!current || !invite.value) {
+    step.value = 'done'
+    return
+  }
+  const submitted = new Set(invite.value.submittedSections ?? [])
+  submitted.add(current.scaleCode)
+  invite.value = { ...invite.value, submittedSections: [...submitted] }
+  const remaining = invite.value.allowedSections.filter((section) => !submitted.has(section))
+  active.value = null
+  if (remaining.length > 0) {
+    submittedNotice.value = `《${current.definition.name || current.scaleCode}》已提交，还有 ${remaining.length} 份量表待填写，请继续填写。`
+    step.value = 'scale'
+  } else {
+    submittedNotice.value = ''
+    step.value = 'done'
+  }
 }
 
 const onInviteInvalid = () => {
@@ -300,6 +334,7 @@ const onInactivity = () => {
   active.value = null
   invite.value = null
   code.value = ''
+  submittedNotice.value = ''
   inactivityNotice.value = '长时间未操作，填写内容已自动保存。请重新输入邀请码继续填写。'
   step.value = 'code'
 }
@@ -308,6 +343,7 @@ const onExit = () => {
   active.value = null
   invite.value = null
   code.value = ''
+  submittedNotice.value = ''
   inactivityNotice.value = '填写内容已保存，可重新输入邀请码继续填写。'
   step.value = 'code'
 }
@@ -318,6 +354,7 @@ const backToCode = () => {
   active.value = null
   codeError.value = ''
   enterError.value = ''
+  submittedNotice.value = ''
   hardFailIssues.value = []
   step.value = 'code'
 }
@@ -540,6 +577,14 @@ const backToCode = () => {
 .scale-option:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.scale-option.is-submitted {
+  background: #f3f6f5;
+}
+
+.scale-option.is-submitted .scale-option-arrow {
+  color: var(--success);
 }
 
 .scale-option-code {

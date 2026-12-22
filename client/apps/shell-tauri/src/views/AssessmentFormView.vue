@@ -37,10 +37,6 @@
 
     <template v-else-if="assessment && definition && subject && visit">
       <div v-if="reloadError" class="alert alert-danger" role="alert">{{ reloadError }}</div>
-      <div v-if="pendingInviteConfirm" class="alert alert-info pending-invite" role="status">
-        <strong>受邀者已提交作答，等待评估者确认</strong>
-        <span>请核对作答内容后点击「提交量表」，提交后由系统统一锁定并自动计分。</span>
-      </div>
       <section v-if="scoreResult" class="panel score-panel" :class="`is-${scoreResult.tone}`" role="status">
         <div class="score-head">
           <p class="eyebrow">量表计分</p>
@@ -77,6 +73,7 @@
         :filled-by-role="assessment.filledByRole ?? undefined"
         :readonly="isReadonly"
         :readonly-reason="readonlyReason"
+        :answers-locked="answersLocked"
         @reload="reloadLatest"
         @submitted="reloadLatest"
       />
@@ -119,7 +116,9 @@ const isReadonly = computed(() => {
   const a = assessment.value
   const v = visit.value
   if (!a || !v) return false
-  return (a.status ?? 0) >= 2 || v.status === 3
+  if (v.status === 3) return true
+  if ((a.status ?? 0) >= 2) return true
+  return !!a.inviteCodeId && (a.status ?? 0) === 0
 })
 
 const readonlyReason = computed(() => {
@@ -129,12 +128,15 @@ const readonlyReason = computed(() => {
   if (v.status === 3) return '访视已锁定'
   if (a.status === 3) return '量表已锁定'
   if (a.status === 2) return '量表已完成'
+  if (a.inviteCodeId && (a.status ?? 0) === 0) return '受邀者填写中，尚待提交；评估者不能改写'
   return ''
 })
 
 const pendingInviteConfirm = computed(
   () => assessment.value?.status === 1 && !!assessment.value?.inviteCodeId
 )
+
+const answersLocked = computed(() => pendingInviteConfirm.value)
 
 type ScoreBanner = {
   tone: 'ok' | 'warn' | 'info'
@@ -373,12 +375,6 @@ watch(
 .hard-fail-line {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
-}
-
-.pending-invite {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
 }
 
 .score-panel {

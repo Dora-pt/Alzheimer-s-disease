@@ -134,6 +134,7 @@ public class AssessmentService {
     public Map<String, Object> saveResponses(String id, ResponseSaveRequest req) {
         Assessment a = requireOwned(id);
         ensureWritable(a);
+        ensureAnswersEditable(a);
         Integer expected = req.assessmentVersion();
         if (expected == null || !a.getVersion().equals(expected)) {
             throw BusinessException.versionConflict(a.getVersion());
@@ -278,6 +279,14 @@ public class AssessmentService {
         }
         if (a.getStatus() != null && a.getStatus() >= 2) {
             throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已完成或已锁定，禁止修改");
+        }
+    }
+
+    /** 受邀者填写的作答归填写者所有，评估者只能核对并确认提交，不能改写内容。 */
+    private void ensureAnswersEditable(Assessment a) {
+        if (a.getInviteCodeId() != null) {
+            throw BusinessException.badRequest("ASSESSMENT_READONLY",
+                    "受邀者填写的作答不可改写，评估者只能确认提交");
         }
     }
 
