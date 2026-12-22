@@ -89,6 +89,38 @@ class AuthControllerTest {
     }
 
     @Test
+    void loginWithMatchingSiteCodeSucceeds() throws Exception {
+        when(authenticationManager.authenticate(any())).thenReturn(
+                new UsernamePasswordAuthenticationToken("assessor", null,
+                        List.of(new SimpleGrantedAuthority("ROLE_ASSESSOR"))));
+        when(userDetailsService.siteIdOf("assessor")).thenReturn(SITE_ID);
+        when(userDetailsService.realNameOf("assessor")).thenReturn("评估员");
+        when(authService.siteOf(SITE_ID)).thenReturn(site(1));
+        when(jwtUtil.generateToken(eq("assessor"), anyCollection(), eq(SITE_ID))).thenReturn("jwt-token");
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"assessor\",\"password\":\"assessor123\",\"siteCode\":\"demo\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.siteCode").value("DEMO"));
+    }
+
+    @Test
+    void loginWithMismatchedSiteCodeYields401() throws Exception {
+        when(authenticationManager.authenticate(any())).thenReturn(
+                new UsernamePasswordAuthenticationToken("assessor", null,
+                        List.of(new SimpleGrantedAuthority("ROLE_ASSESSOR"))));
+        when(userDetailsService.siteIdOf("assessor")).thenReturn(SITE_ID);
+        when(authService.siteOf(SITE_ID)).thenReturn(site(1));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"assessor\",\"password\":\"assessor123\",\"siteCode\":\"OTHER\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_SITE_MISMATCH"));
+    }
+
+    @Test
     void loginWithDisabledSiteYields401() throws Exception {
         when(authenticationManager.authenticate(any())).thenReturn(
                 new UsernamePasswordAuthenticationToken("admin", null,

@@ -62,54 +62,107 @@
     <section class="form-panel">
       <form class="login-card" @submit.prevent="onSubmit">
         <template v-if="mode === 'login'">
-          <p class="eyebrow">账号登录</p>
-          <h2>欢迎回来</h2>
-          <p class="card-sub">请使用已注册的评估账号进入工作台</p>
+          <template v-if="loginStep === 'site'">
+            <p class="eyebrow">第一步 · 选择医院</p>
+            <h2>选择所在医院</h2>
+            <p class="card-sub">先选择您所在的医院机构，再使用本院医护账号登录；同一医院的医护共享本院受试者与评估数据</p>
 
-          <label class="field">
-            <span class="field-label">用户名</span>
-            <input
-              v-model.trim="username"
-              type="text"
-              autocomplete="username"
-              placeholder="请输入用户名"
-            />
-          </label>
+            <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
+            <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
+            <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
-          <label class="field">
-            <span class="field-label">密码</span>
-            <span class="password-box">
-              <input
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="current-password"
-                placeholder="请输入密码"
-              />
-              <button
-                type="button"
-                class="reveal"
-                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                @click="showPassword = !showPassword"
-              >
-                {{ showPassword ? '隐藏' : '显示' }}
+            <div v-if="sitesLoading" class="site-pick-empty">正在加载医院列表…</div>
+            <div v-else-if="sitesError" class="site-pick-empty">
+              {{ sitesError }}
+              <button type="button" class="inline-link" :disabled="sitesLoading" @click="loadSites">
+                重新加载
               </button>
-            </span>
-          </label>
+            </div>
+            <ul v-else-if="siteOptions.length" class="site-pick-list">
+              <li v-for="site in siteOptions" :key="site.siteCode">
+                <button
+                  type="button"
+                  class="site-pick"
+                  :disabled="submitting"
+                  @click="chooseSite(site.siteCode)"
+                >
+                  <span class="site-pick-mark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20V9l8-5 8 5v11" />
+                      <path d="M9 20v-5h6v5" />
+                      <path d="M12 7.5v3M10.5 9h3" />
+                    </svg>
+                  </span>
+                  <span class="site-pick-main">
+                    <strong>{{ site.siteName }}</strong>
+                    <em>{{ site.siteCode }}</em>
+                  </span>
+                  <span class="site-pick-go">进入 →</span>
+                </button>
+              </li>
+            </ul>
+            <p v-else class="site-pick-empty">暂无可选医院，请联系管理员在「中心管理」中创建。</p>
+          </template>
 
-          <div class="login-options">
-            <label class="remember">
-              <input v-model="remember" type="checkbox" :disabled="submitting" />
-              <span>记住用户名</span>
+          <template v-else>
+            <p class="eyebrow">第二步 · 医护账号登录</p>
+            <h2>欢迎回来</h2>
+            <div class="chosen-site">
+              <div class="chosen-site-main">
+                <span class="chosen-site-label">当前医院</span>
+                <strong>{{ selectedSite ? `${selectedSite.siteName}（${selectedSite.siteCode}）` : selectedSiteCode }}</strong>
+              </div>
+              <button type="button" class="switch-link" :disabled="submitting" @click="backToSite">
+                更换医院
+              </button>
+            </div>
+            <p class="card-sub">请使用本院已注册的医护账号登录</p>
+
+            <label class="field">
+              <span class="field-label">用户名</span>
+              <input
+                v-model.trim="username"
+                type="text"
+                autocomplete="username"
+                placeholder="请输入用户名"
+              />
             </label>
-          </div>
 
-          <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
-          <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
-          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+            <label class="field">
+              <span class="field-label">密码</span>
+              <span class="password-box">
+                <input
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  placeholder="请输入密码"
+                />
+                <button
+                  type="button"
+                  class="reveal"
+                  :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                  @click="showPassword = !showPassword"
+                >
+                  {{ showPassword ? '隐藏' : '显示' }}
+                </button>
+              </span>
+            </label>
 
-          <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
-            {{ submitting ? '登录中…' : '登 录' }}
-          </button>
+            <div class="login-options">
+              <label class="remember">
+                <input v-model="remember" type="checkbox" :disabled="submitting" />
+                <span>记住用户名</span>
+              </label>
+            </div>
+
+            <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
+            <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
+            <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+            <button type="submit" class="btn btn-primary btn-lg submit" :disabled="submitting">
+              {{ submitting ? '登录中…' : '登 录' }}
+            </button>
+          </template>
 
           <p class="switch-line">
             还没有账号？
@@ -223,7 +276,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '../services/api'
 import { authApi, siteApi } from '../services/endpoints'
@@ -243,12 +296,15 @@ const readRemembered = (): string => {
 }
 
 type Mode = 'login' | 'register'
+type LoginStep = 'site' | 'credentials'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
 const mode = ref<Mode>('login')
+const loginStep = ref<LoginStep>('site')
+const selectedSiteCode = ref('')
 const username = ref(readRemembered())
 const password = ref('')
 const remember = ref(username.value !== '')
@@ -269,6 +325,9 @@ const siteOptions = ref<SiteOption[]>([])
 const sitesLoading = ref(false)
 const sitesError = ref('')
 let sitesLoaded = false
+const selectedSite = computed(
+  () => siteOptions.value.find((site) => site.siteCode === selectedSiteCode.value) ?? null
+)
 
 const loadSites = async () => {
   if (sitesLoading.value) return
@@ -284,12 +343,36 @@ const loadSites = async () => {
   }
 }
 
+onMounted(() => {
+  void loadSites()
+})
+
+const chooseSite = (siteCode: string) => {
+  selectedSiteCode.value = siteCode
+  error.value = ''
+  notice.value = ''
+  expired.value = false
+  loginStep.value = 'credentials'
+}
+
+const backToSite = () => {
+  loginStep.value = 'site'
+  error.value = ''
+}
+
 const switchMode = (next: Mode) => {
   mode.value = next
   error.value = ''
   notice.value = ''
   expired.value = false
-  if (next === 'register' && !sitesLoaded && !sitesLoading.value) void loadSites()
+  if (next === 'login') {
+    loginStep.value = 'site'
+    selectedSiteCode.value = ''
+  }
+  if (next === 'register') {
+    if (selectedSiteCode.value && !regSiteCode.value) regSiteCode.value = selectedSiteCode.value
+    if (!sitesLoaded && !sitesLoading.value) void loadSites()
+  }
 }
 
 const onSubmit = () => {
@@ -301,6 +384,11 @@ const onLogin = async () => {
   error.value = ''
   notice.value = ''
   expired.value = false
+  if (!selectedSiteCode.value) {
+    loginStep.value = 'site'
+    error.value = '请先选择所在医院。'
+    return
+  }
   if (!username.value || !password.value) {
     error.value = '请输入用户名和密码。'
     return
@@ -308,7 +396,7 @@ const onLogin = async () => {
   if (submitting.value) return
   submitting.value = true
   try {
-    await auth.login(username.value, password.value)
+    await auth.login(username.value, password.value, selectedSiteCode.value)
     try {
       if (remember.value) localStorage.setItem(REMEMBER_KEY, username.value.trim())
       else localStorage.removeItem(REMEMBER_KEY)
@@ -323,7 +411,9 @@ const onLogin = async () => {
         : '/subjects'
     await router.replace(redirect)
   } catch (err) {
-    if (err instanceof ApiError && (err.status === 401 || err.code === 'AUTH_BAD_CREDENTIALS')) {
+    if (err instanceof ApiError && err.code === 'AUTH_SITE_MISMATCH') {
+      error.value = describeError(err, '该账号不属于所选医院，请确认医院或账号后重试')
+    } else if (err instanceof ApiError && (err.status === 401 || err.code === 'AUTH_BAD_CREDENTIALS')) {
       error.value = '账号或密码错误，未注册请先注册'
     } else {
       error.value = describeError(err, '登录失败，请稍后重试')
@@ -368,6 +458,8 @@ const onRegister = async () => {
     remember.value = true
     regPassword.value = ''
     regConfirm.value = ''
+    selectedSiteCode.value = regSiteCode.value
+    loginStep.value = 'credentials'
     mode.value = 'login'
     notice.value = '注册成功，请使用新账号登录。'
   } catch (err) {
@@ -655,6 +747,130 @@ const onRegister = async () => {
   font-size: inherit;
   font-weight: 600;
   text-decoration: underline;
+}
+
+.site-pick-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.site-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fbfcfb;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.site-pick:hover,
+.site-pick:focus-visible {
+  outline: none;
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  box-shadow: 0 0 0 3px rgba(20, 149, 138, 0.14);
+}
+
+.site-pick:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.site-pick-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.site-pick-mark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-pick-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.site-pick-main strong {
+  font-size: 14.5px;
+  color: var(--ink-900);
+}
+
+.site-pick-main em {
+  font-style: normal;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-400);
+}
+
+.site-pick-go {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.site-pick-empty {
+  margin-top: 22px;
+  padding: 14px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.chosen-site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--brand-50);
+}
+
+.chosen-site-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chosen-site-label {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  letter-spacing: 0.04em;
+}
+
+.chosen-site-main strong {
+  font-size: 13.5px;
+  color: var(--brand-800);
 }
 
 .password-box {

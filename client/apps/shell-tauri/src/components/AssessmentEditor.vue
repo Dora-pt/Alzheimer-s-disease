@@ -56,7 +56,7 @@
           <span class="chip">{{ props.visitLabel }}</span>
           <span class="chip">量表版本 v{{ props.definition.version }}</span>
           <span class="chip chip-muted">{{ filledByLabel }}</span>
-          <span class="chip chip-muted">评估者 {{ props.raterName || '—' }}</span>
+          <span class="chip chip-muted">评估负责人 {{ props.raterName || '—' }}</span>
         </div>
       </div>
       <div class="head-actions">

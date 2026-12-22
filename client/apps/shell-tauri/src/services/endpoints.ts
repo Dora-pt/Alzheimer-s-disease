@@ -41,10 +41,10 @@ export const authApi = {
       body: payload,
       auth: false
     }),
-  login: (username: string, password: string) =>
+  login: (username: string, password: string, siteCode: string) =>
     apiRequest<LoginResult>('/api/v1/auth/login', {
       method: 'POST',
-      body: { username, password },
+      body: { username, password, siteCode },
       auth: false
     }),
   me: () => apiRequest<MeProfile>('/api/v1/auth/me'),

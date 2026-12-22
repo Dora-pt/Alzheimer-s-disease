@@ -265,7 +265,7 @@
                       <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
                       <span class="cell-sub">
                         {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
-                        <template v-if="item.raterName"> · 评估者 {{ item.raterName }}</template>
+                        <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
                       </span>
                     </td>
                     <td>

@@ -23,8 +23,8 @@ export const useAuthStore = defineStore('auth', {
     siteName: null as string | null
   }),
   actions: {
-    async login(username: string, password: string) {
-      const result = await authApi.login(username.trim(), password)
+    async login(username: string, password: string, siteCode: string) {
+      const result = await authApi.login(username.trim(), password, siteCode)
       this.token = result.token
       this.username = result.username
       this.realName = result.realName

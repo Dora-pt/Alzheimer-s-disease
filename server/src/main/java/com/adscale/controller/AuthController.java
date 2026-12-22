@@ -18,6 +18,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -59,6 +60,10 @@ public class AuthController {
         Site site = authService.siteOf(siteId);
         if (site == null || site.getStatus() == null || site.getStatus() != 1) {
             throw BusinessException.unauthorized("AUTH_BAD_CREDENTIALS", "用户名或密码错误");
+        }
+        if (StringUtils.hasText(request.getSiteCode())
+                && !site.getSiteCode().equalsIgnoreCase(request.getSiteCode().trim())) {
+            throw BusinessException.unauthorized("AUTH_SITE_MISMATCH", "该账号不属于所选医院，请确认医院或账号后重试");
         }
         String realName = userDetailsService.realNameOf(username);
         userDetailsService.recordLogin(username);
