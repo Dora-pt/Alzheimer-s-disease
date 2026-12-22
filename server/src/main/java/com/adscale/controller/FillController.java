@@ -6,8 +6,13 @@ import com.adscale.dto.OperationEventRequest;
 import com.adscale.dto.ResponseSaveRequest;
 import com.adscale.dto.SubmitRequest;
 import com.adscale.service.InviteCodeService;
+import com.adscale.service.ScaleCardService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -28,6 +33,18 @@ import java.util.Map;
 public class FillController {
 
     private final InviteCodeService inviteCodeService;
+    private final ScaleCardService scaleCardService;
+
+    @GetMapping("/cards/{cardNo}")
+    public ResponseEntity<byte[]> card(@RequestHeader("X-Invite-Code") String code,
+                                       @PathVariable String cardNo) {
+        inviteCodeService.requireValid(code);
+        ScaleCardService.CardFile card = scaleCardService.find(cardNo);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(card.contentType()))
+                .cacheControl(CacheControl.noStore())
+                .body(card.bytes());
+    }
 
     @PostMapping("/enter")
     public ApiResponse<Map<String, Object>> enter(@RequestHeader("X-Invite-Code") String code,

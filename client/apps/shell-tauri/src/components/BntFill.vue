@@ -35,8 +35,8 @@
     <div v-if="current" class="bnt-stage">
       <div class="stage-view">
         <p class="stage-label">第 {{ currentIndex + 1 }} 张 / 共 {{ cards.length }} 张 · 图卡 {{ current.labelNo }}</p>
-        <CardViewer :label="`图卡 ${current.labelNo}`" />
-        <Timer20s :key="current.no" :duration-sec="20" />
+        <CardViewer :src="cardSrc ?? undefined" :label="`图卡 ${current.labelNo}`" />
+        <Timer20s :key="current.no" :duration-sec="20" :auto-start="!props.readonly" />
       </div>
 
       <div class="stage-answer">
@@ -104,14 +104,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { AnswerMap, ScaleDefinition } from '@r4/renderer'
 import { CardViewer, Timer20s } from '@r4/components'
+import { fillApi } from '../services/endpoints'
 import {
   bntCardAnswered,
   bntCards,
   bntHintOpened,
-  bntValue
+  bntValue,
+  type BntCard
 } from '../utils/bnt'
 
 const props = withDefaults(
@@ -119,6 +121,7 @@ const props = withDefaults(
     definition: ScaleDefinition
     modelValue: AnswerMap
     readonly?: boolean
+    inviteCode?: string
   }>(),
   { readonly: false }
 )
@@ -141,6 +144,43 @@ const current = computed(() => cards.value[currentIndex.value] ?? cards.value[0]
 const hintOpen = computed(() =>
   current.value ? bntHintOpened(props.modelValue, current.value) : false
 )
+
+const cardSrc = ref<string | null>(null)
+let cardObjectUrl: string | null = null
+let loadSeq = 0
+
+const releaseCard = () => {
+  if (cardObjectUrl) {
+    window.URL.revokeObjectURL(cardObjectUrl)
+    cardObjectUrl = null
+  }
+  cardSrc.value = null
+}
+
+const loadCard = async (card: BntCard | undefined) => {
+  const seq = ++loadSeq
+  releaseCard()
+  if (!card || !props.inviteCode) return
+  try {
+    const blob = await fillApi.cardImage(props.inviteCode, card.no)
+    if (seq !== loadSeq) return
+    cardObjectUrl = window.URL.createObjectURL(blob)
+    cardSrc.value = cardObjectUrl
+  } catch {
+    // 图卡文件缺失或加载失败时保持占位卡
+  }
+}
+
+watch(
+  () => [current.value?.no, props.inviteCode] as const,
+  () => void loadCard(current.value),
+  { immediate: true }
+)
+
+onBeforeUnmount(() => {
+  loadSeq += 1
+  releaseCard()
+})
 
 const goTo = (index: number) => {
   if (index < 0 || index >= cards.value.length) return
@@ -173,9 +213,11 @@ const openHint = () => {
 const chooseOption = (optionCode: string) => {
   const card = current.value
   if (!card || props.readonly) return
+  const option = card.choOptions.find((o) => o.code === optionCode)
   const next: AnswerMap = { ...props.modelValue }
   next[card.hintCode] = 'Y'
   next[card.choCode] = optionCode
+  if (option) next[card.ansCode] = option.label
   emit('update:modelValue', next)
 }
 </script>

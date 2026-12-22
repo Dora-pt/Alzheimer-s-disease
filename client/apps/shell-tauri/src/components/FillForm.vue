@@ -54,6 +54,7 @@
       :definition="props.definition"
       :model-value="answers"
       :readonly="isReadonly"
+      :invite-code="props.inviteCode"
       @update:model-value="onAnswersUpdate"
     />
     <ScalePaperForm

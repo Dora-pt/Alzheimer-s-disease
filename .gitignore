@@ -35,3 +35,6 @@ data/
 *.db
 *.sqlite
 *.sqlite3
+
+# Controlled assets (official BNT stimulus cards stay on the deployment host only)
+assets/scale-cards/

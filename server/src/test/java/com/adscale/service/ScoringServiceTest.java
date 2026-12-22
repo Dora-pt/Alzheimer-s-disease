@@ -429,7 +429,8 @@ class ScoringServiceTest {
         }
         ScoringService.Outcome full = service.compute(def, all);
         assertThat(full.totalScore()).isEqualByComparingTo("72.00");
-        assertThat(full.calcDetail()).contains("\"engine\":\"v1.8-derived\"").contains("总分 = 72");
+        assertThat(full.calcDetail()).contains("\"engine\":\"v1.8-derived\"").contains("总分 = 72")
+                .contains("照料者痛苦度合计 = 60");
 
         List<ItemResponse> oneAbsent = new ArrayList<>();
         for (ItemResponse r : all) {
@@ -439,7 +440,9 @@ class ScoringServiceTest {
             oneAbsent.add(r);
         }
         oneAbsent.add(resp("NPI.03.A", "0"));
-        assertThat(service.compute(def, oneAbsent).totalScore()).isEqualByComparingTo("66.00");
+        ScoringService.Outcome absent = service.compute(def, oneAbsent);
+        assertThat(absent.totalScore()).isEqualByComparingTo("66.00");
+        assertThat(absent.calcDetail()).contains("照料者痛苦度合计 = 55");
 
         List<ItemResponse> missingSeverity = all.stream()
                 .filter(r -> !"NPI.05.C".equals(r.getItemCode())).toList();

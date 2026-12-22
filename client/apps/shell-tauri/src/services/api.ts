@@ -158,5 +158,57 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   return envelope.data as T
 }
 
+export async function apiRequestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const { auth = true, inviteCode, timeoutMs = 15000 } = options
+
+  const headers: Record<string, string> = { 'X-Request-Id': newRequestId() }
+  if (auth && authToken) headers.Authorization = `Bearer ${authToken}`
+  if (inviteCode) headers['X-Invite-Code'] = inviteCode
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: 'GET',
+      headers,
+      signal: controller.signal
+    })
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === 'AbortError'
+    if (aborted) {
+      throw new ApiError({
+        status: 0,
+        code: 'NETWORK_TIMEOUT',
+        message: '请求超时，请检查网络后重试',
+        isNetwork: true,
+        isTimeout: true
+      })
+    }
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: '无法连接服务器，请检查网络或服务状态',
+      isNetwork: true
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+
+  if (!response.ok) {
+    const envelope = (await parseJson(response)) as Envelope<unknown> | null
+    const code = envelope?.code || `HTTP_${response.status}`
+    throw new ApiError({
+      status: response.status,
+      code,
+      message: envelope?.message || `请求失败（HTTP ${response.status}）`,
+      traceId: envelope?.traceId ?? null,
+      fieldErrors: envelope?.fieldErrors ?? [],
+      data: envelope?.data
+    })
+  }
+  return response.blob()
+}
+
 export const isInviteInvalid = (error: unknown): boolean =>
   error instanceof ApiError && error.code === 'INVITE_CODE_INVALID'

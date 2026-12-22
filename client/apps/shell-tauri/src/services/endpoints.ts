@@ -1,5 +1,5 @@
 import type { ResponsePayload } from '@r4/renderer'
-import { apiRequest } from './api'
+import { apiRequest, apiRequestBlob } from './api'
 import type {
   Assessment,
   FillEnterResult,
@@ -166,6 +166,11 @@ export const fillApi = {
     apiRequest<void>(`/api/v1/fill/assessments/${enc(assessmentId)}/events`, {
       method: 'POST',
       body: events,
+      inviteCode: code,
+      auth: false
+    }),
+  cardImage: (code: string, cardNo: string) =>
+    apiRequestBlob(`/api/v1/fill/cards/${enc(cardNo)}`, {
       inviteCode: code,
       auth: false
     })

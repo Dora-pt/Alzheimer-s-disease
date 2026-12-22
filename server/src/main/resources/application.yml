@@ -36,6 +36,9 @@ app:
   crypto:
     # 受试者证件号 AES-GCM 密钥；未配置时由 JWT_SECRET 派生（仅本机开发兜底）
     key: ${APP_CRYPTO_KEY:}
+  cards:
+    # 正式 BNT 刺激图卡目录：部署机本地放入，不进入仓库与云端
+    dir: ${APP_CARDS_DIR:../assets/scale-cards}
 
 # Swagger：生产环境设 SPRINGDOC_ENABLED=false 关闭
 springdoc:

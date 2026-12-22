@@ -434,21 +434,37 @@ const timerDuration = computed(() => {
   font-size: var(--paper-font, 15px);
   font-weight: 400;
   box-shadow: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.paper-radio .paper-digit {
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .paper-radio .option + .option {
   border-left: 1px solid #6c7779;
 }
 
-.paper-radio .option:hover {
-  background: rgba(20, 149, 138, 0.06);
+.paper-radio .option:hover:not(.checked) {
+  background: rgba(20, 149, 138, 0.1);
+  color: var(--brand-800);
 }
 
 .paper-radio .option.checked {
-  background: rgba(20, 149, 138, 0.14);
-  color: #0d4f48;
+  background: var(--brand-600);
+  color: #fff;
   font-weight: 700;
-  box-shadow: inset 0 0 0 1.5px var(--brand-600);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1.5px var(--brand-700);
+}
+
+.paper-radio .option:has(input:disabled) {
+  cursor: default;
+}
+
+.paper-radio .option:has(input:disabled):hover:not(.checked) {
+  background: transparent;
 }
 
 .paper-radio .option:has(input:focus-visible) {
