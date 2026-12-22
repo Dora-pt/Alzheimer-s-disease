@@ -221,3 +221,113 @@ describe('表格版式校验', () => {
     expect(codes(validateScaleDefinition(definition))).toContain('META_SEMANTIC_LAYOUT_GRID')
   })
 })
+
+describe('二期计分定义（derived / rule / naOptions）', () => {
+  const derivedDefinition = (derived: Json): Json => {
+    const definition = minimal()
+    definition.scoring = { mode: 'derived', derived }
+    return definition
+  }
+
+  const baseDerived = (): Json => ({
+    vars: [{ id: 'half', items: ['T.1'], expr: 'SUM / 2' }],
+    components: [{ id: 'c1', label: '分项', expr: "if(T.1 == 'Y', 1, 0) + half" }],
+    total: 'c1'
+  })
+
+  it('接受带字符串比较与 var 的 derived 定义', () => {
+    const result = validateScaleDefinition(derivedDefinition(baseDerived()))
+    expect(result.issues).toEqual([])
+  })
+
+  it('derived 缺少 total 或 components 时硬失败', () => {
+    const derived = baseDerived()
+    delete derived.total
+    delete derived.components
+    expect(codes(validateScaleDefinition(derivedDefinition(derived)))).toContain('META_REQUIRED_FIELD')
+  })
+
+  it('derived 引用未知条目与字符串未闭合分别报 REF 与 SYNTAX', () => {
+    const unknownRef = baseDerived()
+    unknownRef.total = "c1 + if(T.9 == 'Y', 1, 0)"
+    expect(codes(validateScaleDefinition(derivedDefinition(unknownRef)))).toContain('META_SEMANTIC_FORMULA_REF')
+
+    const unclosed = baseDerived()
+    unclosed.components = [{ id: 'c1', label: '分项', expr: "if(T.1 == 'Y, 1, 0)" }]
+    expect(codes(validateScaleDefinition(derivedDefinition(unclosed)))).toContain('META_SEMANTIC_FORMULA_SYNTAX')
+  })
+
+  it('组件引用 SUM/COUNT 必须声明 items，total 禁用 SUM/COUNT', () => {
+    const noScope = baseDerived()
+    noScope.components = [{ id: 'c1', label: '分项', expr: 'SUM' }]
+    expect(codes(validateScaleDefinition(derivedDefinition(noScope)))).toContain('META_SEMANTIC_FORMULA_SYNTAX')
+
+    const totalSum = baseDerived()
+    totalSum.total = 'SUM'
+    expect(codes(validateScaleDefinition(derivedDefinition(totalSum)))).toContain('META_SEMANTIC_FORMULA_SYNTAX')
+  })
+
+  it('标识符包含 function 子串不会被误判为可执行内容', () => {
+    const derived: Json = {
+      vars: [{ id: 'daytime_dysfunction', expr: 'T.1' }],
+      components: [{ id: 'c1', label: '分项', expr: 'daytime_dysfunction' }],
+      total: 'c1'
+    }
+    expect(validateScaleDefinition(derivedDefinition(derived)).issues).toEqual([])
+  })
+
+  it('rule 模式缺少 rule 块硬失败', () => {
+    const definition = minimal()
+    definition.scoring = { mode: 'rule' }
+    expect(codes(validateScaleDefinition(definition))).toContain('META_REQUIRED_FIELD')
+  })
+
+  it('cdr 规则必须恰好 6 个功能域且条目须带选项分值', () => {
+    const definition = minimal()
+    definition.scoring = {
+      mode: 'rule',
+      rule: { type: 'cdr', domains: [{ id: 'memory', item: 'T.1' }], main: 'memory' }
+    }
+    expect(codes(validateScaleDefinition(definition))).toContain('META_INVALID_FIELD')
+
+    const sixDomains = minimal()
+    ;((sixDomains.sections as Json[])[0].items as Json[]).push({
+      code: 'T.3',
+      label: 'c',
+      type: 'radio',
+      required: true,
+      options: [{ code: 'Y', label: '是' }]
+    })
+    sixDomains.itemCount = 3
+    sixDomains.scoring = {
+      mode: 'rule',
+      rule: {
+        type: 'cdr',
+        domains: [
+          { id: 'memory', item: 'T.1' },
+          { id: 'orientation', item: 'T.2' },
+          { id: 'judgment', item: 'T.1' },
+          { id: 'social', item: 'T.2' },
+          { id: 'home', item: 'T.1' },
+          { id: 'personal', item: 'T.3' }
+        ],
+        main: 'memory'
+      }
+    }
+    expect(codes(validateScaleDefinition(sixDomains))).toContain('META_SEMANTIC_SCORING_REF')
+  })
+
+  it('naOptions 仅可用于 formula 模式', () => {
+    const derived = minimal()
+    derived.scoring = { mode: 'derived', derived: baseDerived(), naOptions: ['NA'] }
+    expect(codes(validateScaleDefinition(derived))).toContain('META_INVALID_FIELD')
+
+    const formula = minimal()
+    ;((formula.sections as Json[])[0].items as Json[])[0].options = [
+      { code: 'Y', label: '是', score: 1 },
+      { code: 'NA', label: '不适用' }
+    ]
+    formula.scoring = { mode: 'formula', items: '*', formula: 'SUM / COUNT', naOptions: ['NA'] }
+    expect(validateScaleDefinition(formula).issues).toEqual([])
+  })
+})

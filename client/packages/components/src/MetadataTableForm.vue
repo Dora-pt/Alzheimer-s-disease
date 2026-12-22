@@ -22,75 +22,76 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(row, rowIndex) in section.table.rows"
-            :key="rowIndex"
-            :class="{ 'row-subhead': isSubhead(row) }"
-          >
-            <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
-              <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
-                <div v-show="isVisible(cell.itemDef)" class="cell-inner">
-                  <slot
-                    name="control"
-                    :item="cell.itemDef"
-                    :value="modelValue[cell.itemDef.code]"
-                    :in-table="true"
-                    :update="(value: unknown) => updateAnswer(cell.itemDef!.code, value)"
-                  >
-                    <span class="missing-control">未提供条目控件</span>
-                  </slot>
-                </div>
-              </td>
-              <td
-                v-else-if="cell.text"
-                :colspan="cell.colspan ?? 1"
-                :class="{
-                  'cell-note': (cell.colspan ?? 1) >= 3,
-                  'cell-code': cellIndex === 0 && (cell.colspan ?? 1) === 1,
-                  'cell-text': (cell.colspan ?? 1) < 3
-                }"
-              >
-                <svg
-                  v-if="isPentagonFigure(cell.text)"
-                  class="cell-figure"
-                  viewBox="0 0 160 104"
-                  role="img"
-                  :aria-label="cell.text"
-                >
-                  <polygon
-                    points="16,44 42,22 66,36 60,64 26,64"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linejoin="round"
-                  />
-                  <polygon
-                    points="62,28 98,30 106,62 78,74 56,54"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <template v-else>
-                  <div
-                    v-for="(line, lineIndex) in cellLines(cell.text)"
-                    :key="lineIndex"
-                    :class="{ 'cell-line-lead': lineIndex > 0 && cellLines(cell.text).length > 1 }"
-                  >
-                    {{ line }}
+          <template v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+            <tr
+              v-if="isRowVisible(row)"
+              :class="{ 'row-subhead': isSubhead(row) }"
+            >
+              <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
+                <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
+                  <div v-show="isVisible(cell.itemDef)" class="cell-inner">
+                    <slot
+                      name="control"
+                      :item="cell.itemDef"
+                      :value="modelValue[cell.itemDef.code]"
+                      :in-table="true"
+                      :update="(value: unknown) => updateAnswer(cell.itemDef!.code, value)"
+                    >
+                      <span class="missing-control">未提供条目控件</span>
+                    </slot>
                   </div>
-                </template>
-              </td>
-              <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
-                <span
-                  v-if="showScorePlaceholder && rowHasItem(row) && cellIndex === row.cells.length - 1"
-                  class="score-box"
-                  aria-hidden="true"
-                />
-              </td>
-            </template>
-          </tr>
+                </td>
+                <td
+                  v-else-if="cell.text"
+                  :colspan="cell.colspan ?? 1"
+                  :class="{
+                    'cell-note': (cell.colspan ?? 1) >= 3,
+                    'cell-code': cellIndex === 0 && (cell.colspan ?? 1) === 1,
+                    'cell-text': (cell.colspan ?? 1) < 3
+                  }"
+                >
+                  <svg
+                    v-if="isPentagonFigure(cell.text)"
+                    class="cell-figure"
+                    viewBox="0 0 160 104"
+                    role="img"
+                    :aria-label="cell.text"
+                  >
+                    <polygon
+                      points="16,44 42,22 66,36 60,64 26,64"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                    <polygon
+                      points="62,28 98,30 106,62 78,74 56,54"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <template v-else>
+                    <div
+                      v-for="(line, lineIndex) in cellLines(cell.text)"
+                      :key="lineIndex"
+                      :class="{ 'cell-line-lead': lineIndex > 0 && cellLines(cell.text).length > 1 }"
+                    >
+                      {{ line }}
+                    </div>
+                  </template>
+                </td>
+                <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
+                  <span
+                    v-if="showScorePlaceholder && rowHasItem(row) && cellIndex === row.cells.length - 1"
+                    class="score-box"
+                    aria-hidden="true"
+                  />
+                </td>
+              </template>
+            </tr>
+          </template>
         </tbody>
       </table>
 
@@ -203,6 +204,10 @@ const updateAnswer = (itemCode: string, value: unknown) => {
 
 const isVisible = (item: ScaleItem) => props.isItemVisible(item)
 const rowHasItem = (row: ViewRow) => row.cells.some((cell) => !!cell.itemDef)
+const isRowVisible = (row: ViewRow) => {
+  const itemCells = row.cells.filter((cell) => cell.itemDef)
+  return itemCells.length === 0 || itemCells.some((cell) => isVisible(cell.itemDef!))
+}
 const isSubhead = (row: ViewRow) =>
   !rowHasItem(row) && (row.cells[0]?.colspan ?? 1) <= 2
 const cellLines = (text: string) => text.split('\n')

@@ -852,7 +852,756 @@
           "type": "text",
           "required": false
         }
-      ]
+      ],
+      "layout": {
+        "mode": "table",
+        "table": {
+          "headerRows": [
+            [
+              {
+                "text": "代码"
+              },
+              {
+                "text": "内容"
+              },
+              {
+                "text": "作答",
+                "colspan": 2
+              }
+            ]
+          ],
+          "columns": [
+            {
+              "width": "10%"
+            },
+            {
+              "width": "46%"
+            },
+            {
+              "width": "22%"
+            },
+            {
+              "width": "22%"
+            }
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "B1"
+                },
+                {
+                  "text": "是否有脑血管病史"
+                },
+                {
+                  "item": "SCD.B1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B1.1"
+                },
+                {
+                  "text": "患脑血管病年数"
+                },
+                {
+                  "item": "SCD.B1.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B1.2"
+                },
+                {
+                  "text": "脑血管病属于哪种类型"
+                },
+                {
+                  "item": "SCD.B1.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B1.3"
+                },
+                {
+                  "text": "脑血管病是否规律服药"
+                },
+                {
+                  "item": "SCD.B1.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B1.4"
+                },
+                {
+                  "text": "脑血管病病情是否稳定"
+                },
+                {
+                  "item": "SCD.B1.4",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B1.5"
+                },
+                {
+                  "text": "脑血管病是否导致急性认知障碍"
+                },
+                {
+                  "item": "SCD.B1.5",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2"
+                },
+                {
+                  "text": "是否有高血压病史"
+                },
+                {
+                  "item": "SCD.B2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2.1"
+                },
+                {
+                  "text": "患高血压年数"
+                },
+                {
+                  "item": "SCD.B2.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2.2"
+                },
+                {
+                  "text": "最高血压（收缩压/舒张压，mmHg）"
+                },
+                {
+                  "item": "SCD.B2.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2.3"
+                },
+                {
+                  "text": "高血压是否规律服药"
+                },
+                {
+                  "item": "SCD.B2.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2.4"
+                },
+                {
+                  "text": "平素血压水平（收缩压/舒张压，mmHg）"
+                },
+                {
+                  "item": "SCD.B2.4",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B2.5"
+                },
+                {
+                  "text": "血压是否稳定"
+                },
+                {
+                  "item": "SCD.B2.5",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B3"
+                },
+                {
+                  "text": "是否有糖尿病病史"
+                },
+                {
+                  "item": "SCD.B3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B3.1"
+                },
+                {
+                  "text": "患糖尿病年数"
+                },
+                {
+                  "item": "SCD.B3.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B3.2"
+                },
+                {
+                  "text": "是否规律服药"
+                },
+                {
+                  "item": "SCD.B3.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B3.3"
+                },
+                {
+                  "text": "血糖是否稳定"
+                },
+                {
+                  "item": "SCD.B3.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B4"
+                },
+                {
+                  "text": "是否有冠心病病史"
+                },
+                {
+                  "item": "SCD.B4",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B4.1"
+                },
+                {
+                  "text": "患冠心病年数"
+                },
+                {
+                  "item": "SCD.B4.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B4.2"
+                },
+                {
+                  "text": "是否规律服药"
+                },
+                {
+                  "item": "SCD.B4.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B4.3"
+                },
+                {
+                  "text": "冠心病病情是否稳定"
+                },
+                {
+                  "item": "SCD.B4.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B4.4"
+                },
+                {
+                  "text": "是否有心功能不全"
+                },
+                {
+                  "item": "SCD.B4.4",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B5"
+                },
+                {
+                  "text": "是否有高脂血症史"
+                },
+                {
+                  "item": "SCD.B5",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B5.1"
+                },
+                {
+                  "text": "患高脂血症年数"
+                },
+                {
+                  "item": "SCD.B5.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B5.2"
+                },
+                {
+                  "text": "是否规律服药"
+                },
+                {
+                  "item": "SCD.B5.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B5.3"
+                },
+                {
+                  "text": "高脂血症病情是否稳定"
+                },
+                {
+                  "item": "SCD.B5.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B6"
+                },
+                {
+                  "text": "是否有贫血病史"
+                },
+                {
+                  "item": "SCD.B6",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B6.1"
+                },
+                {
+                  "text": "患贫血年数"
+                },
+                {
+                  "item": "SCD.B6.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B6.2"
+                },
+                {
+                  "text": "是否规律服药"
+                },
+                {
+                  "item": "SCD.B6.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B6.3"
+                },
+                {
+                  "text": "贫血病情是否稳定"
+                },
+                {
+                  "item": "SCD.B6.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B7"
+                },
+                {
+                  "text": "是否有 CO 中毒史"
+                },
+                {
+                  "item": "SCD.B7",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B7.1"
+                },
+                {
+                  "text": "患 CO 中毒年数"
+                },
+                {
+                  "item": "SCD.B7.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B7.2"
+                },
+                {
+                  "text": "CO 中毒是否导致急性认知障碍"
+                },
+                {
+                  "item": "SCD.B7.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B7.3"
+                },
+                {
+                  "text": "CO 中毒是否导致原有认知障碍加重"
+                },
+                {
+                  "item": "SCD.B7.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B8"
+                },
+                {
+                  "text": "是否有手术全身麻醉史"
+                },
+                {
+                  "item": "SCD.B8",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B8.1"
+                },
+                {
+                  "text": "曾经有一次手术全麻年数"
+                },
+                {
+                  "item": "SCD.B8.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B8.2"
+                },
+                {
+                  "text": "手术全身麻醉是否导致急性认知障碍"
+                },
+                {
+                  "item": "SCD.B8.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B8.3"
+                },
+                {
+                  "text": "麻醉是否导致原有认知障碍加重"
+                },
+                {
+                  "item": "SCD.B8.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B9"
+                },
+                {
+                  "text": "是否有甲状腺功能异常史"
+                },
+                {
+                  "item": "SCD.B9",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B9.1"
+                },
+                {
+                  "text": "诊断甲状腺功能异常年数"
+                },
+                {
+                  "item": "SCD.B9.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B9.2"
+                },
+                {
+                  "text": "是否规律服药"
+                },
+                {
+                  "item": "SCD.B9.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B9.3"
+                },
+                {
+                  "text": "该病是否导致急性认知功能障碍"
+                },
+                {
+                  "item": "SCD.B9.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B9.4"
+                },
+                {
+                  "text": "该病是否导致原有认知障碍加重"
+                },
+                {
+                  "item": "SCD.B9.4",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B10"
+                },
+                {
+                  "text": "是否有脑外伤史"
+                },
+                {
+                  "item": "SCD.B10",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B10.1"
+                },
+                {
+                  "text": "患脑外伤年数"
+                },
+                {
+                  "item": "SCD.B10.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B10.2"
+                },
+                {
+                  "text": "脑外伤是否导致急性认知障碍"
+                },
+                {
+                  "item": "SCD.B10.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B10.3"
+                },
+                {
+                  "text": "它是否导致原有认知障碍加重"
+                },
+                {
+                  "item": "SCD.B10.3",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B11"
+                },
+                {
+                  "text": "是否有痴呆家族史"
+                },
+                {
+                  "item": "SCD.B11",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B11.1"
+                },
+                {
+                  "text": "一级亲属中患病人数"
+                },
+                {
+                  "item": "SCD.B11.1",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B11.2"
+                },
+                {
+                  "text": "二级亲属中患病人数"
+                },
+                {
+                  "item": "SCD.B11.2",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B12"
+                },
+                {
+                  "text": "有无支架/假牙等不能做 MRI 的情况"
+                },
+                {
+                  "item": "SCD.B12",
+                  "colspan": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "B13"
+                },
+                {
+                  "text": "其他"
+                },
+                {
+                  "item": "SCD.B13",
+                  "colspan": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "scoring": {

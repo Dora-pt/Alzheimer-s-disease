@@ -163,6 +163,7 @@ const ENGINE_LABELS: Record<string, string> = {
   'v1.8-sum': '自动求和',
   'v1.8-reverse': '反向计分求和',
   'v1.8-formula': '公式计算',
+  'v1.8-derived': '合成派生计分',
   'v1.8-rule': '评定者分级规则',
   'v1.8-none': '不计分'
 }
@@ -189,7 +190,20 @@ const scoreResult = computed<ScoreBanner | null>(() => {
   const steps = Array.isArray(detail?.steps) ? detail.steps.map(String) : []
   const norms = (definition.value?.scoring?.norms ?? []).map(normText)
   if (a.calcStatus === 1) {
-    const output = detail?.output as { total?: number | string } | undefined
+    const output = detail?.output as
+      | { total?: number | string; global?: number | string; sb?: number | string }
+      | undefined
+    if (engine === 'v1.8-rule') {
+      const global = output?.global ?? a.totalScore ?? output?.total
+      return {
+        tone: 'ok',
+        headline: `总体分级 ${global ?? '—'}`,
+        desc: `CDR 总体分级与 CDR-SB 已自动派生（${engineLabel}）：CDR-SB = ${output?.sb ?? '—'}。界值仅作参考，系统不作自动判定。`,
+        lines: steps,
+        missing: [],
+        norms
+      }
+    }
     const total = a.totalScore ?? output?.total
     return {
       tone: 'ok',
@@ -225,8 +239,8 @@ const scoreResult = computed<ScoreBanner | null>(() => {
   if (engine === 'v1.8-rule') {
     return {
       tone: 'info',
-      headline: '评定者分级规则（一期不做自动派生）',
-      desc: '本量表由评定者人工评定分级，当前只保存录入结果，不自动计算；规则派生属二期。',
+      headline: '评定者分级规则（历史记录未派生）',
+      desc: '该记录的计分结果保存于旧版规则，未包含 CDR 自动派生数据；重新提交评分即可由系统自动派生总体分级与 CDR-SB。',
       lines: [],
       missing: [],
       norms: []

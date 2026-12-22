@@ -625,8 +625,162 @@
     }
   ],
   "scoring": {
-    "mode": "none",
-    "norms": [],
-    "description": "满分 30。执行功能 0–1（连线正确得 1）；流畅性 0–2（N≥13 得 2，8–12 得 1，≤7 得 0）；定向 0–6（每项 1）；计算 0–3（3 种付款方式得 3 分，2 种 2 分，1 种 1 分）；抽象 0–3（每组 1）；延迟回忆 0–5（自由回忆每词 1，提示不计分）；视知觉 0–3（9–10 件 3 分，6–8 件 2 分，4–5 件 1 分，0–3 件 0 分）；命名 0–4（每个 1）；注意 0–3（第一行错误 0–1 得 1；第二行错误 ≤2 得 2，3 个得 1，≥4 得 0）。即刻回忆、流畅性分段、施测时间不计分。界值参考：≤19（文盲/小学）、≤22（中学）、≤24（大学）为异常。分项阈值换算属算分形式 C（合成派生），需二期规则引擎；一期只保存原始作答，不计分、不显示界值。"
+    "mode": "derived",
+    "derived": {
+      "vars": [
+        {
+          "id": "a1",
+          "expr": "MOCA.ATT.1",
+          "bands": [
+            {
+              "max": 1,
+              "value": 1
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "expr": "MOCA.ATT.2",
+          "bands": [
+            {
+              "max": 2,
+              "value": 2
+            },
+            {
+              "max": 3,
+              "value": 1
+            },
+            {
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "components": [
+        {
+          "id": "exec",
+          "label": "执行功能",
+          "expr": "MOCA.EXEC.1"
+        },
+        {
+          "id": "vf",
+          "label": "流畅性",
+          "expr": "MOCA.VF.N",
+          "bands": [
+            {
+              "min": 13,
+              "value": 2
+            },
+            {
+              "min": 8,
+              "value": 1
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "ori",
+          "label": "定向",
+          "items": [
+            "MOCA.OR.1",
+            "MOCA.OR.2",
+            "MOCA.OR.3",
+            "MOCA.OR.4",
+            "MOCA.OR.5",
+            "MOCA.OR.6"
+          ],
+          "expr": "SUM"
+        },
+        {
+          "id": "calc",
+          "label": "计算",
+          "expr": "MOCA.CALC.N"
+        },
+        {
+          "id": "abs",
+          "label": "抽象",
+          "items": [
+            "MOCA.ABS.1",
+            "MOCA.ABS.2",
+            "MOCA.ABS.3"
+          ],
+          "expr": "SUM"
+        },
+        {
+          "id": "dr",
+          "label": "延迟回忆",
+          "items": [
+            "MOCA.DR.01",
+            "MOCA.DR.02",
+            "MOCA.DR.03",
+            "MOCA.DR.04",
+            "MOCA.DR.05"
+          ],
+          "expr": "SUM"
+        },
+        {
+          "id": "vs",
+          "label": "视知觉",
+          "expr": "MOCA.VS.N",
+          "bands": [
+            {
+              "min": 9,
+              "value": 3
+            },
+            {
+              "min": 6,
+              "value": 2
+            },
+            {
+              "min": 4,
+              "value": 1
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "nam",
+          "label": "命名",
+          "items": [
+            "MOCA.NAM.1",
+            "MOCA.NAM.2",
+            "MOCA.NAM.3",
+            "MOCA.NAM.4"
+          ],
+          "expr": "SUM"
+        },
+        {
+          "id": "att",
+          "label": "注意",
+          "expr": "a1 + a2"
+        }
+      ],
+      "total": "exec + vf + ori + calc + abs + dr + vs + nam + att"
+    },
+    "norms": [
+      {
+        "type": "education",
+        "education": "文盲/小学",
+        "threshold": 19
+      },
+      {
+        "type": "education",
+        "education": "中学",
+        "threshold": 22
+      },
+      {
+        "type": "education",
+        "education": "大学",
+        "threshold": 24
+      }
+    ],
+    "description": "满分 30。执行功能 0–1（连线正确得 1）；流畅性 0–2（N≥13 得 2，8–12 得 1，≤7 得 0）；定向 0–6（每项 1）；计算 0–3（3 种付款方式得 3 分，2 种 2 分，1 种 1 分）；抽象 0–3（每组 1）；延迟回忆 0–5（自由回忆每词 1，提示不计分）；视知觉 0–3（9–10 件 3 分，6–8 件 2 分，4–5 件 1 分，0–3 件 0 分）；命名 0–4（每个 1）；注意 0–3（第一行错误 0–1 得 1；第二行错误 ≤2 得 2，3 个得 1，≥4 得 0）。即刻回忆、流畅性分段、施测时间不计分。算分形式 C（合成派生）：二期已由计分引擎按上述分档与求和自动计算总分。norms 为界值参考：≤19（文盲/小学）、≤22（中学）、≤24（大学）为异常，仅作参考显示，系统不作自动判定。"
   }
 }

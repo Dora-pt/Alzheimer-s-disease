@@ -63,17 +63,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -91,17 +91,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -119,17 +119,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -147,17 +147,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -175,17 +175,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -203,17 +203,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -231,17 +231,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -259,17 +259,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -287,17 +287,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -315,17 +315,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -343,17 +343,17 @@
             {
               "code": "2",
               "label": "较好",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "较差",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "很差",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -371,17 +371,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -399,17 +399,17 @@
             {
               "code": "2",
               "label": "小于 1 次/周",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "1–2 次/周",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "≥3 次/周",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -427,17 +427,17 @@
             {
               "code": "2",
               "label": "偶尔有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "3",
               "label": "有时有",
-              "score": 0
+              "score": 2
             },
             {
               "code": "4",
               "label": "经常有",
-              "score": 0
+              "score": 3
             }
           ]
         },
@@ -613,8 +613,200 @@
     }
   ],
   "scoring": {
-    "mode": "none",
-    "norms": [],
-    "description": "PSQI 由 7 个成分分构成（睡眠质量、入睡时间、睡眠时间、睡眠效率、睡眠障碍、催眠药物、日间功能障碍），各 0–3 分，总分 0–21；睡眠效率 = 实际睡眠时间 ÷ 在床时间 × 100%。成分分与总分由评定者按纸面规则计算，一期只保存原始作答，不计分。"
+    "mode": "derived",
+    "derived": {
+      "vars": [
+        {
+          "id": "q2",
+          "expr": "PSQI.02",
+          "bands": [
+            {
+              "max": 15,
+              "value": 0
+            },
+            {
+              "max": 30,
+              "value": 1
+            },
+            {
+              "max": 60,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "inbed",
+          "expr": "if(PSQI.03 > PSQI.01, PSQI.03 - PSQI.01, if(PSQI.03 < PSQI.01, PSQI.03 - PSQI.01 + 24, 24))"
+        },
+        {
+          "id": "eff",
+          "expr": "PSQI.04 / inbed * 100"
+        }
+      ],
+      "components": [
+        {
+          "id": "sleep_quality",
+          "label": "A 睡眠质量",
+          "expr": "PSQI.06"
+        },
+        {
+          "id": "sleep_latency",
+          "label": "B 入睡时间",
+          "expr": "q2 + PSQI.05A",
+          "bands": [
+            {
+              "max": 0,
+              "value": 0
+            },
+            {
+              "max": 2,
+              "value": 1
+            },
+            {
+              "max": 4,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "sleep_duration",
+          "label": "C 睡眠时间",
+          "expr": "PSQI.04",
+          "bands": [
+            {
+              "gt": 7,
+              "value": 0
+            },
+            {
+              "gt": 6,
+              "value": 1
+            },
+            {
+              "gt": 5,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "sleep_efficiency",
+          "label": "D 睡眠效率",
+          "expr": "eff",
+          "bands": [
+            {
+              "min": 85,
+              "value": 0
+            },
+            {
+              "min": 75,
+              "value": 1
+            },
+            {
+              "min": 65,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "sleep_disturbance",
+          "label": "E 睡眠障碍",
+          "items": [
+            "PSQI.05B",
+            "PSQI.05C",
+            "PSQI.05D",
+            "PSQI.05E",
+            "PSQI.05F",
+            "PSQI.05G",
+            "PSQI.05H",
+            "PSQI.05I",
+            "PSQI.05J"
+          ],
+          "expr": "SUM",
+          "bands": [
+            {
+              "max": 0,
+              "value": 0
+            },
+            {
+              "max": 9,
+              "value": 1
+            },
+            {
+              "max": 18,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "sleep_medication",
+          "label": "F 催眠药物",
+          "expr": "PSQI.07"
+        },
+        {
+          "id": "daytime_dysfunction",
+          "label": "G 日间功能障碍",
+          "expr": "PSQI.08 + PSQI.09",
+          "bands": [
+            {
+              "max": 0,
+              "value": 0
+            },
+            {
+              "max": 2,
+              "value": 1
+            },
+            {
+              "max": 4,
+              "value": 2
+            },
+            {
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "total": "sleep_quality + sleep_latency + sleep_duration + sleep_efficiency + sleep_disturbance + sleep_medication + daytime_dysfunction"
+    },
+    "norms": [
+      {
+        "type": "range",
+        "from": 0,
+        "to": 5,
+        "label": "睡眠质量很好"
+      },
+      {
+        "type": "range",
+        "from": 6,
+        "to": 10,
+        "label": "睡眠质量还行"
+      },
+      {
+        "type": "range",
+        "from": 11,
+        "to": 15,
+        "label": "睡眠质量一般"
+      },
+      {
+        "type": "range",
+        "from": 16,
+        "to": 21,
+        "label": "睡眠质量很差"
+      }
+    ],
+    "description": "PSQI 由 7 个成分分构成（A 睡眠质量、B 入睡时间、C 睡眠时间、D 睡眠效率、E 睡眠障碍、F 催眠药物、G 日间功能障碍），各 0–3 分，总分 0–21；睡眠效率 = 实际睡眠时间 ÷ 在床时间 × 100%。算分形式 C（合成派生）：Q5a–Q5j、Q6、Q7、Q8、Q9 选项按 0–3 赋分，B = Q2 分档 + Q5a 分档，C 按实际睡眠小时数分档，D 按睡眠效率分档，E = Q5b–Q5j 之和分档，G = Q8 + Q9 分档；二期已由计分引擎自动计算。norms 仅作参考显示，系统不作自动判定。"
   }
 }

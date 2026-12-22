@@ -2,7 +2,10 @@
   <div
     v-if="item.type === 'radio'"
     class="options radio-group"
-    :class="{ 'paper-radio': variant === 'paper-table' }"
+    :class="{
+      'paper-radio': variant === 'paper-table',
+      'paper-radio-multi': variant === 'paper-table' && (item.options?.length ?? 0) > 2
+    }"
   >
     <label
       v-for="option in item.options ?? []"
@@ -19,7 +22,7 @@
         @change="emit('update:modelValue', option.code)"
       />
       <template v-if="variant === 'paper-table'">
-        <span class="paper-digit">{{ option.score ?? option.label }}</span>
+        <span class="paper-digit">{{ paperDisplay(option) }}</span>
       </template>
       <template v-else>
         <span class="mark" aria-hidden="true" />
@@ -197,6 +200,18 @@ const textValue = computed(() => {
   const value = props.modelValue
   return value === undefined || value === null ? '' : String(value)
 })
+
+const paperShowScore = computed(() => {
+  const options = props.item.options ?? []
+  if (!options.length) return false
+  if (options.some((option) => typeof option.score !== 'number')) return false
+  const scores = options.map((option) => option.score as number)
+  if (scores.every((score) => score === scores[0])) return false
+  return scores[0] > 0
+})
+
+const paperDisplay = (option: { label: string; score?: number }) =>
+  paperShowScore.value ? String(option.score) : option.label
 
 const numberStep = computed(() => {
   const decimals = props.item.decimals ?? 0
@@ -392,6 +407,17 @@ const timerDuration = computed(() => {
   width: 100%;
   height: 100%;
   justify-items: stretch;
+}
+
+/* 超过 2 个选项时按表头列宽等分 */
+.radio-group.paper-radio.paper-radio-multi {
+  display: flex;
+}
+
+.paper-radio-multi .option {
+  flex: 1 1 0;
+  width: auto;
+  white-space: nowrap;
 }
 
 .paper-radio .option {

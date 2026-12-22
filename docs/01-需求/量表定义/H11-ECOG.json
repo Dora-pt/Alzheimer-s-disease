@@ -417,8 +417,13 @@
     }
   ],
   "scoring": {
-    "mode": "none",
+    "mode": "formula",
+    "items": "*",
+    "formula": "SUM / COUNT",
+    "naOptions": [
+      "NA"
+    ],
     "norms": [],
-    "description": "按 1–4 计分（NA 剔除）。总分 = 各完成项之和 ÷ 完成项数，范围 1–4，均值越高表示日常认知越差。均值计分需计数支持，属二期；一期只保存原始作答，不计分。"
+    "description": "按 1–4 计分（NA 剔除）。总分 = 各完成项之和 ÷ 完成项数，范围 1–4，均值越高表示日常认知越差。算分形式 B（公式）：formula = SUM / COUNT，naOptions 指定 NA 不计入分子与分母；二期已由计分引擎自动计算，所选 NA 的条目不计入均值。"
   }
 }

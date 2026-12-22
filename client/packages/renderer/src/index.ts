@@ -99,13 +99,56 @@ export type NormDefinition =
   | { type: 'education'; education: string; threshold: number }
   | { type: 'range'; from: number; to: number; label: string }
 
-export type ScoringMode = 'sum' | 'reverse' | 'formula' | 'rule' | 'none'
+export type ScoringMode = 'sum' | 'reverse' | 'formula' | 'derived' | 'rule' | 'none'
+
+export type BandRule = {
+  min?: number
+  max?: number
+  gt?: number
+  lt?: number
+  value: number
+}
+
+export type DerivedVar = {
+  id: string
+  expr?: string
+  items?: string[]
+  bands?: BandRule[]
+}
+
+export type DerivedComponent = {
+  id: string
+  label: string
+  expr?: string
+  items?: string[]
+  bands?: BandRule[]
+}
+
+export type DerivedScoring = {
+  vars?: DerivedVar[]
+  components: DerivedComponent[]
+  total: string
+}
+
+export type RuleDomain = {
+  id: string
+  item: string
+}
+
+export type RuleScoring = {
+  type: 'cdr'
+  domains: RuleDomain[]
+  main: string
+}
 
 export type ScoringDefinition = {
   mode: ScoringMode
   items?: '*' | string[]
   reverseItems?: string[]
   formula?: string
+  naOptions?: string[]
+  derived?: DerivedScoring
+  rule?: RuleScoring
   description?: string
   norms?: NormDefinition[]
 }
@@ -150,7 +193,7 @@ const ITEM_TYPES: ItemType[] = [
   'card'
 ]
 const PLUGIN_TYPES: ItemType[] = ['matrix', 'timer', 'card']
-const SCORING_MODES: ScoringMode[] = ['sum', 'reverse', 'formula', 'rule', 'none']
+const SCORING_MODES: ScoringMode[] = ['sum', 'reverse', 'formula', 'derived', 'rule', 'none']
 
 const SCALE_KEYS = [
   'scaleCode',
@@ -184,7 +227,17 @@ const ITEM_KEYS = [
   'pluginConfig'
 ]
 const OPTION_KEYS = ['code', 'label', 'score']
-const SCORING_KEYS = ['mode', 'items', 'reverseItems', 'formula', 'description', 'norms']
+const SCORING_KEYS = [
+  'mode',
+  'items',
+  'reverseItems',
+  'formula',
+  'naOptions',
+  'derived',
+  'rule',
+  'description',
+  'norms'
+]
 const LAYOUT_KEYS = ['mode', 'table']
 const TABLE_KEYS = ['headerRows', 'columns', 'rows']
 const CELL_KEYS = ['text', 'item', 'colspan', 'rowspan']
@@ -287,38 +340,394 @@ function validateShowIf(expr: string, path: string, itemCodes: Set<string>, issu
   }
 }
 
-function validateFormula(formula: string, path: string, itemCodes: Set<string>, issues: ValidationIssue[]) {
-  if (/'|"|=>|eval|function|<script/i.test(formula)) {
+type ExpressionOptions = {
+  allowStrings?: boolean
+  builtins?: string[]
+}
+
+function validateExpression(
+  expr: string,
+  path: string,
+  allowedIds: Set<string>,
+  issues: ValidationIssue[],
+  options: ExpressionOptions = {}
+) {
+  if (/=>|\beval\b|\bfunction\b|<script|javascript:/i.test(expr)) {
+    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式含可执行内容' })
+    return
+  }
+  const builtins = options.builtins ?? []
+  let stripped = expr
+  if (options.allowStrings) {
+    stripped = expr.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, '0')
+    if (/['"]/.test(stripped)) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式字符串字面量未闭合' })
+      return
+    }
+  } else if (/['"]/.test(expr)) {
     issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '公式含字符串或可执行内容' })
     return
   }
-  const stripped = formula.replace(/\bround\b/g, '').replace(/\bSUM\b/g, '')
-  if (!/^[A-Za-z0-9_.+\-*/()\s]*$/.test(stripped)) {
-    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '公式含非法字符' })
+  const withoutBuiltins = builtins.reduce(
+    (acc, name) => acc.replace(new RegExp(`\\b${name}\\b`, 'g'), ''),
+    stripped
+  )
+  const charset = options.allowStrings
+    ? /^[A-Za-z0-9_.+\-*/()\s,<>=!&|]*$/
+    : /^[A-Za-z0-9_.+\-*/()\s]*$/
+  if (!charset.test(withoutBuiltins)) {
+    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式含非法字符' })
     return
   }
-  const identifiers = stripped.match(/[A-Z][A-Z0-9]*(?:\.[A-Z0-9]+)*/g) ?? []
+  if (options.allowStrings) {
+    if (/(^|[^!])!(?!=)/.test(withoutBuiltins)) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式不支持逻辑非运算符' })
+    }
+    if (/(^|[^=!<>])=([^=]|$)/.test(withoutBuiltins)) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '相等比较必须写成 ==' })
+    }
+    if (/(^|[^&])&([^&]|$)/.test(withoutBuiltins) || /(^|[^|])\|([^|]|$)/.test(withoutBuiltins)) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '逻辑运算符必须写成 && 或 ||' })
+    }
+  }
+  const identifiers = withoutBuiltins.match(/[A-Za-z_][A-Za-z0-9_.]*/g) ?? []
   for (const id of identifiers) {
-    if (!itemCodes.has(id)) {
+    if (id === 'null' || id === 'true' || id === 'false') continue
+    if (builtins.includes(id)) continue
+    if (!allowedIds.has(id)) {
       issues.push({
         code: 'META_SEMANTIC_FORMULA_REF',
         path,
-        message: `公式引用了不存在的条目 ${id}`
+        message: `表达式引用了不存在的条目或变量 ${id}`
       })
     }
   }
-  const parens = [...formula].filter((ch) => ch === '(' || ch === ')')
+  const parens = [...stripped].filter((ch) => ch === '(' || ch === ')')
   let depth = 0
   for (const ch of parens) {
     depth += ch === '(' ? 1 : -1
     if (depth < 0) break
   }
   if (depth !== 0) {
-    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '公式括号不匹配' })
+    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式括号不匹配' })
   }
-  if (/[+\-*/]\s*$/.test(formula.trim())) {
-    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '公式不能以运算符结尾' })
+  const trailing = options.allowStrings ? /[+\-*/<>=&|,]\s*$/ : /[+\-*/]\s*$/
+  if (trailing.test(expr.trim())) {
+    issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path, message: '表达式不能以运算符结尾' })
   }
+}
+
+function validateFormula(formula: string, path: string, itemCodes: Set<string>, issues: ValidationIssue[]) {
+  validateExpression(formula, path, itemCodes, issues, { builtins: ['round', 'SUM', 'COUNT'] })
+}
+
+const DERIVED_BUILTINS = ['round', 'SUM', 'COUNT', 'if']
+const DERIVED_RESERVED = new Set(['sum', 'count', 'round', 'if', 'true', 'false', 'null'])
+const DERIVED_ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/
+const BAND_KEYS = ['min', 'max', 'gt', 'lt', 'value']
+
+function validateItemRefList(
+  value: unknown,
+  path: string,
+  itemCodes: Set<string>,
+  issues: ValidationIssue[]
+): string[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) {
+    issues.push({ code: 'META_INVALID_FIELD', path, message: '条目列表必须是非空数组' })
+    return undefined
+  }
+  const seen = new Set<string>()
+  for (const code of value) {
+    if (!isNonEmptyString(code)) {
+      issues.push({ code: 'META_INVALID_FIELD', path, message: '条目列表只能包含条目码字符串' })
+      continue
+    }
+    if (!itemCodes.has(code)) {
+      issues.push({ code: 'META_SEMANTIC_SCORING_REF', path, message: `引用了不存在的条目 ${code}` })
+    }
+    if (seen.has(code)) {
+      issues.push({ code: 'META_SEMANTIC_SCORING_DUPLICATE', path, message: `条目重复：${code}` })
+    }
+    seen.add(code)
+  }
+  return [...seen]
+}
+
+function validateBands(bands: unknown, path: string, issues: ValidationIssue[]): BandRule[] | undefined {
+  if (!Array.isArray(bands) || bands.length === 0) {
+    issues.push({ code: 'META_INVALID_FIELD', path, message: 'bands 必须是非空数组' })
+    return undefined
+  }
+  const result: BandRule[] = []
+  bands.forEach((band, index) => {
+    const bandPath = `${path}[${index}]`
+    if (!isObject(band)) {
+      issues.push({ code: 'META_INVALID_FIELD', path: bandPath, message: 'band 必须是对象' })
+      return
+    }
+    checkUnknownKeys(band, BAND_KEYS, bandPath, issues)
+    if (!isFiniteNumber(band.value)) {
+      issues.push({ code: 'META_REQUIRED_FIELD', path: `${bandPath}.value`, message: 'band.value 必须是数字' })
+    }
+    let hasCondition = false
+    for (const key of ['min', 'max', 'gt', 'lt'] as const) {
+      const bound = band[key]
+      if (bound === undefined) continue
+      hasCondition = true
+      if (!isFiniteNumber(bound)) {
+        issues.push({ code: 'META_INVALID_FIELD', path: `${bandPath}.${key}`, message: `band.${key} 必须是数字` })
+      }
+    }
+    if (isFiniteNumber(band.min) && isFiniteNumber(band.max) && band.min > band.max) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: bandPath, message: 'band.min 不能大于 max' })
+    }
+    if (isFiniteNumber(band.gt) && isFiniteNumber(band.lt) && band.gt >= band.lt) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: bandPath, message: 'band.gt 必须小于 lt' })
+    }
+    const isLast = index === bands.length - 1
+    if (isLast && hasCondition) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: bandPath, message: '最后一档必须是无条件兜底档' })
+    }
+    if (!isLast && !hasCondition) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: bandPath, message: '非兜底档至少需要一个边界条件' })
+    }
+    result.push({ ...band } as BandRule)
+  })
+  return result
+}
+
+function validateDerived(
+  raw: unknown,
+  path: string,
+  itemCodes: Set<string>,
+  issues: ValidationIssue[]
+): DerivedScoring | undefined {
+  if (!isObject(raw)) {
+    issues.push({ code: 'META_INVALID_FIELD', path, message: 'derived 必须是对象' })
+    return undefined
+  }
+  checkUnknownKeys(raw, ['vars', 'components', 'total'], path, issues)
+  const varIds = new Set<string>()
+  const varDefs: DerivedVar[] = []
+  if (raw.vars !== undefined) {
+    if (!Array.isArray(raw.vars)) {
+      issues.push({ code: 'META_INVALID_FIELD', path: `${path}.vars`, message: 'derived.vars 必须是数组' })
+    } else {
+      raw.vars.forEach((entry, index) => {
+        const entryPath = `${path}.vars[${index}]`
+        if (!isObject(entry)) {
+          issues.push({ code: 'META_INVALID_FIELD', path: entryPath, message: 'derived 变量必须是对象' })
+          return
+        }
+        checkUnknownKeys(entry, ['id', 'expr', 'items', 'bands'], entryPath, issues)
+        const id = entry.id
+        if (!isNonEmptyString(id) || !DERIVED_ID_RE.test(id) || DERIVED_RESERVED.has(id.toLowerCase())) {
+          issues.push({ code: 'META_INVALID_CODE', path: `${entryPath}.id`, message: 'derived 变量 id 须为字母开头且非保留字的标识符' })
+          return
+        }
+        if (varIds.has(id) || itemCodes.has(id)) {
+          issues.push({ code: 'META_DUPLICATE_CODE', path: `${entryPath}.id`, message: `derived 变量 id 重复 ${id}` })
+          return
+        }
+        let items: string[] | undefined
+        let parsedItems: string[] | undefined
+        if (entry.items !== undefined) {
+          parsedItems = validateItemRefList(entry.items, `${entryPath}.items`, itemCodes, issues)
+          items = Array.isArray(entry.items) ? (entry.items as string[]).filter((code) => typeof code === 'string') : undefined
+        }
+        const hasExpr = entry.expr !== undefined
+        if (hasExpr) {
+          if (!isNonEmptyString(entry.expr)) {
+            issues.push({ code: 'META_INVALID_FIELD', path: `${entryPath}.expr`, message: 'derived 变量 expr 必须是非空字符串' })
+          } else {
+            const allowed = new Set<string>([...itemCodes, ...varIds])
+            validateExpression(entry.expr, `${entryPath}.expr`, allowed, issues, {
+              allowStrings: true,
+              builtins: DERIVED_BUILTINS
+            })
+            if (/\b(SUM|COUNT)\b/.test(entry.expr) && parsedItems === undefined) {
+              issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: `${entryPath}.expr`, message: '引用 SUM/COUNT 时必须声明 items' })
+            }
+          }
+        } else if (entry.items === undefined) {
+          issues.push({ code: 'META_REQUIRED_FIELD', path: entryPath, message: 'derived 变量必须提供 expr 或 items' })
+        }
+        const bands = entry.bands !== undefined ? validateBands(entry.bands, `${entryPath}.bands`, issues) : undefined
+        varIds.add(id)
+        varDefs.push({
+          id,
+          ...(typeof entry.expr === 'string' ? { expr: entry.expr } : {}),
+          ...(items !== undefined && entry.items !== undefined ? { items: items as DerivedVar['items'] } : {}),
+          ...(bands !== undefined ? { bands } : {})
+        })
+      })
+    }
+  }
+
+  const componentIds = new Set<string>()
+  const components: DerivedComponent[] = []
+  if (!Array.isArray(raw.components) || raw.components.length === 0) {
+    issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.components`, message: 'derived.components 必须是非空数组' })
+  } else {
+    raw.components.forEach((entry, index) => {
+      const entryPath = `${path}.components[${index}]`
+      if (!isObject(entry)) {
+        issues.push({ code: 'META_INVALID_FIELD', path: entryPath, message: 'derived 分项必须是对象' })
+        return
+      }
+      checkUnknownKeys(entry, ['id', 'label', 'expr', 'items', 'bands'], entryPath, issues)
+      const id = entry.id
+      const validId = isNonEmptyString(id) && DERIVED_ID_RE.test(id) && !DERIVED_RESERVED.has(id.toLowerCase())
+      if (!validId) {
+        issues.push({ code: 'META_INVALID_CODE', path: `${entryPath}.id`, message: 'derived 分项 id 须为字母开头且非保留字的标识符' })
+      } else if (varIds.has(id as string) || componentIds.has(id as string) || itemCodes.has(id as string)) {
+        issues.push({ code: 'META_DUPLICATE_CODE', path: `${entryPath}.id`, message: `derived 分项 id 重复 ${String(id)}` })
+      }
+      if (!isNonEmptyString(entry.label)) {
+        issues.push({ code: 'META_REQUIRED_FIELD', path: `${entryPath}.label`, message: 'derived 分项缺少 label' })
+      }
+      let items: string[] | undefined
+      let parsedItems: string[] | undefined
+      if (entry.items !== undefined) {
+        parsedItems = validateItemRefList(entry.items, `${entryPath}.items`, itemCodes, issues)
+        items = Array.isArray(entry.items) ? (entry.items as string[]).filter((code) => typeof code === 'string') : undefined
+      }
+      const hasExpr = entry.expr !== undefined
+      if (hasExpr) {
+        if (!isNonEmptyString(entry.expr)) {
+          issues.push({ code: 'META_INVALID_FIELD', path: `${entryPath}.expr`, message: 'derived 分项 expr 必须是非空字符串' })
+        } else {
+          const allowed = new Set<string>([...itemCodes, ...varIds])
+          validateExpression(entry.expr, `${entryPath}.expr`, allowed, issues, {
+            allowStrings: true,
+            builtins: DERIVED_BUILTINS
+          })
+          if (/\b(SUM|COUNT)\b/.test(entry.expr) && parsedItems === undefined) {
+            issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: `${entryPath}.expr`, message: '引用 SUM/COUNT 时必须声明 items' })
+          }
+        }
+      } else if (entry.items === undefined) {
+        issues.push({ code: 'META_REQUIRED_FIELD', path: entryPath, message: 'derived 分项必须提供 expr 或 items' })
+      }
+      const bands = entry.bands !== undefined ? validateBands(entry.bands, `${entryPath}.bands`, issues) : undefined
+      if (validId) componentIds.add(id as string)
+      components.push({
+        id: (id as string) ?? '',
+        label: (entry.label as string) ?? '',
+        ...(typeof entry.expr === 'string' ? { expr: entry.expr } : {}),
+        ...(items !== undefined && entry.items !== undefined ? { items: items as DerivedComponent['items'] } : {}),
+        ...(bands !== undefined ? { bands } : {})
+      })
+    })
+  }
+
+  let total = ''
+  if (!isNonEmptyString(raw.total)) {
+    issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.total`, message: 'derived.total 必须是非空表达式' })
+  } else {
+    total = raw.total
+    const allowed = new Set<string>([...itemCodes, ...varIds, ...componentIds])
+    validateExpression(total, `${path}.total`, allowed, issues, {
+      allowStrings: true,
+      builtins: DERIVED_BUILTINS
+    })
+    if (/\b(SUM|COUNT)\b/.test(total)) {
+      issues.push({ code: 'META_SEMANTIC_FORMULA_SYNTAX', path: `${path}.total`, message: 'derived.total 不能引用 SUM/COUNT' })
+    }
+  }
+
+  return {
+    ...(varDefs.length > 0 ? { vars: varDefs } : {}),
+    components,
+    total
+  }
+}
+
+function validateRule(
+  raw: unknown,
+  path: string,
+  itemCodes: Set<string>,
+  itemByCode: Map<string, ScaleItem>,
+  issues: ValidationIssue[]
+): RuleScoring | undefined {
+  if (!isObject(raw)) {
+    issues.push({ code: 'META_INVALID_FIELD', path, message: 'rule 必须是对象' })
+    return undefined
+  }
+  checkUnknownKeys(raw, ['type', 'domains', 'main'], path, issues)
+  if (raw.type !== 'cdr') {
+    issues.push({ code: 'META_INVALID_ENUM', path: `${path}.type`, message: 'rule.type 目前只支持 cdr' })
+  }
+  const domains: RuleDomain[] = []
+  const ids = new Set<string>()
+  if (!Array.isArray(raw.domains) || raw.domains.length !== 6) {
+    issues.push({ code: 'META_INVALID_FIELD', path: `${path}.domains`, message: 'cdr 规则必须提供 6 个功能域' })
+  } else {
+    raw.domains.forEach((domain, index) => {
+      const domainPath = `${path}.domains[${index}]`
+      if (!isObject(domain)) {
+        issues.push({ code: 'META_INVALID_FIELD', path: domainPath, message: '功能域必须是对象' })
+        return
+      }
+      checkUnknownKeys(domain, ['id', 'item'], domainPath, issues)
+      if (!isNonEmptyString(domain.id)) {
+        issues.push({ code: 'META_REQUIRED_FIELD', path: `${domainPath}.id`, message: '功能域缺少 id' })
+      } else if (ids.has(domain.id)) {
+        issues.push({ code: 'META_DUPLICATE_CODE', path: `${domainPath}.id`, message: `功能域 id 重复 ${domain.id}` })
+      } else {
+        ids.add(domain.id)
+      }
+      if (!isNonEmptyString(domain.item)) {
+        issues.push({ code: 'META_REQUIRED_FIELD', path: `${domainPath}.item`, message: '功能域缺少 item' })
+      } else if (!itemCodes.has(domain.item)) {
+        issues.push({ code: 'META_SEMANTIC_SCORING_REF', path: `${domainPath}.item`, message: `功能域引用了不存在的条目 ${domain.item}` })
+      } else {
+        const item = itemByCode.get(domain.item)
+        if (item && (item.type !== 'radio' || !item.options || !item.options.some((option) => typeof option.score === 'number'))) {
+          issues.push({ code: 'META_SEMANTIC_SCORING_REF', path: `${domainPath}.item`, message: `功能域条目 ${domain.item} 必须是带选项分值的单选条目` })
+        }
+      }
+      domains.push({ id: (domain.id as string) ?? '', item: (domain.item as string) ?? '' })
+    })
+  }
+  if (!isNonEmptyString(raw.main)) {
+    issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.main`, message: 'rule.main 必须指定主功能域 id' })
+  } else if (!ids.has(raw.main)) {
+    issues.push({ code: 'META_SEMANTIC_SCORING_REF', path: `${path}.main`, message: `rule.main 引用了未知功能域 ${raw.main}` })
+  }
+  return { type: 'cdr', domains, main: (raw.main as string) ?? '' }
+}
+
+function validateNaOptions(
+  raw: unknown,
+  path: string,
+  itemByCode: Map<string, ScaleItem>,
+  issues: ValidationIssue[]
+): string[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    issues.push({ code: 'META_INVALID_FIELD', path, message: 'naOptions 必须是非空数组' })
+    return undefined
+  }
+  const allOptionCodes = new Set<string>()
+  for (const item of itemByCode.values()) {
+    for (const option of item.options ?? []) allOptionCodes.add(option.code)
+  }
+  const seen = new Set<string>()
+  raw.forEach((code, index) => {
+    if (!isNonEmptyString(code)) {
+      issues.push({ code: 'META_INVALID_FIELD', path: `${path}[${index}]`, message: 'naOptions 只能包含字符串' })
+      return
+    }
+    if (seen.has(code)) {
+      issues.push({ code: 'META_SEMANTIC_SCORING_DUPLICATE', path: `${path}[${index}]`, message: `naOptions 重复：${code}` })
+      return
+    }
+    seen.add(code)
+    if (!allOptionCodes.has(code)) {
+      issues.push({ code: 'META_SEMANTIC_SCORING_REF', path: `${path}[${index}]`, message: `naOptions 引用了不存在的选项码 ${code}` })
+    }
+  })
+  return [...seen]
 }
 
 function validateNorms(norms: unknown, path: string, issues: ValidationIssue[]): NormDefinition[] {
@@ -409,14 +818,18 @@ function validateScoring(
     issues.push({
       code: 'META_INVALID_ENUM',
       path: `${path}.mode`,
-      message: 'scoring.mode 只能是 sum/reverse/formula/rule/none'
+      message: 'scoring.mode 只能是 sum/reverse/formula/derived/rule/none'
     })
     return undefined
   }
   const itemCodes = collectItemCodes(sections)
+  const itemByCode = new Map<string, ScaleItem>()
+  for (const section of sections) {
+    for (const item of section.items) itemByCode.set(item.code, item)
+  }
   let items: '*' | string[] | undefined
 
-  if (mode !== 'none' && mode !== 'rule') {
+  if (mode !== 'none' && mode !== 'rule' && mode !== 'derived') {
     if (scoring.items === undefined) {
       issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.items`, message: 'sum/reverse/formula 必须给 items' })
     }
@@ -471,6 +884,37 @@ function validateScoring(
     }
   }
 
+  let naOptions: string[] | undefined
+  if (scoring.naOptions !== undefined) {
+    if (mode !== 'formula') {
+      issues.push({ code: 'META_INVALID_FIELD', path: `${path}.naOptions`, message: 'naOptions 仅可用于 formula 模式' })
+    } else {
+      naOptions = validateNaOptions(scoring.naOptions, `${path}.naOptions`, itemByCode, issues)
+    }
+  }
+
+  let derived: DerivedScoring | undefined
+  if (mode === 'derived') {
+    if (scoring.derived === undefined) {
+      issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.derived`, message: 'derived 模式必须给 derived' })
+    } else {
+      derived = validateDerived(scoring.derived, `${path}.derived`, itemCodes, issues)
+    }
+  } else if (scoring.derived !== undefined) {
+    issues.push({ code: 'META_INVALID_FIELD', path: `${path}.derived`, message: 'derived 仅可用于 derived 模式' })
+  }
+
+  let rule: RuleScoring | undefined
+  if (mode === 'rule') {
+    if (scoring.rule === undefined) {
+      issues.push({ code: 'META_REQUIRED_FIELD', path: `${path}.rule`, message: 'rule 模式必须给 rule' })
+    } else {
+      rule = validateRule(scoring.rule, `${path}.rule`, itemCodes, itemByCode, issues)
+    }
+  } else if (scoring.rule !== undefined) {
+    issues.push({ code: 'META_INVALID_FIELD', path: `${path}.rule`, message: 'rule 仅可用于 rule 模式' })
+  }
+
   if (scoring.norms !== undefined) {
     validateNorms(scoring.norms, `${path}.norms`, issues)
   }
@@ -480,6 +924,9 @@ function validateScoring(
     ...(items !== undefined ? { items } : {}),
     ...(Array.isArray(scoring.reverseItems) ? { reverseItems: scoring.reverseItems as string[] } : {}),
     ...(typeof scoring.formula === 'string' ? { formula: scoring.formula } : {}),
+    ...(naOptions !== undefined ? { naOptions } : {}),
+    ...(derived !== undefined ? { derived } : {}),
+    ...(rule !== undefined ? { rule } : {}),
     ...(typeof scoring.description === 'string' ? { description: scoring.description } : {}),
     ...(scoring.norms !== undefined ? { norms: validateNorms(scoring.norms, `${path}.norms`, []) } : {})
   }

@@ -1701,8 +1701,179 @@
     }
   ],
   "scoring": {
-    "mode": "none",
-    "norms": [],
-    "description": "总分 0–30：每张图卡 20 s 内正确命名计 1 分（自发命名或语义提示后命名正确均给分，语音提示与三选一辨认不计分）。本定义按原表逐卡记录自发命名（NAM）、提示后命名（CUE）、三选一辨认（CHO）三项，共 30 × 3 = 90 项。界值按学历分档（初中 19 / 高中 21 / 大学 22，小于等于节点为异常），属学历分组，当前 norms 不支持。算分形式 C（合成派生）：每卡总分 = 自发命名 NAM 或提示后命名 CUE 正确记 1 分（三选一辨认 CHO 不计），需条件规则，属二期 rule 引擎；一期只记录、不计算、不显示界值。"
+    "mode": "derived",
+    "derived": {
+      "components": [
+        {
+          "id": "c02",
+          "label": "图卡 2「树」",
+          "expr": "if(BNT.02.NAM == 'Y', 1, if(BNT.02.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c03",
+          "label": "图卡 3「笔」",
+          "expr": "if(BNT.03.NAM == 'Y', 1, if(BNT.03.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c06",
+          "label": "图卡 6「剪刀」",
+          "expr": "if(BNT.06.NAM == 'Y', 1, if(BNT.06.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c08",
+          "label": "图卡 8「花」",
+          "expr": "if(BNT.08.NAM == 'Y', 1, if(BNT.08.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c09",
+          "label": "图卡 9「锯子」",
+          "expr": "if(BNT.09.NAM == 'Y', 1, if(BNT.09.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c12",
+          "label": "图卡 12「扫把」",
+          "expr": "if(BNT.12.NAM == 'Y', 1, if(BNT.12.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c14",
+          "label": "图卡 14「冬菇」",
+          "expr": "if(BNT.14.NAM == 'Y', 1, if(BNT.14.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c15",
+          "label": "图卡 15「衣架」",
+          "expr": "if(BNT.15.NAM == 'Y', 1, if(BNT.15.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c16",
+          "label": "图卡 16「轮椅」",
+          "expr": "if(BNT.16.NAM == 'Y', 1, if(BNT.16.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c17",
+          "label": "图卡 17「骆驼」",
+          "expr": "if(BNT.17.NAM == 'Y', 1, if(BNT.17.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c21",
+          "label": "图卡 21「羽毛球拍」",
+          "expr": "if(BNT.21.NAM == 'Y', 1, if(BNT.21.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c22",
+          "label": "图卡 22「蜗牛」",
+          "expr": "if(BNT.22.NAM == 'Y', 1, if(BNT.22.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c24",
+          "label": "图卡 24「海马」",
+          "expr": "if(BNT.24.NAM == 'Y', 1, if(BNT.24.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c25",
+          "label": "图卡 25「飞标」",
+          "expr": "if(BNT.25.NAM == 'Y', 1, if(BNT.25.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c30",
+          "label": "图卡 30「口琴」",
+          "expr": "if(BNT.30.NAM == 'Y', 1, if(BNT.30.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c31",
+          "label": "图卡 31「犀牛」",
+          "expr": "if(BNT.31.NAM == 'Y', 1, if(BNT.31.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c33",
+          "label": "图卡 33「冰屋」",
+          "expr": "if(BNT.33.NAM == 'Y', 1, if(BNT.33.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c36",
+          "label": "图卡 36「仙人掌」",
+          "expr": "if(BNT.36.NAM == 'Y', 1, if(BNT.36.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c37",
+          "label": "图卡 37「扶手电梯」",
+          "expr": "if(BNT.37.NAM == 'Y', 1, if(BNT.37.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c38",
+          "label": "图卡 38「竖琴」",
+          "expr": "if(BNT.38.NAM == 'Y', 1, if(BNT.38.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c42",
+          "label": "图卡 42「听诊器」",
+          "expr": "if(BNT.42.NAM == 'Y', 1, if(BNT.42.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c43",
+          "label": "图卡 43「金字塔」",
+          "expr": "if(BNT.43.NAM == 'Y', 1, if(BNT.43.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c46",
+          "label": "图卡 46「漏斗」",
+          "expr": "if(BNT.46.NAM == 'Y', 1, if(BNT.46.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c47",
+          "label": "图卡 47「手风琴」",
+          "expr": "if(BNT.47.NAM == 'Y', 1, if(BNT.47.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c50",
+          "label": "图卡 50「圆规」",
+          "expr": "if(BNT.50.NAM == 'Y', 1, if(BNT.50.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c52",
+          "label": "图卡 52「三脚架」",
+          "expr": "if(BNT.52.NAM == 'Y', 1, if(BNT.52.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c54",
+          "label": "图卡 54「钳」",
+          "expr": "if(BNT.54.NAM == 'Y', 1, if(BNT.54.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c57",
+          "label": "图卡 57「花棚」",
+          "expr": "if(BNT.57.NAM == 'Y', 1, if(BNT.57.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c59",
+          "label": "图卡 59「量角器」",
+          "expr": "if(BNT.59.NAM == 'Y', 1, if(BNT.59.CUE == 'Y', 1, 0))"
+        },
+        {
+          "id": "c60",
+          "label": "图卡 60「算盘」",
+          "expr": "if(BNT.60.NAM == 'Y', 1, if(BNT.60.CUE == 'Y', 1, 0))"
+        }
+      ],
+      "total": "c02 + c03 + c06 + c08 + c09 + c12 + c14 + c15 + c16 + c17 + c21 + c22 + c24 + c25 + c30 + c31 + c33 + c36 + c37 + c38 + c42 + c43 + c46 + c47 + c50 + c52 + c54 + c57 + c59 + c60"
+    },
+    "norms": [
+      {
+        "type": "education",
+        "education": "初中",
+        "threshold": 19
+      },
+      {
+        "type": "education",
+        "education": "高中",
+        "threshold": 21
+      },
+      {
+        "type": "education",
+        "education": "大学",
+        "threshold": 22
+      }
+    ],
+    "description": "总分 0–30：每张图卡 20 s 内正确命名计 1 分（自发命名或语义提示后命名正确均给分，语音提示与三选一辨认不计分）。本定义按原表逐卡记录自发命名（NAM）、提示后命名（CUE）、三选一辨认（CHO）三项，共 30 × 3 = 90 项。算分形式 C（合成派生）：每卡得分 = NAM 或 CUE 答对记 1 分（CHO 不计），30 张图卡合计 0–30；二期已由计分引擎自动派生。norms 为学历界值（初中 19 / 高中 21 / 大学 22，≤节点为异常），仅作参考显示，系统不作自动判定。"
   }
 }

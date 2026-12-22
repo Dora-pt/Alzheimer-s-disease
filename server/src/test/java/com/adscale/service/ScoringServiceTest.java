@@ -270,16 +270,283 @@ class ScoringServiceTest {
         assertThat(outcome.calcDetail()).contains("\"engine\":\"v1.8-none\"");
     }
 
+    // ---------- 二期：ECOG 均值（COUNT + naOptions） ----------
+
     @Test
-    void ruleModeIsNotAutoScoredInPhaseOne() {
-        String def = """
-                {"scaleCode":"CDR","sections":[{"code":"c","items":[
-                  {"code":"CDR.MEM","type":"radio","options":[{"code":"0","label":"0","score":0},{"code":"1","label":"1","score":1}]}
-                ]}],"scoring":{"mode":"rule","description":"CDR 总体分级"}}""";
-        ScoringService.Outcome outcome = service.compute(def, List.of(resp("CDR.MEM", "1")));
-        assertThat(outcome.totalScore()).isNull();
-        assertThat(outcome.calcStatus()).isEqualTo(0);
-        assertThat(outcome.calcDetail()).contains("\"engine\":\"v1.8-rule\"");
+    void ecogFormulaRealDefinitionAveragesFinishedItemsExcludingNa() {
+        String def = realDefinition("H11-ECOG.json");
+
+        Map<String, String> allOne = new HashMap<>();
+        Map<String, String> allFour = new HashMap<>();
+        Map<String, String> allTwo = new HashMap<>();
+        for (int i = 1; i <= 12; i++) {
+            String code = String.format("ECOG.%02d", i);
+            allOne.put(code, "1");
+            allTwo.put(code, "2");
+            allFour.put(code, "4");
+        }
+        ScoringService.Outcome min = service.compute(def, answerAll(def, allOne, ScoringServiceTest::minOption));
+        assertThat(min.totalScore()).isEqualByComparingTo("1.00");
+        assertThat(min.calcDetail()).contains("\"engine\":\"v1.8-formula\"").contains("COUNT=12");
+        assertThat(service.compute(def, answerAll(def, allFour, ScoringServiceTest::minOption)).totalScore())
+                .isEqualByComparingTo("4.00");
+
+        List<ItemResponse> withNa = new ArrayList<>();
+        for (ItemResponse r : answerAll(def, allTwo, ScoringServiceTest::minOption)) {
+            if ("ECOG.01".equals(r.getItemCode()) || "ECOG.02".equals(r.getItemCode())) {
+                withNa.add(na(r.getItemCode()));
+            } else {
+                withNa.add(r);
+            }
+        }
+        ScoringService.Outcome averaged = service.compute(def, withNa);
+        assertThat(averaged.totalScore()).isEqualByComparingTo("2.00");
+        assertThat(averaged.calcDetail()).contains("NA 剔除 2 项").contains("COUNT=10");
+
+        List<ItemResponse> allNa = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            allNa.add(na(String.format("ECOG.%02d", i)));
+        }
+        ScoringService.Outcome none = service.compute(def, allNa);
+        assertThat(none.totalScore()).isNull();
+        assertThat(none.calcStatus()).isEqualTo(0);
+        assertThat(none.calcDetail()).contains("COUNT 为 0");
+    }
+
+    // ---------- 二期：合成派生（PSQI / MOCA / BNT / NPI / ADAS） ----------
+
+    @Test
+    void psqiDerivedRealDefinitionMatchesPaperRules() {
+        String def = realDefinition("H12-PSQI.json");
+
+        // 质量 1 + 入睡(1+0→1) + 时长 7h→1 + 效率 7/8→0 + 障碍 0 + 药物 0 + 日间 2→1 = 4
+        List<ItemResponse> standard = psqi("23:00", "20", "07:00", "7", "1", "1", "2", "1", "2", "2");
+        ScoringService.Outcome outcome = service.compute(def, standard);
+        assertThat(outcome.totalScore()).isEqualByComparingTo("4.00");
+        assertThat(outcome.calcStatus()).isEqualTo(1);
+        assertThat(outcome.calcDetail()).contains("\"engine\":\"v1.8-derived\"")
+                .contains("睡眠质量 = 1").contains("入睡时间 = 1").contains("睡眠时间 = 1")
+                .contains("睡眠效率 = 0").contains("日间功能障碍 = 1").contains("总分 = 4");
+
+        // 全 1：时长 0h→3、效率 0%→3，其余为 0 = 6
+        List<ItemResponse> lowest = psqi("23:00", "0", "07:00", "0", "1", "1", "1", "1", "1", "1");
+        assertThat(service.compute(def, lowest).totalScore()).isEqualByComparingTo("6.00");
+
+        // 跨午夜：23:00 上床、01:00 起床 = 在床 2h，睡 2h → 效率 100%→0，时长 2h→3 = 3
+        List<ItemResponse> midnight = psqi("23:00", "0", "01:00", "2", "1", "1", "1", "1", "1", "1");
+        ScoringService.Outcome crossed = service.compute(def, midnight);
+        assertThat(crossed.totalScore()).isEqualByComparingTo("3.00");
+        assertThat(crossed.calcDetail()).contains("睡眠效率 = 0").contains("睡眠时间 = 3");
+
+        ScoringService.Outcome missing = service.compute(def, standard.stream()
+                .filter(r -> !"PSQI.04".equals(r.getItemCode())).toList());
+        assertThat(missing.totalScore()).isNull();
+        assertThat(missing.calcStatus()).isEqualTo(0);
+        assertThat(missing.calcDetail()).contains("\"status\":\"incomplete\"").contains("PSQI.04");
+    }
+
+    @Test
+    void mocaDerivedRealDefinitionMatchesHandCalc() {
+        String def = realDefinition("H15-MOCA.json");
+
+        ScoringService.Outcome max = service.compute(def,
+                moca("1", "13", "1", "3", "1", "1", "9", "1", "1", "2"));
+        assertThat(max.totalScore()).isEqualByComparingTo("30.00");
+        assertThat(max.calcDetail()).contains("\"engine\":\"v1.8-derived\"").contains("总分 = 30");
+
+        ScoringService.Outcome min = service.compute(def,
+                moca("0", "0", "0", "0", "0", "0", "0", "0", "3", "5"));
+        assertThat(min.totalScore()).isEqualByComparingTo("0.00");
+
+        List<ItemResponse> partial = new ArrayList<>();
+        partial.add(resp("MOCA.EXEC.1", "1"));
+        partial.add(num("MOCA.VF.N", "8"));
+        for (int i = 1; i <= 6; i++) partial.add(resp("MOCA.OR." + i, i <= 3 ? "1" : "0"));
+        partial.add(num("MOCA.CALC.N", "2"));
+        for (int i = 1; i <= 3; i++) partial.add(resp("MOCA.ABS." + i, i == 1 ? "1" : "0"));
+        for (int i = 1; i <= 5; i++) partial.add(resp(String.format("MOCA.DR.%02d", i), i <= 2 ? "1" : "0"));
+        partial.add(num("MOCA.VS.N", "5"));
+        for (int i = 1; i <= 4; i++) partial.add(resp("MOCA.NAM." + i, i <= 3 ? "1" : "0"));
+        partial.add(num("MOCA.ATT.1", "2"));
+        partial.add(num("MOCA.ATT.2", "3"));
+        ScoringService.Outcome mixed = service.compute(def, partial);
+        assertThat(mixed.totalScore()).isEqualByComparingTo("15.00");
+        assertThat(mixed.calcDetail()).contains("流畅性 = 1").contains("视知觉 = 1").contains("注意 = 1");
+
+        List<ItemResponse> missingVs = moca("1", "13", "1", "3", "1", "1", "9", "1", "1", "2")
+                .stream().filter(r -> !"MOCA.VS.N".equals(r.getItemCode())).toList();
+        ScoringService.Outcome incomplete = service.compute(def, missingVs);
+        assertThat(incomplete.totalScore()).isNull();
+        assertThat(incomplete.calcDetail()).contains("\"status\":\"incomplete\"").contains("MOCA.VS.N");
+    }
+
+    @Test
+    void bntDerivedRealDefinitionCountsSpontaneousOrCuedNaming() {
+        String def = realDefinition("H5-BNT.json");
+
+        List<ItemResponse> direct = new ArrayList<>();
+        for (Map<String, Object> item : itemsOf(def)) {
+            String code = (String) item.get("code");
+            if (code.endsWith(".NAM")) {
+                direct.add(resp(code, "Y"));
+            }
+        }
+        ScoringService.Outcome allDirect = service.compute(def, direct);
+        assertThat(allDirect.totalScore()).isEqualByComparingTo("30.00");
+        assertThat(allDirect.calcDetail()).contains("\"engine\":\"v1.8-derived\"");
+
+        List<ItemResponse> mixed = new ArrayList<>();
+        for (ItemResponse r : direct) {
+            if ("BNT.02.NAM".equals(r.getItemCode()) || "BNT.03.NAM".equals(r.getItemCode())) {
+                mixed.add(resp(r.getItemCode(), "N"));
+            } else {
+                mixed.add(r);
+            }
+        }
+        mixed.add(resp("BNT.02.CUE", "Y"));
+        mixed.add(resp("BNT.03.CUE", "N"));
+        assertThat(service.compute(def, mixed).totalScore()).isEqualByComparingTo("29.00");
+
+        List<ItemResponse> missingCue = mixed.stream()
+                .filter(r -> !"BNT.02.CUE".equals(r.getItemCode())).toList();
+        ScoringService.Outcome incomplete = service.compute(def, missingCue);
+        assertThat(incomplete.totalScore()).isNull();
+        assertThat(incomplete.calcStatus()).isEqualTo(0);
+        assertThat(incomplete.calcDetail()).contains("\"status\":\"incomplete\"").contains("BNT.02.CUE");
+    }
+
+    @Test
+    void npiDerivedRealDefinitionSumsFrequencyTimesSeverity() {
+        String def = realDefinition("H10-NPI.json");
+
+        List<ItemResponse> all = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            String prefix = String.format("NPI.%02d.", i);
+            all.add(resp(prefix + "A", "1"));
+            all.add(resp(prefix + "B", "3"));
+            all.add(resp(prefix + "C", "2"));
+            all.add(resp(prefix + "D", "5"));
+        }
+        ScoringService.Outcome full = service.compute(def, all);
+        assertThat(full.totalScore()).isEqualByComparingTo("72.00");
+        assertThat(full.calcDetail()).contains("\"engine\":\"v1.8-derived\"").contains("总分 = 72");
+
+        List<ItemResponse> oneAbsent = new ArrayList<>();
+        for (ItemResponse r : all) {
+            if (r.getItemCode().startsWith("NPI.03.")) {
+                continue;
+            }
+            oneAbsent.add(r);
+        }
+        oneAbsent.add(resp("NPI.03.A", "0"));
+        assertThat(service.compute(def, oneAbsent).totalScore()).isEqualByComparingTo("66.00");
+
+        List<ItemResponse> missingSeverity = all.stream()
+                .filter(r -> !"NPI.05.C".equals(r.getItemCode())).toList();
+        ScoringService.Outcome incomplete = service.compute(def, missingSeverity);
+        assertThat(incomplete.totalScore()).isNull();
+        assertThat(incomplete.calcStatus()).isEqualTo(0);
+        assertThat(incomplete.calcDetail()).contains("\"status\":\"incomplete\"").contains("NPI.05.C");
+    }
+
+    @Test
+    void adasDerivedRealDefinitionMatchesHandCalc() {
+        String def = realDefinition("ADAS.json");
+
+        ScoringService.Outcome best = service.compute(def, answerAll(def, Map.of(), ScoringServiceTest::minOption));
+        assertThat(best.totalScore()).isEqualByComparingTo("0.00");
+        assertThat(best.calcDetail()).contains("\"engine\":\"v1.8-derived\"").contains("总分 = 0");
+
+        ScoringService.Outcome worst = service.compute(def, answerAll(def, Map.of(), ScoringServiceTest::maxOption));
+        assertThat(worst.totalScore()).isEqualByComparingTo("75.00");
+        assertThat(worst.calcDetail()).contains("单词回忆 = 10").contains("命名 = 5")
+                .contains("结构性练习 = 5").contains("单词辨认 = 12").contains("注意力 = 5");
+
+        Map<String, String> partial = new HashMap<>();
+        partial.put("ADAS.Q2.I01", "N");
+        partial.put("ADAS.Q2.I02", "N");
+        partial.put("ADAS.Q2.I03", "N");
+        partial.put("ADAS.Q4.F01", "N");
+        partial.put("ADAS.Q8", "3");
+        ScoringService.Outcome mixed = service.compute(def, answerAll(def, partial, ScoringServiceTest::minOption));
+        assertThat(mixed.totalScore()).isEqualByComparingTo("5.00");
+        assertThat(mixed.calcDetail()).contains("命名 = 1").contains("结构性练习 = 1")
+                .contains("回忆测验指令 = 3");
+
+        List<ItemResponse> missingRecall = answerAll(def, Map.of(), ScoringServiceTest::minOption).stream()
+                .filter(r -> !"ADAS.Q1.T01.W01".equals(r.getItemCode())).toList();
+        ScoringService.Outcome incomplete = service.compute(def, missingRecall);
+        assertThat(incomplete.totalScore()).isNull();
+        assertThat(incomplete.calcDetail()).contains("\"status\":\"incomplete\"").contains("ADAS.Q1.T01.W01");
+    }
+
+    // ---------- 二期：分级规则（CDR） ----------
+
+    @Test
+    void cdrRuleRealDefinitionDerivesGlobalAndSb() {
+        String def = realDefinition("CDR.json");
+
+        ScoringService.Outcome allMild = service.compute(def, cdr("1", "1", "1", "1", "1", "1"));
+        assertThat(allMild.totalScore()).isEqualByComparingTo("1.00");
+        assertThat(allMild.calcDetail()).contains("\"engine\":\"v1.8-rule\"").contains("CDR 总体分级")
+                .contains("\"global\":1").contains("\"sb\":6");
+
+        ScoringService.Outcome memoryZero = service.compute(def, cdr("0", "1", "1", "0", "0", "0"));
+        assertThat(memoryZero.totalScore()).isEqualByComparingTo("0.50");
+        assertThat(memoryZero.calcDetail()).contains("\"global\":0.5").contains("\"sb\":2");
+
+        ScoringService.Outcome memoryOneAllAbove = service.compute(def, cdr("1", "3", "3", "3", "3", "3"));
+        assertThat(memoryOneAllAbove.totalScore()).isEqualByComparingTo("3.00");
+        assertThat(memoryOneAllAbove.calcDetail()).contains("\"global\":3").contains("\"sb\":16");
+
+        ScoringService.Outcome threeEqual = service.compute(def, cdr("1", "1", "1", "1", "0", "0"));
+        assertThat(threeEqual.totalScore()).isEqualByComparingTo("1.00");
+        assertThat(threeEqual.calcDetail()).contains("\"sb\":4");
+
+        ScoringService.Outcome questionable = service.compute(def, cdr("0.5", "0", "0", "0", "0", "0"));
+        assertThat(questionable.totalScore()).isEqualByComparingTo("0.50");
+        assertThat(questionable.calcDetail()).contains("\"global\":0.5").contains("\"sb\":0.5");
+
+        ScoringService.Outcome healthy = service.compute(def, cdr("0", "0", "0", "0", "0", "0"));
+        assertThat(healthy.totalScore()).isEqualByComparingTo("0.00");
+        assertThat(healthy.calcDetail()).contains("\"global\":0").contains("\"sb\":0");
+
+        ScoringService.Outcome unknownDomain = service.compute(def, cdr("9", "0", "0", "0", "0", "0"));
+        assertThat(unknownDomain.totalScore()).isNull();
+        assertThat(unknownDomain.calcStatus()).isEqualTo(0);
+        assertThat(unknownDomain.calcDetail()).contains("\"status\":\"incomplete\"").contains("CDR.MEM");
+
+        ScoringService.Outcome missingDomain = service.compute(def,
+                List.of(resp("CDR.MEM", "1"), resp("CDR.ORI", "1"), resp("CDR.JUD", "1"),
+                        resp("CDR.SOC", "1"), resp("CDR.HOM", "1")));
+        assertThat(missingDomain.totalScore()).isNull();
+        assertThat(missingDomain.calcDetail()).contains("CDR.PER");
+    }
+
+    // ---------- 二期：非法 derived / rule 定义 ----------
+
+    @Test
+    void invalidDerivedAndRuleDefinitionsAreRejected() {
+        String item = "[{\"code\":\"T.A\",\"type\":\"radio\",\"options\":[{\"code\":\"Y\",\"label\":\"是\",\"score\":1}]}]";
+        assertDefinitionInvalid("{\"sections\":[{\"items\":" + item + "}],\"scoring\":{\"mode\":\"derived\"}}");
+        assertDefinitionInvalid("{\"sections\":[{\"items\":" + item + "}],\"scoring\":{\"mode\":\"derived\","
+                + "\"derived\":{\"components\":[{\"id\":\"c1\",\"label\":\"x\",\"expr\":\"T.A\"}]}}}");
+        assertDefinitionInvalid("{\"sections\":[{\"items\":" + item + "}],\"scoring\":{\"mode\":\"rule\"}}");
+        assertDefinitionInvalid("{\"sections\":[{\"items\":" + item + "}],\"scoring\":{\"mode\":\"rule\","
+                + "\"rule\":{\"type\":\"cdr\",\"domains\":[{\"id\":\"memory\",\"item\":\"T.A\"}],\"main\":\"memory\"}}}");
+        assertDefinitionInvalid("{\"sections\":[{\"items\":" + item + "}],\"scoring\":{\"mode\":\"derived\","
+                + "\"derived\":{\"vars\":[{\"id\":\"a\",\"expr\":\"b\"},{\"id\":\"b\",\"expr\":\"a\"}],"
+                + "\"components\":[{\"id\":\"c1\",\"label\":\"x\",\"expr\":\"a\"}],\"total\":\"c1\"}}}");
+
+        String scoreFour = "[{\"code\":\"T.A\",\"type\":\"radio\",\"options\":[{\"code\":\"Y\",\"label\":\"是\",\"score\":4}]}]";
+        String badDomain = "{\"sections\":[{\"items\":" + scoreFour + "}],\"scoring\":{\"mode\":\"rule\","
+                + "\"rule\":{\"type\":\"cdr\",\"domains\":["
+                + "{\"id\":\"memory\",\"item\":\"T.A\"},{\"id\":\"orientation\",\"item\":\"T.A\"},"
+                + "{\"id\":\"judgment\",\"item\":\"T.A\"},{\"id\":\"social\",\"item\":\"T.A\"},"
+                + "{\"id\":\"home\",\"item\":\"T.A\"},{\"id\":\"personal\",\"item\":\"T.A\"}],\"main\":\"memory\"}}}";
+        assertThatThrownBy(() -> service.compute(badDomain, List.of(resp("T.A", "Y"))))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo(ScoringService.ERR_DEFINITION_INVALID);
     }
 
     @Test
@@ -388,6 +655,48 @@ class ScoringServiceTest {
     }
 
     // ---------- 工具 ----------
+
+    private static List<ItemResponse> psqi(String bed, String minutes, String wake, String hours,
+                                           String q05a, String others05, String q06, String q07,
+                                           String q08, String q09) {
+        List<ItemResponse> out = new ArrayList<>();
+        out.add(num("PSQI.01", "\"" + bed + "\""));
+        out.add(num("PSQI.02", minutes));
+        out.add(num("PSQI.03", "\"" + wake + "\""));
+        out.add(num("PSQI.04", hours));
+        out.add(resp("PSQI.05A", q05a));
+        for (char c = 'B'; c <= 'J'; c++) {
+            out.add(resp("PSQI.05" + c, others05));
+        }
+        out.add(resp("PSQI.06", q06));
+        out.add(resp("PSQI.07", q07));
+        out.add(resp("PSQI.08", q08));
+        out.add(resp("PSQI.09", q09));
+        return out;
+    }
+
+    private static List<ItemResponse> moca(String exec, String vfN, String ori, String calc, String abs,
+                                           String dr, String vsN, String nam, String att1, String att2) {
+        List<ItemResponse> out = new ArrayList<>();
+        out.add(resp("MOCA.EXEC.1", exec));
+        out.add(num("MOCA.VF.N", vfN));
+        for (int i = 1; i <= 6; i++) out.add(resp("MOCA.OR." + i, ori));
+        out.add(num("MOCA.CALC.N", calc));
+        for (int i = 1; i <= 3; i++) out.add(resp("MOCA.ABS." + i, abs));
+        for (int i = 1; i <= 5; i++) out.add(resp(String.format("MOCA.DR.%02d", i), dr));
+        out.add(num("MOCA.VS.N", vsN));
+        for (int i = 1; i <= 4; i++) out.add(resp("MOCA.NAM." + i, nam));
+        out.add(num("MOCA.ATT.1", att1));
+        out.add(num("MOCA.ATT.2", att2));
+        return out;
+    }
+
+    private static List<ItemResponse> cdr(String mem, String ori, String jud, String soc,
+                                          String hom, String per) {
+        return List.of(
+                resp("CDR.MEM", mem), resp("CDR.ORI", ori), resp("CDR.JUD", jud),
+                resp("CDR.SOC", soc), resp("CDR.HOM", hom), resp("CDR.PER", per));
+    }
 
     private static String realDefinition(String fileName) {
         List<Path> candidates = List.of(

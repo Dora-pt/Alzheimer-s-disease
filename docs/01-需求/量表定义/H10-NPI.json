@@ -15,7 +15,7 @@
     {
       "code": "npi",
       "title": "神经精神量表（NPI，12 个症状）",
-      "instruction": "须知情者完成。对以下 12 种行为，先回答有/无；有则分别给发生频率 A（1–4）和严重度 B（1–3）评分，两者乘积（A×B）为该症状得分，再给照料者痛苦程度（0–5）评分。",
+      "instruction": "须知情者完成。对以下 12 种行为，先回答有/无（有=1，无=0）；有则分别给发生频率 A（1–4）和严重度 B（1–3）评分，两者乘积（A×B）为该症状得分，再给照料者痛苦程度（0–5）评分。回答「无」时频率、严重度、痛苦度不显示也不填写，该症状计 0 分；痛苦度不计入总分。",
       "items": [
         {
           "code": "NPI.01.A",
@@ -26,7 +26,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -44,24 +44,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.01.A == '1'"
         },
         {
           "code": "NPI.01.C",
@@ -72,19 +73,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.01.A == '1'"
         },
         {
           "code": "NPI.01.D",
@@ -100,29 +102,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.01.A == '1'"
         },
         {
           "code": "NPI.02.A",
@@ -133,7 +136,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -151,24 +154,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.02.A == '1'"
         },
         {
           "code": "NPI.02.C",
@@ -179,19 +183,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.02.A == '1'"
         },
         {
           "code": "NPI.02.D",
@@ -207,29 +212,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.02.A == '1'"
         },
         {
           "code": "NPI.03.A",
@@ -240,7 +246,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -258,24 +264,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.03.A == '1'"
         },
         {
           "code": "NPI.03.C",
@@ -286,19 +293,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.03.A == '1'"
         },
         {
           "code": "NPI.03.D",
@@ -314,29 +322,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.03.A == '1'"
         },
         {
           "code": "NPI.04.A",
@@ -347,7 +356,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -365,24 +374,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.04.A == '1'"
         },
         {
           "code": "NPI.04.C",
@@ -393,19 +403,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.04.A == '1'"
         },
         {
           "code": "NPI.04.D",
@@ -421,29 +432,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.04.A == '1'"
         },
         {
           "code": "NPI.05.A",
@@ -454,7 +466,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -472,24 +484,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.05.A == '1'"
         },
         {
           "code": "NPI.05.C",
@@ -500,19 +513,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.05.A == '1'"
         },
         {
           "code": "NPI.05.D",
@@ -528,29 +542,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.05.A == '1'"
         },
         {
           "code": "NPI.06.A",
@@ -561,7 +576,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -579,24 +594,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.06.A == '1'"
         },
         {
           "code": "NPI.06.C",
@@ -607,19 +623,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.06.A == '1'"
         },
         {
           "code": "NPI.06.D",
@@ -635,29 +652,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.06.A == '1'"
         },
         {
           "code": "NPI.07.A",
@@ -668,7 +686,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -686,24 +704,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.07.A == '1'"
         },
         {
           "code": "NPI.07.C",
@@ -714,19 +733,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.07.A == '1'"
         },
         {
           "code": "NPI.07.D",
@@ -742,29 +762,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.07.A == '1'"
         },
         {
           "code": "NPI.08.A",
@@ -775,7 +796,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -793,24 +814,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.08.A == '1'"
         },
         {
           "code": "NPI.08.C",
@@ -821,19 +843,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.08.A == '1'"
         },
         {
           "code": "NPI.08.D",
@@ -849,29 +872,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.08.A == '1'"
         },
         {
           "code": "NPI.09.A",
@@ -882,7 +906,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -900,24 +924,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.09.A == '1'"
         },
         {
           "code": "NPI.09.C",
@@ -928,19 +953,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.09.A == '1'"
         },
         {
           "code": "NPI.09.D",
@@ -956,29 +982,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.09.A == '1'"
         },
         {
           "code": "NPI.10.A",
@@ -989,7 +1016,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -1007,24 +1034,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.10.A == '1'"
         },
         {
           "code": "NPI.10.C",
@@ -1035,19 +1063,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.10.A == '1'"
         },
         {
           "code": "NPI.10.D",
@@ -1063,29 +1092,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.10.A == '1'"
         },
         {
           "code": "NPI.11.A",
@@ -1096,7 +1126,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -1114,24 +1144,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.11.A == '1'"
         },
         {
           "code": "NPI.11.C",
@@ -1142,19 +1173,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.11.A == '1'"
         },
         {
           "code": "NPI.11.D",
@@ -1170,29 +1202,30 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
             }
-          ]
+          ],
+          "showIf": "NPI.11.A == '1'"
         },
         {
           "code": "NPI.12.A",
@@ -1203,7 +1236,7 @@
             {
               "code": "1",
               "label": "有",
-              "score": 0
+              "score": 1
             },
             {
               "code": "0",
@@ -1221,24 +1254,25 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             }
-          ]
+          ],
+          "showIf": "NPI.12.A == '1'"
         },
         {
           "code": "NPI.12.C",
@@ -1249,19 +1283,20 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             }
-          ]
+          ],
+          "showIf": "NPI.12.A == '1'"
         },
         {
           "code": "NPI.12.D",
@@ -1277,36 +1312,564 @@
             {
               "code": "1",
               "label": "1",
-              "score": 0
+              "score": 1
             },
             {
               "code": "2",
               "label": "2",
-              "score": 0
+              "score": 2
             },
             {
               "code": "3",
               "label": "3",
-              "score": 0
+              "score": 3
             },
             {
               "code": "4",
               "label": "4",
-              "score": 0
+              "score": 4
             },
             {
               "code": "5",
               "label": "5",
-              "score": 0
+              "score": 5
+            }
+          ],
+          "showIf": "NPI.12.A == '1'"
+        }
+      ],
+      "layout": {
+        "mode": "table",
+        "table": {
+          "headerRows": [
+            [
+              {
+                "text": "内容",
+                "rowspan": 2
+              },
+              {
+                "text": "1 有(1) / 无(0)",
+                "colspan": 2
+              },
+              {
+                "text": "2 发生频率",
+                "colspan": 4
+              },
+              {
+                "text": "3 严重度",
+                "colspan": 3
+              },
+              {
+                "text": "4 发生频率×严重度",
+                "rowspan": 2
+              },
+              {
+                "text": "5 痛苦度",
+                "colspan": 6
+              }
+            ],
+            [
+              {
+                "text": "1"
+              },
+              {
+                "text": "0"
+              },
+              {
+                "text": "1"
+              },
+              {
+                "text": "2"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "4"
+              },
+              {
+                "text": "1"
+              },
+              {
+                "text": "2"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "0"
+              },
+              {
+                "text": "1"
+              },
+              {
+                "text": "2"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "4"
+              },
+              {
+                "text": "5"
+              }
+            ]
+          ],
+          "columns": [
+            {
+              "width": "27%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "4%"
+            },
+            {
+              "width": "10%"
+            },
+            {
+              "width": "4.5%"
+            },
+            {
+              "width": "4.5%"
+            },
+            {
+              "width": "4.5%"
+            },
+            {
+              "width": "4.5%"
+            },
+            {
+              "width": "4.5%"
+            },
+            {
+              "width": "4.5%"
+            }
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "妄想：错误的观念如：认为别人偷他/她的东西？怀疑有人害他？怀疑配偶不忠？怀疑要遗弃他？"
+                },
+                {
+                  "item": "NPI.01.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.01.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.01.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.01.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "幻觉：视幻觉或听幻觉？看到或听到不存在的东西或声音？和实际不存在的人说话？"
+                },
+                {
+                  "item": "NPI.02.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.02.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.02.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.02.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "激越/攻击性：拒接别人的帮助？难以驾驭？固执？向别人大喊大叫？大骂别人？"
+                },
+                {
+                  "item": "NPI.03.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.03.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.03.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.03.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "抑郁/心境恶劣：说或表现出伤心或情绪低落？哭泣？"
+                },
+                {
+                  "item": "NPI.04.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.04.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.04.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.04.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "焦虑：与照料者分开后不安？精神紧张的表现如呼吸急促、叹气、不能放松或感觉紧张？对将来的事情担心？"
+                },
+                {
+                  "item": "NPI.05.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.05.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.05.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.05.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "情感高涨/欣快：过于高兴、感觉过于良好？对别人并不觉得有趣的事情感到幽默并开怀大笑？与情景场合不符的欢乐？"
+                },
+                {
+                  "item": "NPI.06.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.06.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.06.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.06.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "情感淡漠：对以前感兴趣的活动丧失兴趣？对别人的活动和计划漠不关心？自发活动比以前少？"
+                },
+                {
+                  "item": "NPI.07.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.07.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.07.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.07.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "去抑制：行为突兀，如与陌生人讲话，自来熟？说话不顾及别人的感受？说一些粗话或谈论性？而以前他/她不会说这些"
+                },
+                {
+                  "item": "NPI.08.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.08.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.08.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.08.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "易激惹/不稳定：不耐烦或疯狂的举动？对延误无法忍受？对计划中的活动不能耐心等待？突然暴动？"
+                },
+                {
+                  "item": "NPI.09.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.09.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.09.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.09.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "异常运动行为：反复进行无意义的活动，如围着房屋转圈、摆弄纽扣、用绳子包扎捆绑等？无目的的活动，多动？"
+                },
+                {
+                  "item": "NPI.10.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.10.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.10.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.10.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "睡眠/夜间行为：晚上把别人弄醒？早晨很早起床？白天频繁打盹？"
+                },
+                {
+                  "item": "NPI.11.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.11.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.11.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.11.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "食欲和进食障碍：体重增加？体重减轻？喜欢食物的口味发生变化？"
+                },
+                {
+                  "item": "NPI.12.A",
+                  "colspan": 2
+                },
+                {
+                  "item": "NPI.12.B",
+                  "colspan": 4
+                },
+                {
+                  "item": "NPI.12.C",
+                  "colspan": 3
+                },
+                {
+                  "text": ""
+                },
+                {
+                  "item": "NPI.12.D",
+                  "colspan": 6
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "13 总分"
+                },
+                {
+                  "text": "",
+                  "colspan": 10
+                },
+                {
+                  "text": "",
+                  "colspan": 6
+                }
+              ]
             }
           ]
         }
-      ]
+      }
     }
   ],
   "scoring": {
-    "mode": "none",
+    "mode": "derived",
+    "derived": {
+      "components": [
+        {
+          "id": "s01",
+          "label": "妄想",
+          "expr": "if(NPI.01.A == '1', NPI.01.B * NPI.01.C, 0)"
+        },
+        {
+          "id": "s02",
+          "label": "幻觉",
+          "expr": "if(NPI.02.A == '1', NPI.02.B * NPI.02.C, 0)"
+        },
+        {
+          "id": "s03",
+          "label": "激越/攻击性",
+          "expr": "if(NPI.03.A == '1', NPI.03.B * NPI.03.C, 0)"
+        },
+        {
+          "id": "s04",
+          "label": "抑郁/心境恶劣",
+          "expr": "if(NPI.04.A == '1', NPI.04.B * NPI.04.C, 0)"
+        },
+        {
+          "id": "s05",
+          "label": "焦虑",
+          "expr": "if(NPI.05.A == '1', NPI.05.B * NPI.05.C, 0)"
+        },
+        {
+          "id": "s06",
+          "label": "情感高涨/欣快",
+          "expr": "if(NPI.06.A == '1', NPI.06.B * NPI.06.C, 0)"
+        },
+        {
+          "id": "s07",
+          "label": "情感淡漠",
+          "expr": "if(NPI.07.A == '1', NPI.07.B * NPI.07.C, 0)"
+        },
+        {
+          "id": "s08",
+          "label": "去抑制",
+          "expr": "if(NPI.08.A == '1', NPI.08.B * NPI.08.C, 0)"
+        },
+        {
+          "id": "s09",
+          "label": "易激惹/不稳定",
+          "expr": "if(NPI.09.A == '1', NPI.09.B * NPI.09.C, 0)"
+        },
+        {
+          "id": "s10",
+          "label": "异常运动行为",
+          "expr": "if(NPI.10.A == '1', NPI.10.B * NPI.10.C, 0)"
+        },
+        {
+          "id": "s11",
+          "label": "睡眠/夜间行为",
+          "expr": "if(NPI.11.A == '1', NPI.11.B * NPI.11.C, 0)"
+        },
+        {
+          "id": "s12",
+          "label": "食欲和进食障碍",
+          "expr": "if(NPI.12.A == '1', NPI.12.B * NPI.12.C, 0)"
+        }
+      ],
+      "total": "s01 + s02 + s03 + s04 + s05 + s06 + s07 + s08 + s09 + s10 + s11 + s12"
+    },
     "norms": [],
-    "description": "每症状得分 = 发生频率 A（1–4）× 严重度 B（1–3）= 0–12，12 个症状合计 0–144。照料者痛苦度（0–5）单列，不计入总分。一期只保存原始作答，不计分。"
+    "description": "每症状得分 = 发生频率 A（1–4）× 严重度 B（1–3）= 0–12（回答「无」计 0 分），12 个症状合计 0–144；照料者痛苦度（0–5）单列，不计入总分。算分形式 C（合成派生）：A 有=1/无=0，某症状得分 = 有 ? B×C : 0；二期已由计分引擎自动计算。"
   }
 }
