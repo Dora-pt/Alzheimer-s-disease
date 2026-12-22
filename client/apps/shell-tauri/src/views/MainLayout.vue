@@ -33,16 +33,6 @@
           <span class="nav-text">受试者</span>
           <span class="nav-tag">主档</span>
         </router-link>
-
-        <router-link to="/bnt" class="nav-item">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
-            <circle cx="8.5" cy="10" r="1.5" />
-            <path d="M3 16.5l5-4.5 4 3.5 3-2.5 6 4.5" />
-          </svg>
-          <span class="nav-text">图卡测试</span>
-          <span class="nav-tag">BNT</span>
-        </router-link>
       </nav>
 
       <div class="sidebar-foot">

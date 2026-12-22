@@ -43,12 +43,6 @@ const routes = [
         name: 'AssessmentForm',
         component: () => import('../views/AssessmentFormView.vue'),
         meta: { title: '量表录入', subtitle: '量表作答 · 自动保存' }
-      },
-      {
-        path: 'bnt',
-        name: 'BntTest',
-        component: () => import('../views/BntTest.vue'),
-        meta: { title: '图卡测试', subtitle: 'BNT 看图命名 · 刺激图卡计时' }
       }
     ]
   }

@@ -28,7 +28,12 @@ export const RELATION_LABELS: Record<string, string> = {
   '5': '其他'
 }
 
-export const FILLER_TYPE_LABELS: Record<number, string> = { 1: '受试者', 2: '知情者' }
+export const FILLER_TYPE_LABELS: Record<number, string> = {
+  1: '受试者',
+  2: '知情者',
+  3: '评估者',
+  4: '混合多人'
+}
 
 /** 量表填写形式（定义 filler）：1受试者自评 2知情者填写 3评估者施测/评定 4混合多人。 */
 export const FILLER_ROLE_LABELS: Record<number, string> = {

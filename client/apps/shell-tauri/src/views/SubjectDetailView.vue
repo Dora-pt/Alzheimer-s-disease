@@ -305,6 +305,8 @@
                   <select v-model.number="inviteForm.fillerType" class="select">
                     <option :value="1">受试者本人</option>
                     <option :value="2">知情者</option>
+                    <option :value="3">评估者施测</option>
+                    <option :value="4">混合多人</option>
                   </select>
                 </label>
                 <label class="field">
@@ -327,21 +329,28 @@
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
                   <p v-if="scales.length" class="panel-hint">
-                    已按填写者类型默认勾选匹配量表（高亮项），可手动勾选或取消其他量表；评估者施测与混合多人量表通常由评估者端录入。
+                    量表按填写者类型分组排列；与所选填写者类型一致的量表已默认勾选（高亮项），可手动勾选或取消其他量表。
                   </p>
-                  <div v-if="scales.length" class="scale-checks">
-                    <label
-                      v-for="scale in scales"
-                      :key="scale.scaleCode"
-                      class="scale-check"
-                      :class="{ 'is-default': isDefaultInviteScale(scale) }"
-                    >
-                      <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
-                      <span>
-                        {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
-                        <em class="filler-tag">{{ FILLER_ROLE_LABELS[scale.filler ?? 3] ?? '评估者施测' }}</em>
-                      </span>
-                    </label>
+                  <div v-if="scales.length" class="scale-group-list">
+                    <div v-for="group in inviteScaleGroups" :key="group.filler" class="scale-group">
+                      <p class="scale-group-label">
+                        {{ group.label }} <em>{{ group.scales.length }} 份</em>
+                      </p>
+                      <div class="scale-checks">
+                        <label
+                          v-for="scale in group.scales"
+                          :key="scale.scaleCode"
+                          class="scale-check"
+                          :class="{ 'is-default': isDefaultInviteScale(scale) }"
+                        >
+                          <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
+                          <span>
+                            {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
+                            <em class="filler-tag">{{ FILLER_ROLE_LABELS[group.filler] ?? '评估者施测' }}</em>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
                   </div>
                   <p v-else class="panel-hint">暂无量表定义。</p>
                   <p v-if="scales.length && !hasDefaultInviteScale" class="panel-hint">
@@ -367,7 +376,7 @@
                 <p class="created-label">新邀请码（仅本次展示；请受邀者在登录页点「输入邀请码」后输入）</p>
                 <strong class="created-code">{{ createdInvite.code }}</strong>
                 <p class="created-exp">
-                  仅限{{ inviteForm.fillerType === 1 ? `受试者 ${subject.name}（编号 ${subject.subjectNo}）` : '知情者' }}填写 · 有效期至
+                  仅限{{ createdInviteFillerText }}填写 · 有效期至
                   {{ formatDateTime(createdInvite.expiresAt) }}
                 </p>
               </div>
@@ -398,11 +407,14 @@
                         <strong>{{ FILLER_TYPE_LABELS[1] }} {{ subject.name }}</strong>
                         <span class="cell-sub">编号 {{ subject.subjectNo }}</span>
                       </template>
-                      <template v-else>
+                      <template v-else-if="ic.fillerType === 2">
                         <strong>
-                          {{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}
+                          {{ FILLER_TYPE_LABELS[2] }}
                           {{ informantNameOf(ic.informantId) }}
                         </strong>
+                      </template>
+                      <template v-else>
+                        <strong>{{ FILLER_TYPE_LABELS[ic.fillerType] ?? '—' }}</strong>
                       </template>
                     </td>
                     <td>{{ ic.createdByName || '—' }}</td>
@@ -469,25 +481,32 @@
           <button type="button" class="modal-close" aria-label="关闭" @click="showScaleModal = false">×</button>
         </div>
         <p v-if="scaleError" class="alert alert-danger form-alert">{{ scaleError }}</p>
-        <ul v-if="availableScales.length" class="scale-pick-list">
-          <li v-for="scale in availableScales" :key="scale.scaleCode">
-            <button
-              type="button"
-              class="scale-pick"
-              :disabled="creatingAssessment"
-              @click="createAssessment(scale)"
-            >
-              <span>
-                <strong>{{ scale.scaleName }}</strong>
-                <span class="cell-sub">
-                  {{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项 ·
-                  {{ FILLER_ROLE_LABELS[scale.filler ?? 3] ?? '评估者施测' }}
-                </span>
-              </span>
-              <span class="link">开始录入 →</span>
-            </button>
-          </li>
-        </ul>
+        <div v-if="availableScales.length" class="scale-pick-groups">
+          <div v-for="group in availableScaleGroups" :key="group.filler" class="scale-pick-group">
+            <p class="scale-group-label">
+              {{ group.label }} <em>{{ group.scales.length }} 份</em>
+            </p>
+            <ul class="scale-pick-list">
+              <li v-for="scale in group.scales" :key="scale.scaleCode">
+                <button
+                  type="button"
+                  class="scale-pick"
+                  :disabled="creatingAssessment"
+                  @click="createAssessment(scale)"
+                >
+                  <span>
+                    <strong>{{ scale.scaleName }}</strong>
+                    <span class="cell-sub">
+                      {{ scale.scaleCode }} · v{{ scale.scaleVersion }} · {{ scale.itemCount }} 项 ·
+                      {{ FILLER_ROLE_LABELS[group.filler] ?? '评估者施测' }}
+                    </span>
+                  </span>
+                  <span class="link">开始录入 →</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
         <p v-else class="empty-state">本访视已包含全部可用量表。</p>
       </div>
     </div>
@@ -579,16 +598,34 @@ const assessmentScoreText = (item: Assessment): string => {
 const assessmentFilledByText = (item: Assessment): string =>
   FILLED_BY_ROLE_LABELS[item.filledByRole ?? 3] ?? '评估者录入'
 
+const scaleFiller = (scale: ScaleSummary): number => {
+  const filler = scale.filler ?? 3
+  return filler >= 1 && filler <= 4 ? filler : 3
+}
+
+type ScaleGroup = { filler: number; label: string; scales: ScaleSummary[] }
+
+const groupScalesByFiller = (list: ScaleSummary[]): ScaleGroup[] => {
+  const groups: ScaleGroup[] = []
+  for (const filler of [1, 2, 3, 4]) {
+    const items = list.filter((scale) => scaleFiller(scale) === filler)
+    if (items.length) groups.push({ filler, label: FILLER_ROLE_LABELS[filler] ?? '其他', scales: items })
+  }
+  return groups
+}
+
 /** 邀请码页面展示全部量表；与填写者类型一致的表默认勾选，其余可手动勾选/取消。 */
 const isDefaultInviteScale = (scale: ScaleSummary): boolean =>
-  (scale.filler ?? 3) === inviteForm.fillerType
+  scaleFiller(scale) === inviteForm.fillerType
 
 const hasDefaultInviteScale = computed(() => scales.value.some(isDefaultInviteScale))
 
 const defaultInviteCodes = (fillerType: number): string[] =>
   scales.value
-    .filter((scale) => (scale.filler ?? 3) === fillerType)
+    .filter((scale) => scaleFiller(scale) === fillerType)
     .map((scale) => scale.scaleCode)
+
+const inviteScaleGroups = computed(() => groupScalesByFiller(scales.value))
 
 const loadAssessments = async () => {
   const visitId = selectedVisitId.value
@@ -733,6 +770,8 @@ const availableScales = computed(() => {
   return scales.value.filter((scale) => !used.has(scale.scaleCode))
 })
 
+const availableScaleGroups = computed(() => groupScalesByFiller(availableScales.value))
+
 const openScaleModal = () => {
   scaleError.value = ''
   showScaleModal.value = true
@@ -804,6 +843,17 @@ const submitInformant = async () => {
 const inviteSaving = ref(false)
 const inviteError = ref('')
 const createdInvite = ref<InviteGenerateResult | null>(null)
+const createdInviteFillerType = ref(1)
+const createdInviteFillerText = computed(() => {
+  const type = createdInviteFillerType.value
+  if (type === 1) {
+    const name = subject.value?.name ?? ''
+    const no = subject.value?.subjectNo ?? ''
+    return `受试者 ${name}（编号 ${no}）`
+  }
+  if (type === 2) return '知情者'
+  return FILLER_TYPE_LABELS[type] ?? '受邀者'
+})
 const inviteForm = reactive({
   fillerType: 1,
   expireHours: 24,
@@ -858,6 +908,7 @@ const generateInvite = async () => {
       expiresAt: localDateTimeAfterHours(inviteForm.expireHours)
     })
     createdInvite.value = result
+    createdInviteFillerType.value = inviteForm.fillerType
     await loadInviteCodes()
   } catch (err) {
     inviteError.value = describeError(err, '生成邀请码失败')
@@ -1234,6 +1285,26 @@ const inviteBadgeClass = (status: number): string => {
   background: #fafcfb;
 }
 
+.scale-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scale-group-label {
+  margin-bottom: 6px;
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scale-group-label em {
+  margin-left: 4px;
+  color: var(--ink-400);
+  font-style: normal;
+  font-weight: 500;
+}
+
 .scale-checks {
   display: flex;
   flex-wrap: wrap;
@@ -1339,6 +1410,16 @@ const inviteBadgeClass = (status: number): string => {
 }
 
 /* 选择量表弹窗 */
+.scale-pick-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scale-pick-group .scale-group-label {
+  margin-bottom: 8px;
+}
+
 .scale-pick-list {
   list-style: none;
   margin: 0;

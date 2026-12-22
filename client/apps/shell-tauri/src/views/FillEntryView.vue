@@ -87,7 +87,7 @@
         </div>
 
         <ul class="scale-options">
-          <li v-for="scaleCode in invite.allowedSections" :key="scaleCode">
+          <li v-for="scaleCode in sortedAllowedSections" :key="scaleCode">
             <button
               type="button"
               class="scale-option"
@@ -239,6 +239,18 @@ const scaleFillerText = (scaleCode: string): string => {
   const filler = scaleInfo(scaleCode)?.filler ?? invite.value?.fillerType ?? 1
   return FILLER_ROLE_LABELS[filler] ?? ''
 }
+
+const sortedAllowedSections = computed(() => {
+  const sections = invite.value?.allowedSections ?? []
+  const fillerOf = (scaleCode: string): number => {
+    const filler = scaleInfo(scaleCode)?.filler ?? invite.value?.fillerType ?? 1
+    return filler >= 1 && filler <= 4 ? filler : 3
+  }
+  return sections
+    .map((scaleCode, index) => ({ scaleCode, index, filler: fillerOf(scaleCode) }))
+    .sort((a, b) => a.filler - b.filler || a.index - b.index)
+    .map((entry) => entry.scaleCode)
+})
 
 const submitCode = async () => {
   codeError.value = ''

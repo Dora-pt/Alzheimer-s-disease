@@ -63,8 +63,8 @@ public class InviteCodeService {
         if (!subject.getId().equals(visit.getSubjectId())) {
             throw BusinessException.badRequest("BAD_REQUEST", "访视不属于该受试者");
         }
-        if (req.fillerType() == null || (req.fillerType() != 1 && req.fillerType() != 2)) {
-            throw BusinessException.badRequest("VALIDATION_FAILED", "fillerType 只能为 1 或 2");
+        if (req.fillerType() == null || req.fillerType() < 1 || req.fillerType() > 4) {
+            throw BusinessException.badRequest("VALIDATION_FAILED", "fillerType 只能为 1–4");
         }
         if (req.allowedSections() == null || req.allowedSections().isEmpty()) {
             throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能为空");
@@ -388,7 +388,7 @@ public class InviteCodeService {
         a.setScaleId(scale.getId());
         a.setScaleVersion(scale.getScaleVersion());
         a.setRaterId(ic.getCreatedBy());
-        a.setFilledByRole(ic.getFillerType() == 1 ? 1 : 2);
+        a.setFilledByRole(ic.getFillerType());
         a.setInformantId(ic.getInformantId());
         a.setInviteCodeId(ic.getId());
         a.setEnteredBy(null);

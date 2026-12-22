@@ -48,7 +48,16 @@
 
     <div v-if="submitMessage" class="alert alert-danger banner" role="alert">{{ submitMessage }}</div>
 
+    <BntFill
+      v-if="isBnt"
+      class="fill-paper"
+      :definition="props.definition"
+      :model-value="answers"
+      :readonly="isReadonly"
+      @update:model-value="onAnswersUpdate"
+    />
     <ScalePaperForm
+      v-else
       class="fill-paper"
       :definition="props.definition"
       :model-value="answers"
@@ -63,15 +72,15 @@
     <footer v-if="!isReadonly" class="fill-foot panel">
       <div class="foot-progress">
         <span>已完成</span>
-        <strong>{{ progress.answeredTotal }} / {{ progress.requiredTotal }} 项必填</strong>
+        <strong>{{ displayProgress.answeredTotal }} / {{ displayProgress.requiredTotal }} {{ progressUnit }}</strong>
         <div
           class="progress-track"
           role="progressbar"
-          :aria-valuenow="progress.pct"
+          :aria-valuenow="displayProgress.pct"
           aria-valuemin="0"
           aria-valuemax="100"
         >
-          <i class="progress-fill" :style="{ width: `${progress.pct}%` }" />
+          <i class="progress-fill" :style="{ width: `${displayProgress.pct}%` }" />
         </div>
       </div>
       <div class="foot-actions">
@@ -122,12 +131,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { AnswerIssue, AnswerMap, ScaleDefinition } from '@r4/renderer'
+import BntFill from './BntFill.vue'
 import ScalePaperForm from './ScalePaperForm.vue'
 import { useAssessmentSession } from '../composables/useAssessmentSession'
 import { useScaleForm } from '../composables/useScaleForm'
 import { isInviteInvalid } from '../services/api'
 import { fillApi } from '../services/endpoints'
 import type { ItemResponse, SaveResponsesResult } from '../services/types'
+import { bntMissingIssues, bntProgress, isBntScale } from '../utils/bnt'
 import { FILLER_TYPE_LABELS } from '../utils/format'
 
 const props = defineProps<{
@@ -233,6 +244,11 @@ const {
 })
 
 const isReadonly = computed(() => lockedAfterSave.value)
+const isBnt = computed(() => isBntScale(props.scaleCode))
+const displayProgress = computed(() =>
+  isBnt.value ? bntProgress(props.definition, answers.value) : progress.value
+)
+const progressUnit = computed(() => (isBnt.value ? '张图卡' : '项必填'))
 const validationIssues = ref<AnswerIssue[]>([])
 const submitMessage = ref('')
 const confirmingSubmit = ref(false)
@@ -326,7 +342,9 @@ const onExit = async () => {
 
 const onRequestSubmit = () => {
   submitMessage.value = ''
-  validationIssues.value = validate()
+  validationIssues.value = isBnt.value
+    ? bntMissingIssues(props.definition, answers.value)
+    : validate()
   if (validationIssues.value.length > 0) return
   confirmingSubmit.value = true
 }

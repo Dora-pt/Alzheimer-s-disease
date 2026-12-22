@@ -14,6 +14,12 @@
         作答由填写者本人完成，已锁定不可编辑；评估者核对后点击「提交量表」确认评分，系统将锁定并自动计分。若作答不完整，可点击「打回补填」让原填写者保留已填内容补全后重新提交。
       </span>
     </div>
+    <div v-else-if="isBnt && props.answersLocked" class="alert alert-info banner" role="status">
+      <strong>受试者图卡作答已锁定，请逐卡判定</strong>
+      <span>
+        受试者逐卡填写的作答名称与是否点开提示已锁定，不可改写；请核对后为每张图卡判定「正确 / 提示后正确 / 错误」并保存草稿，确认无误后点击「提交量表」，系统将锁定并自动计分。
+      </span>
+    </div>
     <div v-else-if="props.answersLocked" class="alert alert-info banner" role="status">
       <strong>受邀者已填写的条目已锁定</strong>
       <span>
@@ -89,17 +95,17 @@
         </div>
         <div class="progress-block">
           <div class="progress-text">
-            <span>必填完成</span>
-            <strong>{{ progress.answeredTotal }} / {{ progress.requiredTotal }}</strong>
+            <span>{{ progressLabel }}</span>
+            <strong>{{ displayProgress.answeredTotal }} / {{ displayProgress.requiredTotal }}</strong>
           </div>
           <div
             class="progress-track"
             role="progressbar"
-            :aria-valuenow="progress.pct"
+            :aria-valuenow="displayProgress.pct"
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            <i class="progress-fill" :style="{ width: `${progress.pct}%` }" />
+            <i class="progress-fill" :style="{ width: `${displayProgress.pct}%` }" />
           </div>
         </div>
       </div>
@@ -134,7 +140,15 @@
       </div>
     </div>
 
+    <BntJudge
+      v-if="isBnt"
+      :definition="props.definition"
+      :model-value="answers"
+      :readonly="isReadonly"
+      @update:model-value="onAnswersUpdate"
+    />
     <ScalePaperForm
+      v-else
       :definition="props.definition"
       :model-value="answers"
       :is-item-visible="isVisible"
@@ -172,8 +186,8 @@
             <dd>{{ props.visitLabel }}</dd>
           </div>
           <div>
-            <dt>必填进度</dt>
-            <dd>{{ progress.answeredTotal }} / {{ progress.requiredTotal }} 项</dd>
+            <dt>{{ isBnt ? '已判定图卡' : '必填进度' }}</dt>
+            <dd>{{ displayProgress.answeredTotal }} / {{ displayProgress.requiredTotal }} {{ isBnt ? '张' : '项' }}</dd>
           </div>
         </dl>
         <div class="modal-foot">
@@ -217,11 +231,13 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { collectItems, type AnswerIssue, type AnswerMap, type ScaleDefinition } from '@r4/renderer'
 import { FontSizeSwitch } from '@r4/components'
+import BntJudge from './BntJudge.vue'
 import ScalePaperForm from './ScalePaperForm.vue'
 import { useAssessmentSession } from '../composables/useAssessmentSession'
 import { useScaleForm } from '../composables/useScaleForm'
 import { assessmentApi } from '../services/endpoints'
 import type { ItemResponse } from '../services/types'
+import { bntJudgeIssues, bntJudgeProgress, isBntScale } from '../utils/bnt'
 import { describeError, FILLED_BY_ROLE_LABELS } from '../utils/format'
 
 const props = withDefaults(
@@ -259,9 +275,15 @@ const emit = defineEmits<{
   (e: 'returned'): void
 }>()
 
-// 受试者/知情者填写的量表作答归填写者，评估者只确认评分、不能编辑任何条目
+const isBnt = computed(() => isBntScale(props.scaleCode))
+
+// 受试者/知情者填写的量表作答归填写者，评估者只确认评分、不能编辑任何条目；
+// BNT 例外：受试者只填作答/提示记录，评估者仍需逐卡判定 NAM/CUE
 const fillerLocked = computed(
-  () => props.answersLocked && (props.definition.filler === 1 || props.definition.filler === 2)
+  () =>
+    props.answersLocked &&
+    !isBnt.value &&
+    (props.definition.filler === 1 || props.definition.filler === 2)
 )
 
 // 评估者施测/混合多人的受邀量表：受邀者（enteredBy 为空）填写的条目锁定，其余可编辑
@@ -331,6 +353,10 @@ const {
 })
 
 const isReadonly = computed(() => props.readonly || lockedAfterSave.value)
+const displayProgress = computed(() =>
+  isBnt.value ? bntJudgeProgress(props.definition, answers.value) : progress.value
+)
+const progressLabel = computed(() => (isBnt.value ? '已判定图卡' : '必填完成'))
 const fontSize = ref<'normal' | 'large'>('normal')
 const validationIssues = ref<AnswerIssue[]>([])
 const submitMessage = ref('')
@@ -397,7 +423,9 @@ const onSaveDraft = async () => {
 
 const onRequestSubmit = () => {
   submitMessage.value = ''
-  validationIssues.value = validate()
+  validationIssues.value = isBnt.value
+    ? bntJudgeIssues(props.definition, answers.value)
+    : validate()
   if (validationIssues.value.length > 0) return
   confirmingSubmit.value = true
 }

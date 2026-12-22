@@ -5,21 +5,63 @@
   "status": "active",
   "category": 2,
   "batch": 1,
-  "itemCount": 90,
+  "itemCount": 150,
   "scoreRange": {
     "min": 0,
     "max": 30
   },
-  "filler": 3,
+  "filler": 1,
   "sections": [
     {
       "code": "bnt",
       "title": "波士顿命名（30 张图卡）",
-      "instruction": "指导语：“我现在给你看一些图片，请你告诉我这些图片是什么”。未能答出时给予语义提示（如「这是植物，还有别的名称没有？」）；仍不能回答则依次说出三个答案（A/B/C）供受试者选择，不提示哪项正确，记录受试者所选选项。每张图卡限时 20 秒；自发命名与提示后命名如实记录答对=√、答错=X。刺激图卡从受控本地目录加载，不入库、不进入导出与仓库。",
+      "instruction": "受试者填写指导语：“我现在给你看一些图片，请你告诉我这些图片是什么”。受试者逐卡填写看到的物品名称；如无法说出，可点击「提示」查看 A/B/C 三个选项并选择其中一项（不提示哪项正确，系统记录受试者是否点开提示）。每张图卡限时 20 秒。受试者端不显示对错，提交后由评估者逐卡判定「正确 / 提示后正确 / 错误」。刺激图卡从受控本地目录加载，不入库、不进入导出与仓库。",
       "items": [
         {
+          "code": "BNT.02.ANS",
+          "label": "图卡 2「树」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.02.HINT",
+          "label": "图卡 2「树」· 是否点开提示",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.02.CHO",
+          "label": "图卡 2「树」· 提示后三选一辨认（A 桃花 / B 树 / C 烟花）",
+          "type": "radio",
+          "required": false,
+          "options": [
+            {
+              "code": "A",
+              "label": "桃花"
+            },
+            {
+              "code": "B",
+              "label": "树"
+            },
+            {
+              "code": "C",
+              "label": "烟花"
+            }
+          ]
+        },
+        {
           "code": "BNT.02.NAM",
-          "label": "图卡 2「树」· 自发命名",
+          "label": "图卡 2「树」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -37,7 +79,7 @@
         },
         {
           "code": "BNT.02.CUE",
-          "label": "图卡 2「树」· 提示后命名（提示：植物）",
+          "label": "图卡 2「树」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -54,28 +96,50 @@
           ]
         },
         {
-          "code": "BNT.02.CHO",
-          "label": "图卡 2「树」· 三选一辨认（桃花 / 树 / 烟花）",
+          "code": "BNT.03.ANS",
+          "label": "图卡 3「笔」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.03.HINT",
+          "label": "图卡 3「笔」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.03.CHO",
+          "label": "图卡 3「笔」· 提示后三选一辨认（A 吸管 / B 原珠笔 / C 笔）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "桃花"
+              "label": "吸管"
             },
             {
               "code": "B",
-              "label": "树"
+              "label": "原珠笔"
             },
             {
               "code": "C",
-              "label": "烟花"
+              "label": "笔"
             }
           ]
         },
         {
           "code": "BNT.03.NAM",
-          "label": "图卡 3「笔」· 自发命名",
+          "label": "图卡 3「笔」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -93,7 +157,7 @@
         },
         {
           "code": "BNT.03.CUE",
-          "label": "图卡 3「笔」· 提示后命名（提示：用来书写）",
+          "label": "图卡 3「笔」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -110,28 +174,50 @@
           ]
         },
         {
-          "code": "BNT.03.CHO",
-          "label": "图卡 3「笔」· 三选一辨认（吸管 / 原珠笔 / 笔）",
+          "code": "BNT.06.ANS",
+          "label": "图卡 6「剪刀」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.06.HINT",
+          "label": "图卡 6「剪刀」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.06.CHO",
+          "label": "图卡 6「剪刀」· 提示后三选一辨认（A 剪刀 / B 钳 / C 匙羮）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "吸管"
+              "label": "剪刀"
             },
             {
               "code": "B",
-              "label": "原珠笔"
+              "label": "钳"
             },
             {
               "code": "C",
-              "label": "笔"
+              "label": "匙羮"
             }
           ]
         },
         {
           "code": "BNT.06.NAM",
-          "label": "图卡 6「剪刀」· 自发命名",
+          "label": "图卡 6「剪刀」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -149,7 +235,7 @@
         },
         {
           "code": "BNT.06.CUE",
-          "label": "图卡 6「剪刀」· 提示后命名（提示：工具）",
+          "label": "图卡 6「剪刀」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -166,28 +252,50 @@
           ]
         },
         {
-          "code": "BNT.06.CHO",
-          "label": "图卡 6「剪刀」· 三选一辨认（剪刀 / 钳 / 匙羮）",
+          "code": "BNT.08.ANS",
+          "label": "图卡 8「花」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.08.HINT",
+          "label": "图卡 8「花」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.08.CHO",
+          "label": "图卡 8「花」· 提示后三选一辨认（A 蔬菜 / B 草帽 / C 花）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "剪刀"
+              "label": "蔬菜"
             },
             {
               "code": "B",
-              "label": "钳"
+              "label": "草帽"
             },
             {
               "code": "C",
-              "label": "匙羮"
+              "label": "花"
             }
           ]
         },
         {
           "code": "BNT.08.NAM",
-          "label": "图卡 8「花」· 自发命名",
+          "label": "图卡 8「花」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -205,7 +313,7 @@
         },
         {
           "code": "BNT.08.CUE",
-          "label": "图卡 8「花」· 提示后命名（提示：植物）",
+          "label": "图卡 8「花」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -222,28 +330,50 @@
           ]
         },
         {
-          "code": "BNT.08.CHO",
-          "label": "图卡 8「花」· 三选一辨认（蔬菜 / 草帽 / 花）",
+          "code": "BNT.09.ANS",
+          "label": "图卡 9「锯子」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.09.HINT",
+          "label": "图卡 9「锯子」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.09.CHO",
+          "label": "图卡 9「锯子」· 提示后三选一辨认（A 机关枪 / B 锯子 / C 刀）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "蔬菜"
+              "label": "机关枪"
             },
             {
               "code": "B",
-              "label": "草帽"
+              "label": "锯子"
             },
             {
               "code": "C",
-              "label": "花"
+              "label": "刀"
             }
           ]
         },
         {
           "code": "BNT.09.NAM",
-          "label": "图卡 9「锯子」· 自发命名",
+          "label": "图卡 9「锯子」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -261,7 +391,7 @@
         },
         {
           "code": "BNT.09.CUE",
-          "label": "图卡 9「锯子」· 提示后命名（提示：木工器材）",
+          "label": "图卡 9「锯子」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -278,28 +408,50 @@
           ]
         },
         {
-          "code": "BNT.09.CHO",
-          "label": "图卡 9「锯子」· 三选一辨认（机关枪 / 锯子 / 刀）",
+          "code": "BNT.12.ANS",
+          "label": "图卡 12「扫把」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.12.HINT",
+          "label": "图卡 12「扫把」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.12.CHO",
+          "label": "图卡 12「扫把」· 提示后三选一辨认（A 拖布 / B 毛笔 / C 扫把）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "机关枪"
+              "label": "拖布"
             },
             {
               "code": "B",
-              "label": "锯子"
+              "label": "毛笔"
             },
             {
               "code": "C",
-              "label": "刀"
+              "label": "扫把"
             }
           ]
         },
         {
           "code": "BNT.12.NAM",
-          "label": "图卡 12「扫把」· 自发命名",
+          "label": "图卡 12「扫把」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -317,7 +469,7 @@
         },
         {
           "code": "BNT.12.CUE",
-          "label": "图卡 12「扫把」· 提示后命名（提示：用来清洁）",
+          "label": "图卡 12「扫把」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -334,28 +486,50 @@
           ]
         },
         {
-          "code": "BNT.12.CHO",
-          "label": "图卡 12「扫把」· 三选一辨认（拖布 / 毛笔 / 扫把）",
+          "code": "BNT.14.ANS",
+          "label": "图卡 14「冬菇」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.14.HINT",
+          "label": "图卡 14「冬菇」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.14.CHO",
+          "label": "图卡 14「冬菇」· 提示后三选一辨认（A 冬菇 / B 花菜 / C 雨伞）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "拖布"
+              "label": "冬菇"
             },
             {
               "code": "B",
-              "label": "毛笔"
+              "label": "花菜"
             },
             {
               "code": "C",
-              "label": "扫把"
+              "label": "雨伞"
             }
           ]
         },
         {
           "code": "BNT.14.NAM",
-          "label": "图卡 14「冬菇」· 自发命名",
+          "label": "图卡 14「冬菇」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -373,7 +547,7 @@
         },
         {
           "code": "BNT.14.CUE",
-          "label": "图卡 14「冬菇」· 提示后命名（提示：食物）",
+          "label": "图卡 14「冬菇」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -390,28 +564,50 @@
           ]
         },
         {
-          "code": "BNT.14.CHO",
-          "label": "图卡 14「冬菇」· 三选一辨认（冬菇 / 花菜 / 雨伞）",
+          "code": "BNT.15.ANS",
+          "label": "图卡 15「衣架」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.15.HINT",
+          "label": "图卡 15「衣架」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.15.CHO",
+          "label": "图卡 15「衣架」· 提示后三选一辨认（A 屋顶 / B 衣架 / C 勾）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "冬菇"
+              "label": "屋顶"
             },
             {
               "code": "B",
-              "label": "花菜"
+              "label": "衣架"
             },
             {
               "code": "C",
-              "label": "雨伞"
+              "label": "勾"
             }
           ]
         },
         {
           "code": "BNT.15.NAM",
-          "label": "图卡 15「衣架」· 自发命名",
+          "label": "图卡 15「衣架」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -429,7 +625,7 @@
         },
         {
           "code": "BNT.15.CUE",
-          "label": "图卡 15「衣架」· 提示后命名（提示：衣柜内有）",
+          "label": "图卡 15「衣架」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -446,28 +642,50 @@
           ]
         },
         {
-          "code": "BNT.15.CHO",
-          "label": "图卡 15「衣架」· 三选一辨认（屋顶 / 衣架 / 勾）",
+          "code": "BNT.16.ANS",
+          "label": "图卡 16「轮椅」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.16.HINT",
+          "label": "图卡 16「轮椅」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.16.CHO",
+          "label": "图卡 16「轮椅」· 提示后三选一辨认（A 大班椅 / B 手推车 / C 轮椅）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "屋顶"
+              "label": "大班椅"
             },
             {
               "code": "B",
-              "label": "衣架"
+              "label": "手推车"
             },
             {
               "code": "C",
-              "label": "勾"
+              "label": "轮椅"
             }
           ]
         },
         {
           "code": "BNT.16.NAM",
-          "label": "图卡 16「轮椅」· 自发命名",
+          "label": "图卡 16「轮椅」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -485,7 +703,7 @@
         },
         {
           "code": "BNT.16.CUE",
-          "label": "图卡 16「轮椅」· 提示后命名（提示：病人用）",
+          "label": "图卡 16「轮椅」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -502,28 +720,50 @@
           ]
         },
         {
-          "code": "BNT.16.CHO",
-          "label": "图卡 16「轮椅」· 三选一辨认（大班椅 / 手推车 / 轮椅）",
+          "code": "BNT.17.ANS",
+          "label": "图卡 17「骆驼」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.17.HINT",
+          "label": "图卡 17「骆驼」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.17.CHO",
+          "label": "图卡 17「骆驼」· 提示后三选一辨认（A 骆驼 / B 山 / C 牛）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "大班椅"
+              "label": "骆驼"
             },
             {
               "code": "B",
-              "label": "手推车"
+              "label": "山"
             },
             {
               "code": "C",
-              "label": "轮椅"
+              "label": "牛"
             }
           ]
         },
         {
           "code": "BNT.17.NAM",
-          "label": "图卡 17「骆驼」· 自发命名",
+          "label": "图卡 17「骆驼」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -541,7 +781,7 @@
         },
         {
           "code": "BNT.17.CUE",
-          "label": "图卡 17「骆驼」· 提示后命名（提示：动物）",
+          "label": "图卡 17「骆驼」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -558,28 +798,50 @@
           ]
         },
         {
-          "code": "BNT.17.CHO",
-          "label": "图卡 17「骆驼」· 三选一辨认（骆驼 / 山 / 牛）",
+          "code": "BNT.21.ANS",
+          "label": "图卡 21「羽毛球拍」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.21.HINT",
+          "label": "图卡 21「羽毛球拍」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.21.CHO",
+          "label": "图卡 21「羽毛球拍」· 提示后三选一辨认（A 乒乓球拍 / B 羽毛球拍 / C 镜子）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "骆驼"
+              "label": "乒乓球拍"
             },
             {
               "code": "B",
-              "label": "山"
+              "label": "羽毛球拍"
             },
             {
               "code": "C",
-              "label": "牛"
+              "label": "镜子"
             }
           ]
         },
         {
           "code": "BNT.21.NAM",
-          "label": "图卡 21「羽毛球拍」· 自发命名",
+          "label": "图卡 21「羽毛球拍」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -597,7 +859,7 @@
         },
         {
           "code": "BNT.21.CUE",
-          "label": "图卡 21「羽毛球拍」· 提示后命名（提示：运动用品）",
+          "label": "图卡 21「羽毛球拍」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -614,28 +876,50 @@
           ]
         },
         {
-          "code": "BNT.21.CHO",
-          "label": "图卡 21「羽毛球拍」· 三选一辨认（乒乓球拍 / 羽毛球拍 / 镜子）",
+          "code": "BNT.22.ANS",
+          "label": "图卡 22「蜗牛」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.22.HINT",
+          "label": "图卡 22「蜗牛」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.22.CHO",
+          "label": "图卡 22「蜗牛」· 提示后三选一辨认（A 蜗牛 / B 鱿鱼 / C 蚬xian）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "乒乓球拍"
+              "label": "蜗牛"
             },
             {
               "code": "B",
-              "label": "羽毛球拍"
+              "label": "鱿鱼"
             },
             {
               "code": "C",
-              "label": "镜子"
+              "label": "蚬xian"
             }
           ]
         },
         {
           "code": "BNT.22.NAM",
-          "label": "图卡 22「蜗牛」· 自发命名",
+          "label": "图卡 22「蜗牛」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -653,7 +937,7 @@
         },
         {
           "code": "BNT.22.CUE",
-          "label": "图卡 22「蜗牛」· 提示后命名（提示：动物）",
+          "label": "图卡 22「蜗牛」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -670,28 +954,50 @@
           ]
         },
         {
-          "code": "BNT.22.CHO",
-          "label": "图卡 22「蜗牛」· 三选一辨认（蜗牛 / 鱿鱼 / 蚬xian）",
+          "code": "BNT.24.ANS",
+          "label": "图卡 24「海马」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.24.HINT",
+          "label": "图卡 24「海马」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.24.CHO",
+          "label": "图卡 24「海马」· 提示后三选一辨认（A 勾 / B 鲍鱼 / C 海马）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "蜗牛"
+              "label": "勾"
             },
             {
               "code": "B",
-              "label": "鱿鱼"
+              "label": "鲍鱼"
             },
             {
               "code": "C",
-              "label": "蚬xian"
+              "label": "海马"
             }
           ]
         },
         {
           "code": "BNT.24.NAM",
-          "label": "图卡 24「海马」· 自发命名",
+          "label": "图卡 24「海马」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -709,7 +1015,7 @@
         },
         {
           "code": "BNT.24.CUE",
-          "label": "图卡 24「海马」· 提示后命名（提示：海洋生物）",
+          "label": "图卡 24「海马」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -726,28 +1032,50 @@
           ]
         },
         {
-          "code": "BNT.24.CHO",
-          "label": "图卡 24「海马」· 三选一辨认（勾 / 鲍鱼 / 海马）",
+          "code": "BNT.25.ANS",
+          "label": "图卡 25「飞标」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.25.HINT",
+          "label": "图卡 25「飞标」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.25.CHO",
+          "label": "图卡 25「飞标」· 提示后三选一辨认（A 标靶 / B 飞标 / C 火箭）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "勾"
+              "label": "标靶"
             },
             {
               "code": "B",
-              "label": "鲍鱼"
+              "label": "飞标"
             },
             {
               "code": "C",
-              "label": "海马"
+              "label": "火箭"
             }
           ]
         },
         {
           "code": "BNT.25.NAM",
-          "label": "图卡 25「飞标」· 自发命名",
+          "label": "图卡 25「飞标」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -765,7 +1093,7 @@
         },
         {
           "code": "BNT.25.CUE",
-          "label": "图卡 25「飞标」· 提示后命名（提示：用来投掷）",
+          "label": "图卡 25「飞标」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -782,28 +1110,50 @@
           ]
         },
         {
-          "code": "BNT.25.CHO",
-          "label": "图卡 25「飞标」· 三选一辨认（标靶 / 飞标 / 火箭）",
+          "code": "BNT.30.ANS",
+          "label": "图卡 30「口琴」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.30.HINT",
+          "label": "图卡 30「口琴」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.30.CHO",
+          "label": "图卡 30「口琴」· 提示后三选一辨认（A 口琴 / B 冷气机 / C 笛子）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "标靶"
+              "label": "口琴"
             },
             {
               "code": "B",
-              "label": "飞标"
+              "label": "冷气机"
             },
             {
               "code": "C",
-              "label": "火箭"
+              "label": "笛子"
             }
           ]
         },
         {
           "code": "BNT.30.NAM",
-          "label": "图卡 30「口琴」· 自发命名",
+          "label": "图卡 30「口琴」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -821,7 +1171,7 @@
         },
         {
           "code": "BNT.30.CUE",
-          "label": "图卡 30「口琴」· 提示后命名（提示：乐器）",
+          "label": "图卡 30「口琴」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -838,28 +1188,50 @@
           ]
         },
         {
-          "code": "BNT.30.CHO",
-          "label": "图卡 30「口琴」· 三选一辨认（口琴 / 冷气机 / 笛子）",
+          "code": "BNT.31.ANS",
+          "label": "图卡 31「犀牛」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.31.HINT",
+          "label": "图卡 31「犀牛」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.31.CHO",
+          "label": "图卡 31「犀牛」· 提示后三选一辨认（A 罐头刀 / B 河马 / C 犀牛）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "口琴"
+              "label": "罐头刀"
             },
             {
               "code": "B",
-              "label": "冷气机"
+              "label": "河马"
             },
             {
               "code": "C",
-              "label": "笛子"
+              "label": "犀牛"
             }
           ]
         },
         {
           "code": "BNT.31.NAM",
-          "label": "图卡 31「犀牛」· 自发命名",
+          "label": "图卡 31「犀牛」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -877,7 +1249,7 @@
         },
         {
           "code": "BNT.31.CUE",
-          "label": "图卡 31「犀牛」· 提示后命名（提示：动物）",
+          "label": "图卡 31「犀牛」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -894,28 +1266,50 @@
           ]
         },
         {
-          "code": "BNT.31.CHO",
-          "label": "图卡 31「犀牛」· 三选一辨认（罐头刀 / 河马 / 犀牛）",
+          "code": "BNT.33.ANS",
+          "label": "图卡 33「冰屋」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.33.HINT",
+          "label": "图卡 33「冰屋」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.33.CHO",
+          "label": "图卡 33「冰屋」· 提示后三选一辨认（A 冰屋 / B 草房 / C 坟墓）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "罐头刀"
+              "label": "冰屋"
             },
             {
               "code": "B",
-              "label": "河马"
+              "label": "草房"
             },
             {
               "code": "C",
-              "label": "犀牛"
+              "label": "坟墓"
             }
           ]
         },
         {
           "code": "BNT.33.NAM",
-          "label": "图卡 33「冰屋」· 自发命名",
+          "label": "图卡 33「冰屋」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -933,7 +1327,7 @@
         },
         {
           "code": "BNT.33.CUE",
-          "label": "图卡 33「冰屋」· 提示后命名（提示：用来居住）",
+          "label": "图卡 33「冰屋」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -950,28 +1344,50 @@
           ]
         },
         {
-          "code": "BNT.33.CHO",
-          "label": "图卡 33「冰屋」· 三选一辨认（冰屋 / 草房 / 坟墓）",
+          "code": "BNT.36.ANS",
+          "label": "图卡 36「仙人掌」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.36.HINT",
+          "label": "图卡 36「仙人掌」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.36.CHO",
+          "label": "图卡 36「仙人掌」· 提示后三选一辨认（A 铁树 / B 仙人掌 / C 叉）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "冰屋"
+              "label": "铁树"
             },
             {
               "code": "B",
-              "label": "草房"
+              "label": "仙人掌"
             },
             {
               "code": "C",
-              "label": "坟墓"
+              "label": "叉"
             }
           ]
         },
         {
           "code": "BNT.36.NAM",
-          "label": "图卡 36「仙人掌」· 自发命名",
+          "label": "图卡 36「仙人掌」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -989,7 +1405,7 @@
         },
         {
           "code": "BNT.36.CUE",
-          "label": "图卡 36「仙人掌」· 提示后命名（提示：植物）",
+          "label": "图卡 36「仙人掌」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1006,28 +1422,50 @@
           ]
         },
         {
-          "code": "BNT.36.CHO",
-          "label": "图卡 36「仙人掌」· 三选一辨认（铁树 / 仙人掌 / 叉）",
+          "code": "BNT.37.ANS",
+          "label": "图卡 37「扶手电梯」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.37.HINT",
+          "label": "图卡 37「扶手电梯」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.37.CHO",
+          "label": "图卡 37「扶手电梯」· 提示后三选一辨认（A 切片面包 / B 滑梯 / C 扶手电梯）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "铁树"
+              "label": "切片面包"
             },
             {
               "code": "B",
-              "label": "仙人掌"
+              "label": "滑梯"
             },
             {
               "code": "C",
-              "label": "叉"
+              "label": "扶手电梯"
             }
           ]
         },
         {
           "code": "BNT.37.NAM",
-          "label": "图卡 37「扶手电梯」· 自发命名",
+          "label": "图卡 37「扶手电梯」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1045,7 +1483,7 @@
         },
         {
           "code": "BNT.37.CUE",
-          "label": "图卡 37「扶手电梯」· 提示后命名（提示：上下用）",
+          "label": "图卡 37「扶手电梯」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1062,28 +1500,50 @@
           ]
         },
         {
-          "code": "BNT.37.CHO",
-          "label": "图卡 37「扶手电梯」· 三选一辨认（切片面包 / 滑梯 / 扶手电梯）",
+          "code": "BNT.38.ANS",
+          "label": "图卡 38「竖琴」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.38.HINT",
+          "label": "图卡 38「竖琴」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.38.CHO",
+          "label": "图卡 38「竖琴」· 提示后三选一辨认（A 竖琴 / B 落地灯 / C 钢琴）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "切片面包"
+              "label": "竖琴"
             },
             {
               "code": "B",
-              "label": "滑梯"
+              "label": "落地灯"
             },
             {
               "code": "C",
-              "label": "扶手电梯"
+              "label": "钢琴"
             }
           ]
         },
         {
           "code": "BNT.38.NAM",
-          "label": "图卡 38「竖琴」· 自发命名",
+          "label": "图卡 38「竖琴」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1101,7 +1561,7 @@
         },
         {
           "code": "BNT.38.CUE",
-          "label": "图卡 38「竖琴」· 提示后命名（提示：乐器）",
+          "label": "图卡 38「竖琴」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1118,28 +1578,50 @@
           ]
         },
         {
-          "code": "BNT.38.CHO",
-          "label": "图卡 38「竖琴」· 三选一辨认（竖琴 / 落地灯 / 钢琴）",
+          "code": "BNT.42.ANS",
+          "label": "图卡 42「听诊器」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.42.HINT",
+          "label": "图卡 42「听诊器」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.42.CHO",
+          "label": "图卡 42「听诊器」· 提示后三选一辨认（A 耳筒 / B 听诊器 / C 血压计）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "竖琴"
+              "label": "耳筒"
             },
             {
               "code": "B",
-              "label": "落地灯"
+              "label": "听诊器"
             },
             {
               "code": "C",
-              "label": "钢琴"
+              "label": "血压计"
             }
           ]
         },
         {
           "code": "BNT.42.NAM",
-          "label": "图卡 42「听诊器」· 自发命名",
+          "label": "图卡 42「听诊器」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1157,7 +1639,7 @@
         },
         {
           "code": "BNT.42.CUE",
-          "label": "图卡 42「听诊器」· 提示后命名（提示：医生用）",
+          "label": "图卡 42「听诊器」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1174,28 +1656,50 @@
           ]
         },
         {
-          "code": "BNT.42.CHO",
-          "label": "图卡 42「听诊器」· 三选一辨认（耳筒 / 听诊器 / 血压计）",
+          "code": "BNT.43.ANS",
+          "label": "图卡 43「金字塔」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.43.HINT",
+          "label": "图卡 43「金字塔」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.43.CHO",
+          "label": "图卡 43「金字塔」· 提示后三选一辨认（A 粽子 / B 狮身人面像 / C 金字塔）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "耳筒"
+              "label": "粽子"
             },
             {
               "code": "B",
-              "label": "听诊器"
+              "label": "狮身人面像"
             },
             {
               "code": "C",
-              "label": "血压计"
+              "label": "金字塔"
             }
           ]
         },
         {
           "code": "BNT.43.NAM",
-          "label": "图卡 43「金字塔」· 自发命名",
+          "label": "图卡 43「金字塔」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1213,7 +1717,7 @@
         },
         {
           "code": "BNT.43.CUE",
-          "label": "图卡 43「金字塔」· 提示后命名（提示：在埃及找到）",
+          "label": "图卡 43「金字塔」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1230,28 +1734,50 @@
           ]
         },
         {
-          "code": "BNT.43.CHO",
-          "label": "图卡 43「金字塔」· 三选一辨认（粽子 / 狮身人面像 / 金字塔）",
+          "code": "BNT.46.ANS",
+          "label": "图卡 46「漏斗」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.46.HINT",
+          "label": "图卡 46「漏斗」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.46.CHO",
+          "label": "图卡 46「漏斗」· 提示后三选一辨认（A 漏斗 / B 雪糕筒 / C 泵）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "粽子"
+              "label": "漏斗"
             },
             {
               "code": "B",
-              "label": "狮身人面像"
+              "label": "雪糕筒"
             },
             {
               "code": "C",
-              "label": "金字塔"
+              "label": "泵"
             }
           ]
         },
         {
           "code": "BNT.46.NAM",
-          "label": "图卡 46「漏斗」· 自发命名",
+          "label": "图卡 46「漏斗」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1269,7 +1795,7 @@
         },
         {
           "code": "BNT.46.CUE",
-          "label": "图卡 46「漏斗」· 提示后命名（提示：倒水）",
+          "label": "图卡 46「漏斗」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1286,28 +1812,50 @@
           ]
         },
         {
-          "code": "BNT.46.CHO",
-          "label": "图卡 46「漏斗」· 三选一辨认（漏斗 / 雪糕筒 / 泵）",
+          "code": "BNT.47.ANS",
+          "label": "图卡 47「手风琴」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.47.HINT",
+          "label": "图卡 47「手风琴」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.47.CHO",
+          "label": "图卡 47「手风琴」· 提示后三选一辨认（A 口琴 / B 手风琴 / C 百叶窗）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "漏斗"
+              "label": "口琴"
             },
             {
               "code": "B",
-              "label": "雪糕筒"
+              "label": "手风琴"
             },
             {
               "code": "C",
-              "label": "泵"
+              "label": "百叶窗"
             }
           ]
         },
         {
           "code": "BNT.47.NAM",
-          "label": "图卡 47「手风琴」· 自发命名",
+          "label": "图卡 47「手风琴」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1325,7 +1873,7 @@
         },
         {
           "code": "BNT.47.CUE",
-          "label": "图卡 47「手风琴」· 提示后命名（提示：乐器）",
+          "label": "图卡 47「手风琴」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1342,28 +1890,50 @@
           ]
         },
         {
-          "code": "BNT.47.CHO",
-          "label": "图卡 47「手风琴」· 三选一辨认（口琴 / 手风琴 / 百叶窗）",
+          "code": "BNT.50.ANS",
+          "label": "图卡 50「圆规」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.50.HINT",
+          "label": "图卡 50「圆规」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.50.CHO",
+          "label": "图卡 50「圆规」· 提示后三选一辨认（A 药棉钳 / B 尺子 / C 圆规）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "口琴"
+              "label": "药棉钳"
             },
             {
               "code": "B",
-              "label": "手风琴"
+              "label": "尺子"
             },
             {
               "code": "C",
-              "label": "百叶窗"
+              "label": "圆规"
             }
           ]
         },
         {
           "code": "BNT.50.NAM",
-          "label": "图卡 50「圆规」· 自发命名",
+          "label": "图卡 50「圆规」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1381,7 +1951,7 @@
         },
         {
           "code": "BNT.50.CUE",
-          "label": "图卡 50「圆规」· 提示后命名（提示：绘画）",
+          "label": "图卡 50「圆规」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1398,28 +1968,50 @@
           ]
         },
         {
-          "code": "BNT.50.CHO",
-          "label": "图卡 50「圆规」· 三选一辨认（药棉钳 / 尺子 / 圆规）",
+          "code": "BNT.52.ANS",
+          "label": "图卡 52「三脚架」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.52.HINT",
+          "label": "图卡 52「三脚架」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.52.CHO",
+          "label": "图卡 52「三脚架」· 提示后三选一辨认（A 三脚架 / B 机械手臂 / C 画架）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "药棉钳"
+              "label": "三脚架"
             },
             {
               "code": "B",
-              "label": "尺子"
+              "label": "机械手臂"
             },
             {
               "code": "C",
-              "label": "圆规"
+              "label": "画架"
             }
           ]
         },
         {
           "code": "BNT.52.NAM",
-          "label": "图卡 52「三脚架」· 自发命名",
+          "label": "图卡 52「三脚架」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1437,7 +2029,7 @@
         },
         {
           "code": "BNT.52.CUE",
-          "label": "图卡 52「三脚架」· 提示后命名（提示：摄影用）",
+          "label": "图卡 52「三脚架」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1454,28 +2046,50 @@
           ]
         },
         {
-          "code": "BNT.52.CHO",
-          "label": "图卡 52「三脚架」· 三选一辨认（三脚架 / 机械手臂 / 画架）",
+          "code": "BNT.54.ANS",
+          "label": "图卡 54「钳」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.54.HINT",
+          "label": "图卡 54「钳」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.54.CHO",
+          "label": "图卡 54「钳」· 提示后三选一辨认（A 锅铲 / B 钳 / C 独木舟）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "三脚架"
+              "label": "锅铲"
             },
             {
               "code": "B",
-              "label": "机械手臂"
+              "label": "钳"
             },
             {
               "code": "C",
-              "label": "画架"
+              "label": "独木舟"
             }
           ]
         },
         {
           "code": "BNT.54.NAM",
-          "label": "图卡 54「钳」· 自发命名",
+          "label": "图卡 54「钳」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1493,7 +2107,7 @@
         },
         {
           "code": "BNT.54.CUE",
-          "label": "图卡 54「钳」· 提示后命名（提示：用具）",
+          "label": "图卡 54「钳」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1510,28 +2124,50 @@
           ]
         },
         {
-          "code": "BNT.54.CHO",
-          "label": "图卡 54「钳」· 三选一辨认（锅铲 / 钳 / 独木舟）",
+          "code": "BNT.57.ANS",
+          "label": "图卡 57「花棚」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.57.HINT",
+          "label": "图卡 57「花棚」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.57.CHO",
+          "label": "图卡 57「花棚」· 提示后三选一辨认（A 棚架 / B 垃圾筒 / C 网）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "锅铲"
+              "label": "棚架"
             },
             {
               "code": "B",
-              "label": "钳"
+              "label": "垃圾筒"
             },
             {
               "code": "C",
-              "label": "独木舟"
+              "label": "网"
             }
           ]
         },
         {
           "code": "BNT.57.NAM",
-          "label": "图卡 57「花棚」· 自发命名",
+          "label": "图卡 57「花棚」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1549,7 +2185,7 @@
         },
         {
           "code": "BNT.57.CUE",
-          "label": "图卡 57「花棚」· 提示后命名（提示：公园有）",
+          "label": "图卡 57「花棚」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1566,28 +2202,50 @@
           ]
         },
         {
-          "code": "BNT.57.CHO",
-          "label": "图卡 57「花棚」· 三选一辨认（棚架 / 垃圾筒 / 网）",
+          "code": "BNT.59.ANS",
+          "label": "图卡 59「量角器」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.59.HINT",
+          "label": "图卡 59「量角器」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.59.CHO",
+          "label": "图卡 59「量角器」· 提示后三选一辨认（A 磅称 / B 三角尺 / C 量角器）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "棚架"
+              "label": "磅称"
             },
             {
               "code": "B",
-              "label": "垃圾筒"
+              "label": "三角尺"
             },
             {
               "code": "C",
-              "label": "网"
+              "label": "量角器"
             }
           ]
         },
         {
           "code": "BNT.59.NAM",
-          "label": "图卡 59「量角器」· 自发命名",
+          "label": "图卡 59「量角器」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1605,7 +2263,7 @@
         },
         {
           "code": "BNT.59.CUE",
-          "label": "图卡 59「量角器」· 提示后命名（提示：文具）",
+          "label": "图卡 59「量角器」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1622,28 +2280,50 @@
           ]
         },
         {
-          "code": "BNT.59.CHO",
-          "label": "图卡 59「量角器」· 三选一辨认（磅称 / 三角尺 / 量角器）",
+          "code": "BNT.60.ANS",
+          "label": "图卡 60「算盘」· 受试者作答",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "BNT.60.HINT",
+          "label": "图卡 60「算盘」· 是否点开提示",
           "type": "radio",
-          "required": true,
+          "required": false,
+          "options": [
+            {
+              "code": "Y",
+              "label": "已点开提示"
+            },
+            {
+              "code": "N",
+              "label": "未点开提示"
+            }
+          ]
+        },
+        {
+          "code": "BNT.60.CHO",
+          "label": "图卡 60「算盘」· 提示后三选一辨认（A 计算器 / B 算盘 / C 门帘）",
+          "type": "radio",
+          "required": false,
           "options": [
             {
               "code": "A",
-              "label": "磅称"
+              "label": "计算器"
             },
             {
               "code": "B",
-              "label": "三角尺"
+              "label": "算盘"
             },
             {
               "code": "C",
-              "label": "量角器"
+              "label": "门帘"
             }
           ]
         },
         {
           "code": "BNT.60.NAM",
-          "label": "图卡 60「算盘」· 自发命名",
+          "label": "图卡 60「算盘」· 评估者判定：自发正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1661,7 +2341,7 @@
         },
         {
           "code": "BNT.60.CUE",
-          "label": "图卡 60「算盘」· 提示后命名（提示：计数用）",
+          "label": "图卡 60「算盘」· 评估者判定：提示后正确",
           "type": "radio",
           "required": true,
           "options": [
@@ -1674,26 +2354,6 @@
               "code": "N",
               "label": "错误",
               "score": 0
-            }
-          ]
-        },
-        {
-          "code": "BNT.60.CHO",
-          "label": "图卡 60「算盘」· 三选一辨认（计算器 / 算盘 / 门帘）",
-          "type": "radio",
-          "required": true,
-          "options": [
-            {
-              "code": "A",
-              "label": "计算器"
-            },
-            {
-              "code": "B",
-              "label": "算盘"
-            },
-            {
-              "code": "C",
-              "label": "门帘"
             }
           ]
         }
@@ -1874,6 +2534,6 @@
         "threshold": 22
       }
     ],
-    "description": "总分 0–30：每张图卡 20 s 内正确命名计 1 分（自发命名或语义提示后命名正确均给分，语音提示与三选一辨认不计分）。本定义按原表逐卡记录自发命名（NAM）、提示后命名（CUE）、三选一辨认（CHO）三项，共 30 × 3 = 90 项。算分形式 C（合成派生）：每卡得分 = NAM 或 CUE 答对记 1 分（CHO 不计），30 张图卡合计 0–30；二期已由计分引擎自动派生。norms 为学历界值（初中 19 / 高中 21 / 大学 22，≤节点为异常），仅作参考显示，系统不作自动判定。"
+    "description": "总分 0–30：每张图卡 20 s 内正确命名计 1 分（自发命名或提示后命名正确均给分，语音提示与三选一辨认不计分）。本定义按原表逐卡记录受试者作答（ANS）、是否点开提示（HINT）、提示后三选一（CHO，不计分）与评估者判定自发正确（NAM）、提示后正确（CUE），共 30 × 5 = 150 项。算分形式 C（合成派生）：每卡得分 = NAM 或 CUE 判为正确记 1 分（CHO 不计），30 张图卡合计 0–30；二期已由计分引擎自动派生。norms 为学历界值（初中 19 / 高中 21 / 大学 22，≤节点为异常），仅作参考显示，系统不作自动判定。"
   }
 }

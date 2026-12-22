@@ -342,6 +342,8 @@ public class AssessmentService {
      * 受邀量表按填写者类型区分评估者权限：
      * 受试者自评（filler=1）/知情者填写（filler=2）量表作答归填写者，评估者不能增删改条目；
      * 评估者施测（filler=3）/混合多人（filler=4）量表评估者可录入与修改自己的评定条目。
+     * H5-BNT 由受试者填写作答与提示记录，评估者仍需逐卡判定 NAM/CUE，
+     * 受邀者条目由 upsertItem 按 entered_by 为空逐项锁定。
      */
     private void ensureFillerEditable(Assessment a) {
         if (a.getInviteCodeId() == null) {
@@ -352,7 +354,7 @@ public class AssessmentService {
             return;
         }
         int filler = scaleService.fillerOf(scale);
-        if (filler == 1 || filler == 2) {
+        if ((filler == 1 || filler == 2) && !"H5-BNT".equals(scale.getScaleCode())) {
             throw BusinessException.badRequest("ASSESSMENT_READONLY",
                     "受试者/知情者填写的量表由填写者本人作答，评估者不能修改条目");
         }
