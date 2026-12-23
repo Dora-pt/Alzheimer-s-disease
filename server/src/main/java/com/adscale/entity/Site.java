@@ -13,5 +13,6 @@ public class Site {
     private String id;
     private String siteCode;
     private String siteName;
+    private String registerCode;
     private Integer status;
 }

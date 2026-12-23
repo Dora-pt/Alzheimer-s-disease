@@ -50,6 +50,12 @@ public class SiteController {
         return ApiResponse.ok(siteService.updateStatus(id, req));
     }
 
+    @PatchMapping("/{id}/register-code")
+    public ApiResponse<Site> resetRegisterCode(@PathVariable String id) {
+        requireAdmin();
+        return ApiResponse.ok(siteService.resetRegisterCode(id));
+    }
+
     private static void requireAdmin() {
         if (!SecurityUtils.hasRole("ADMIN")) {
             throw BusinessException.accessDenied();

@@ -50,6 +50,7 @@ export type Site = {
   id: string
   siteCode: string
   siteName: string
+  registerCode: string
   status: number
 }
 

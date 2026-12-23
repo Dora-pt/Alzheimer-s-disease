@@ -4,7 +4,7 @@
       <div>
         <p class="eyebrow">多中心管理</p>
         <h2>医院中心</h2>
-        <p class="head-sub">各医院共用同一系统，数据按中心编码隔离；医生注册时选择所属中心</p>
+        <p class="head-sub">各医院共用同一系统，数据按中心编码隔离；每个中心有独立注册码，医生注册时选择所属中心并填写该中心注册码</p>
       </div>
       <div class="head-actions">
         <button type="button" class="btn btn-primary" @click="openCreate">新建中心</button>
@@ -28,6 +28,7 @@
             <tr>
               <th>中心编码</th>
               <th>中心名称</th>
+              <th>医院注册码</th>
               <th>状态</th>
               <th>操作</th>
             </tr>
@@ -38,6 +39,34 @@
               <td>
                 {{ site.siteName }}
                 <span v-if="site.siteCode === auth.siteCode" class="chip chip-muted self-tag">当前中心</span>
+              </td>
+              <td>
+                <div class="code-cell">
+                  <span class="mono code-text">{{ site.registerCode }}</span>
+                  <button type="button" class="link-btn" @click="copyCode(site)">
+                    {{ copiedId === site.id ? '已复制' : '复制' }}
+                  </button>
+                  <template v-if="confirmResetId === site.id">
+                    <button
+                      type="button"
+                      class="link-btn danger"
+                      :disabled="busyId === site.id"
+                      @click="resetCode(site)"
+                    >
+                      {{ busyId === site.id ? '重置中…' : '确认重置' }}
+                    </button>
+                    <button type="button" class="link-btn" @click="confirmResetId = null">取消</button>
+                  </template>
+                  <button
+                    v-else
+                    type="button"
+                    class="link-btn"
+                    :disabled="busyId === site.id"
+                    @click="confirmResetId = site.id"
+                  >
+                    重置
+                  </button>
+                </div>
               </td>
               <td>
                 <span class="badge" :class="site.status === 1 ? 'badge-done' : 'badge-idle'">
@@ -132,6 +161,71 @@ const notice = ref('')
 const busyId = ref<string | null>(null)
 
 const activeCount = computed(() => sites.value.filter((site) => site.status === 1).length)
+
+const copiedId = ref<string | null>(null)
+const confirmResetId = ref<string | null>(null)
+let copiedTimer: number | undefined
+
+const fallbackCopy = (text: string): boolean => {
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.setAttribute('readonly', '')
+  ta.style.position = 'fixed'
+  ta.style.left = '-9999px'
+  ta.style.top = '-9999px'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  }
+  document.body.removeChild(ta)
+  return ok
+}
+
+const copyCode = async (site: Site) => {
+  let ok = false
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(site.registerCode)
+      ok = true
+    } catch {
+      ok = false
+    }
+  }
+  if (!ok) ok = fallbackCopy(site.registerCode)
+  if (!ok) {
+    error.value = '复制失败，请手动选中注册码复制'
+    return
+  }
+  error.value = ''
+  copiedId.value = site.id
+  window.clearTimeout(copiedTimer)
+  copiedTimer = window.setTimeout(() => {
+    if (copiedId.value === site.id) copiedId.value = null
+  }, 1800)
+}
+
+const resetCode = async (site: Site) => {
+  if (busyId.value) return
+  busyId.value = site.id
+  error.value = ''
+  notice.value = ''
+  try {
+    const updated = await siteApi.resetRegisterCode(site.id)
+    const index = sites.value.findIndex((item) => item.id === site.id)
+    if (index >= 0) sites.value[index] = updated
+    confirmResetId.value = null
+    notice.value = `已重置中心「${updated.siteName}」的注册码，旧注册码立即失效`
+  } catch (err) {
+    error.value = describeError(err, '重置注册码失败')
+  } finally {
+    busyId.value = null
+  }
+}
 
 const load = async () => {
   loading.value = true
@@ -239,6 +333,39 @@ const submitCreate = async () => {
 
 .self-tag {
   margin-left: 8px;
+}
+
+.code-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.code-text {
+  user-select: all;
+}
+
+.link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--brand-700);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.link-btn.danger {
+  color: var(--danger);
+}
+
+.link-btn:disabled {
+  opacity: 0.55;
+  text-decoration: none;
 }
 
 .btn-sm {

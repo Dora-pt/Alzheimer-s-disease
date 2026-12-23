@@ -14,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -49,7 +48,18 @@ class AuthServiceTest {
         siteService = mock(SiteService.class);
         auditService = mock(AuditService.class);
         service = new AuthService(mapper, encoder, siteService, auditService);
-        ReflectionTestUtils.setField(service, "expectedRegisterCode", "HOSP-CODE");
+        when(mapper.selectActiveSiteIdByCode("DEMO")).thenReturn("site-demo");
+        when(siteService.siteOf("site-demo")).thenReturn(site("HOSP-CODE"));
+    }
+
+    private static Site site(String registerCode) {
+        Site s = new Site();
+        s.setId("site-demo");
+        s.setSiteCode("DEMO");
+        s.setSiteName("演示中心");
+        s.setRegisterCode(registerCode);
+        s.setStatus(1);
+        return s;
     }
 
     @AfterEach
@@ -94,6 +104,7 @@ class AuthServiceTest {
     void registerStoresBcryptHashAndAssessorRole() {
         when(mapper.selectActiveSiteIdByCode("DEMO")).thenReturn("site-demo");
         when(mapper.selectRoleIdByCode("ASSESSOR")).thenReturn("role-assessor");
+        when(siteService.siteOf("site-demo")).thenReturn(site("HOSP-CODE"));
         stubInsertAssignsId();
 
         RegisterRequest req = request("nurse01", "pass1234");
@@ -186,8 +197,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerDisabledWhenCodeNotConfigured() {
-        ReflectionTestUtils.setField(service, "expectedRegisterCode", "");
+    void registerDisabledWhenSiteCodeNotConfigured() {
+        when(siteService.siteOf("site-demo")).thenReturn(site(""));
 
         assertThatThrownBy(() -> service.register(request("nurse01", "pass1234")))
                 .isInstanceOf(BusinessException.class)

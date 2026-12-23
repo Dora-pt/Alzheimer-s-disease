@@ -68,7 +68,9 @@ export const siteApi = {
     apiRequest<Site>(`/api/v1/sites/${enc(id)}/status`, {
       method: 'PATCH',
       body: { status }
-    })
+    }),
+  resetRegisterCode: (id: string) =>
+    apiRequest<Site>(`/api/v1/sites/${enc(id)}/register-code`, { method: 'PATCH' })
 }
 
 type UnifiedScopeParams = {

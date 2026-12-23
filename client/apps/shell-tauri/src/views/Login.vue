@@ -180,7 +180,7 @@
         <template v-else>
           <p class="eyebrow">医院医护账号注册</p>
           <h2>注册医院工作人员账号</h2>
-          <p class="card-sub">仅限医院工作人员注册，需填写医院管理员提供的注册码；注册成功后返回登录</p>
+          <p class="card-sub">仅限医院工作人员注册，需选择所属中心并填写该中心管理员提供的注册码；注册成功后返回登录</p>
 
           <label class="field">
             <span class="field-label">用户名</span>
@@ -230,9 +230,9 @@
               type="text"
               autocomplete="off"
               maxlength="64"
-              placeholder="请向医院管理员索取注册码"
+              placeholder="请向所属中心管理员索取注册码"
             />
-            <span class="field-hint">为防止非医院人员注册，注册时必须填写管理员发放的医院注册码</span>
+            <span class="field-hint">请填写所选中心的注册码（各中心不同），由中心管理员在「中心管理」中发放</span>
           </label>
 
           <label class="field">
