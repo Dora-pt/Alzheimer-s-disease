@@ -181,7 +181,9 @@ export const assessmentApi = {
     apiRequest<void>(`/api/v1/assessments/${enc(id)}/events`, {
       method: 'POST',
       body: events
-    })
+    }),
+  remove: (id: string) =>
+    apiRequest<void>(`/api/v1/assessments/${enc(id)}`, { method: 'DELETE' })
 }
 
 export const inviteApi = {

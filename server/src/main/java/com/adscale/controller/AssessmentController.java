@@ -11,6 +11,7 @@ import com.adscale.entity.ItemResponse;
 import com.adscale.service.AssessmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -93,5 +94,11 @@ public class AssessmentController {
     @PostMapping("/assessments/{id}/lock")
     public ApiResponse<Assessment> lock(@PathVariable String id) {
         return ApiResponse.ok(assessmentService.lock(id));
+    }
+
+    @DeleteMapping("/assessments/{id}")
+    public ApiResponse<Void> delete(@PathVariable String id) {
+        assessmentService.delete(id);
+        return ApiResponse.ok(null);
     }
 }

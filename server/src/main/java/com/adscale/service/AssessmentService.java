@@ -24,7 +24,9 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -55,6 +57,7 @@ public class AssessmentService {
     private final UnifiedResultService unifiedResultService;
     private final ObjectMapper objectMapper;
     private final ScoringService scoringService;
+    private final JdbcTemplate jdbcTemplate;
 
     @Transactional
     public Assessment create(String visitId, AssessmentCreateRequest req) {
@@ -320,6 +323,36 @@ public class AssessmentService {
         result.put("assessmentVersion", requestVersion + 1);
         result.put("status", 0);
         return result;
+    }
+
+    /**
+     * 删除评估者施测量表：连同作答、操作事件、附件与统一结果库记录一并删除，
+     * 删除后该量表在本访视恢复可重新创建。
+     */
+    @Transactional
+    public void delete(String id) {
+        Assessment a = requireOwned(id);
+        Visit visit = visitService.requireOwned(a.getVisitId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
+        if (a.getInviteCodeId() != null) {
+            throw BusinessException.badRequest("BAD_REQUEST", "受邀填写的量表不能单独删除，请删除对应邀请码一并作废其量表");
+        }
+        purge(a);
+        auditService.recordAccount("assessment", id, "DELETE", a, null);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void purge(Assessment a) {
+        String id = a.getId();
+        unifiedResultService.removeOnReopen(a);
+        jdbcTemplate.update("DELETE FROM attachment WHERE assessment_id = CAST(? AS uuid)", id);
+        itemResponseMapper.delete(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, id));
+        operationEventMapper.delete(new LambdaQueryWrapper<OperationEvent>()
+                .eq(OperationEvent::getAssessmentId, id));
+        assessmentMapper.deleteById(id);
     }
 
     @Transactional

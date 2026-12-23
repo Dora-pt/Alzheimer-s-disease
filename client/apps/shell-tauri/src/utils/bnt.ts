@@ -100,7 +100,7 @@ export function bntProgress(definition: ScaleDefinition, answers: AnswerMap): Bn
 export function bntMissingIssues(definition: ScaleDefinition, answers: AnswerMap): AnswerIssue[] {
   return bntCards(definition)
     .filter((card) => !bntCardAnswered(answers, card))
-    .map((card) => ({ itemCode: card.ansCode, message: `图卡 ${card.labelNo} 尚未作答` }))
+    .map((card) => ({ itemCode: card.ansCode, message: `图卡 ${card.labelNo} 尚未测试` }))
 }
 
 export function bntJudgment(answers: AnswerMap, card: BntCard): BntJudgment | null {

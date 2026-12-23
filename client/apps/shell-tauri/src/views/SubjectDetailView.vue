@@ -305,10 +305,38 @@
                         <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
                         <span v-else class="cell-sub">—</span>
                       </td>
-                      <td>
+                      <td class="ops">
                         <router-link :to="`/assessments/${item.id}`" class="link">
                           {{ assessmentActionLabel(item) }}
                         </router-link>
+                        <template v-if="!isVisitLocked(selectedVisit)">
+                          <button
+                            v-if="deletingAssessorId !== item.id"
+                            type="button"
+                            class="link-btn danger"
+                            @click="deletingAssessorId = item.id"
+                          >
+                            删除
+                          </button>
+                          <button
+                            v-else
+                            type="button"
+                            class="link-btn danger"
+                            :disabled="deletingAssessor"
+                            @click="deleteAssessorAssessment(item)"
+                          >
+                            {{ deletingAssessor ? '删除中…' : '确认删除' }}
+                          </button>
+                          <button
+                            v-if="deletingAssessorId === item.id"
+                            type="button"
+                            class="link-btn"
+                            :disabled="deletingAssessor"
+                            @click="deletingAssessorId = ''"
+                          >
+                            取消
+                          </button>
+                        </template>
                       </td>
                     </tr>
                   </tbody>
@@ -963,6 +991,7 @@ const loadAll = async () => {
 watch(selectedVisitId, () => {
   confirmingLock.value = false
   lockError.value = ''
+  deletingAssessorId.value = ''
   openPanels.assessor = false
   openPanels.invitee = false
   void loadAssessments().then(() => resetInviteAllowed())
@@ -1155,6 +1184,24 @@ const inviteeAssessments = computed(() =>
     (item) => (item.filledByRole === 1 || item.filledByRole === 2) && (item.status ?? 0) >= 1
   )
 )
+const deletingAssessorId = ref('')
+const deletingAssessor = ref(false)
+
+const deleteAssessorAssessment = async (item: Assessment) => {
+  if (deletingAssessor.value) return
+  deletingAssessor.value = true
+  assessmentsError.value = ''
+  try {
+    await assessmentApi.remove(item.id)
+    deletingAssessorId.value = ''
+    await loadAssessments()
+    resetInviteAllowed()
+  } catch (err) {
+    assessmentsError.value = describeError(err, '删除量表失败')
+  } finally {
+    deletingAssessor.value = false
+  }
+}
 
 const showScaleModal = ref(false)
 const creatingAssessment = ref(false)
@@ -1379,7 +1426,8 @@ const revokeInvite = async (id: string) => {
   try {
     await inviteApi.remove(id)
     revokingId.value = ''
-    await loadInviteCodes()
+    await Promise.all([loadInviteCodes(), loadAssessments()])
+    resetInviteAllowed()
   } catch (err) {
     codesError.value = describeError(err, '删除邀请码失败')
   } finally {
@@ -1942,6 +1990,10 @@ const inviteBadgeClass = (status: number): string => {
 
 .ops {
   white-space: nowrap;
+}
+
+.ops .link {
+  margin-right: 10px;
 }
 
 .link-btn {

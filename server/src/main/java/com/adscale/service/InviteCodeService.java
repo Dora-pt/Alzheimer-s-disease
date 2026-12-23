@@ -6,7 +6,6 @@ import com.adscale.dto.OperationEventRequest;
 import com.adscale.dto.ResponseItem;
 import com.adscale.dto.ResponseSaveRequest;
 import com.adscale.entity.Assessment;
-import com.adscale.entity.AuditLog;
 import com.adscale.entity.InviteCode;
 import com.adscale.entity.ItemResponse;
 import com.adscale.entity.OperationEvent;
@@ -14,10 +13,10 @@ import com.adscale.entity.Scale;
 import com.adscale.entity.Subject;
 import com.adscale.entity.Visit;
 import com.adscale.mapper.AssessmentMapper;
-import com.adscale.mapper.AuditLogMapper;
 import com.adscale.mapper.InviteCodeMapper;
 import com.adscale.mapper.ItemResponseMapper;
 import com.adscale.mapper.OperationEventMapper;
+import com.adscale.mapper.ScaleMapper;
 import com.adscale.security.SecurityUtils;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -25,14 +24,20 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 邀请码 + 填写模式（无账号）：生成/校验/进入/保存/提交；机构隔离经 subject/visit 归属。
@@ -42,10 +47,11 @@ import java.util.Map;
 public class InviteCodeService {
 
     private static final char[] CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
+    private static final Pattern BNT_CODE_PATTERN = Pattern.compile("^BNT\\.(\\d+)\\.(ANS|HINT|CHO|NAM|CUE)$");
 
     private final InviteCodeMapper inviteCodeMapper;
     private final AssessmentMapper assessmentMapper;
-    private final AuditLogMapper auditLogMapper;
+    private final ScaleMapper scaleMapper;
     private final ItemResponseMapper itemResponseMapper;
     private final OperationEventMapper operationEventMapper;
     private final SubjectService subjectService;
@@ -53,7 +59,9 @@ public class InviteCodeService {
     private final ScaleService scaleService;
     private final UserDetailsServiceImpl userDetailsService;
     private final AuditService auditService;
+    private final AssessmentService assessmentService;
     private final ObjectMapper objectMapper;
+    private final JdbcTemplate jdbcTemplate;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
@@ -71,9 +79,15 @@ public class InviteCodeService {
             throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能为空");
         }
         List<String> occupied = new java.util.ArrayList<>();
+        Set<String> seenSections = new HashSet<>();
+        Set<String> requestedScaleIds = new HashSet<>();
+        List<String> scaledNames = new java.util.ArrayList<>();
         for (String section : req.allowedSections()) {
             if (section == null || section.isBlank()) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
+            }
+            if (!seenSections.add(section)) {
+                throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含重复量表：" + section);
             }
             Scale scale;
             try {
@@ -86,6 +100,8 @@ public class InviteCodeService {
                 throw BusinessException.badRequest("VALIDATION_FAILED",
                         "量表「" + scale.getScaleName() + "」为评估者施测/混合填写量表，应由评估者在「新增量表」中直接录入，不能通过邀请码授权");
             }
+            requestedScaleIds.add(scale.getId());
+            scaledNames.add(scale.getScaleName());
             Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
                     .eq(Assessment::getVisitId, req.visitId())
                     .eq(Assessment::getScaleId, scale.getId()));
@@ -97,6 +113,29 @@ public class InviteCodeService {
             throw BusinessException.badRequest("VALIDATION_FAILED",
                     "本访视已存在量表「" + String.join("」「", occupied)
                             + "」的记录（已填写或填写中），每种量表每次访视只需一份，不能重复通过邀请码授权");
+        }
+        // 同一访视内每个量表只能授权给一个有效邀请码，避免多个码重复授权同一量表
+        List<InviteCode> siblings = inviteCodeMapper.selectList(new LambdaQueryWrapper<InviteCode>()
+                .eq(InviteCode::getVisitId, req.visitId())
+                .ne(InviteCode::getStatus, 4));
+        List<String> overlapped = new java.util.ArrayList<>();
+        for (InviteCode sibling : siblings) {
+            for (String section : parseJsonList(sibling.getAllowedSections())) {
+                Scale scale;
+                try {
+                    scale = scaleService.resolve(section, null);
+                } catch (BusinessException e) {
+                    continue;
+                }
+                if (requestedScaleIds.contains(scale.getId()) && !overlapped.contains(scale.getScaleName())) {
+                    overlapped.add(scale.getScaleName());
+                }
+            }
+        }
+        if (!overlapped.isEmpty()) {
+            throw BusinessException.badRequest("VALIDATION_FAILED",
+                    "本访视量表「" + String.join("」「", overlapped)
+                            + "」已由其他邀请码授权，每种量表每次访视只能出现在一个邀请码中");
         }
         InviteCode ic = new InviteCode();
         ic.setCode(generateCode());
@@ -132,37 +171,27 @@ public class InviteCodeService {
     }
 
     /**
-     * 删除邀请码：未提交量表（草稿）一并删除后物理删除；
-     * 若已有已提交量表或审计外键引用该码，则置为已作废归档并从列表隐藏，保证历史数据完整。
+     * 删除邀请码：级联删除该邀请码绑定的全部量表（无论填写中、待评估还是已完成），
+     * 连同作答、操作事件、附件、统一结果库记录清理，删除后对应量表在本访视恢复可重新授权。
      */
     @Transactional
     public void delete(String id) {
         InviteCode ic = inviteCodeMapper.selectById(id);
-        if (ic == null || !SecurityUtils.currentSiteId().equals(ic.getSiteId())
-                || (ic.getStatus() != null && ic.getStatus() == 4)) {
+        if (ic == null || !SecurityUtils.currentSiteId().equals(ic.getSiteId())) {
             throw BusinessException.notFound("邀请码不存在");
+        }
+        Visit visit = visitService.requireOwned(ic.getVisitId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
         }
         List<Assessment> bound = assessmentMapper.selectList(new LambdaQueryWrapper<Assessment>()
                 .eq(Assessment::getInviteCodeId, id));
-        boolean hasSubmitted = bound.stream()
-                .anyMatch(a -> a.getStatus() != null && a.getStatus() >= 1);
-        Long auditRefs = auditLogMapper.selectCount(new LambdaQueryWrapper<AuditLog>()
-                .eq(AuditLog::getActorRef, id));
-        if (hasSubmitted || (auditRefs != null && auditRefs > 0)) {
-            ic.setStatus(4);
-            ic.setUpdatedAt(LocalDateTime.now());
-            inviteCodeMapper.updateById(ic);
-            auditService.recordAccount("invite_code", ic.getId(), "ARCHIVE", null, ic);
-            return;
-        }
         for (Assessment a : bound) {
-            itemResponseMapper.delete(new LambdaQueryWrapper<ItemResponse>()
-                    .eq(ItemResponse::getAssessmentId, a.getId()));
-            operationEventMapper.delete(new LambdaQueryWrapper<OperationEvent>()
-                    .eq(OperationEvent::getAssessmentId, a.getId()));
-            assessmentMapper.deleteById(a.getId());
+            assessmentService.purge(a);
         }
-        auditService.recordAccount("invite_code", ic.getId(), "DELETE", null, null);
+        // 审计日志 actor_ref 外键引用邀请码，删除邀请码前解除引用保留历史审计
+        jdbcTemplate.update("UPDATE audit_log SET actor_ref = NULL WHERE actor_ref = CAST(? AS uuid)", id);
+        auditService.recordAccount("invite_code", ic.getId(), "DELETE", ic, null);
         inviteCodeMapper.deleteById(ic.getId());
     }
 
@@ -332,6 +361,7 @@ public class InviteCodeService {
         if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
+        ensureBntComplete(a);
         LocalDateTime now = LocalDateTime.now();
         // 受邀者提交只表示「已填完、待评估者确认」：状态置 1 待评，不锁定、不写统一结果、不计分；
         // 评估者确认时经 AssessmentService.submit 统一锁定并计分。
@@ -381,6 +411,71 @@ public class InviteCodeService {
         result.put("status", 1);
         result.put("remainingSections", remaining);
         return result;
+    }
+
+    /** H5-BNT 必须全部图卡测试完成（作答或超时/跳过记为 NA）后才允许提交，不自动补 NA。 */
+    private void ensureBntComplete(Assessment a) {
+        Scale scale = scaleMapper.selectById(a.getScaleId());
+        if (scale == null || !"H5-BNT".equals(scale.getScaleCode())) {
+            return;
+        }
+        Set<String> allCards = new TreeSet<>();
+        try {
+            Map<?, ?> def = objectMapper.readValue(scaleService.internalDefinitionJson(scale), Map.class);
+            Object sections = def.get("sections");
+            if (sections instanceof List<?> sectionList) {
+                for (Object sectionObj : sectionList) {
+                    if (!(sectionObj instanceof Map<?, ?> section)) {
+                        continue;
+                    }
+                    Object items = section.get("items");
+                    if (!(items instanceof List<?> itemList)) {
+                        continue;
+                    }
+                    for (Object itemObj : itemList) {
+                        if (!(itemObj instanceof Map<?, ?> item)) {
+                            continue;
+                        }
+                        Object codeObj = item.get("code");
+                        if (codeObj instanceof String itemCode) {
+                            Matcher matcher = BNT_CODE_PATTERN.matcher(itemCode);
+                            if (matcher.matches()) {
+                                allCards.add(matcher.group(1));
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("BNT 量表定义解析失败", e);
+        }
+        if (allCards.isEmpty()) {
+            return;
+        }
+        Set<String> doneCards = new HashSet<>();
+        List<ItemResponse> responses = itemResponseMapper.selectList(new LambdaQueryWrapper<ItemResponse>()
+                .eq(ItemResponse::getAssessmentId, a.getId()));
+        for (ItemResponse response : responses) {
+            String itemCode = response.getItemCode();
+            if (itemCode == null) {
+                continue;
+            }
+            Matcher matcher = BNT_CODE_PATTERN.matcher(itemCode);
+            if (!matcher.matches() || (!"ANS".equals(matcher.group(2)) && !"CHO".equals(matcher.group(2)))) {
+                continue;
+            }
+            String value = response.getValue();
+            boolean hasValue = Boolean.TRUE.equals(response.getIsNa())
+                    || (value != null && !value.isBlank() && !"null".equals(value.trim()) && !"\"\"".equals(value.trim()));
+            if (hasValue) {
+                doneCards.add(matcher.group(1));
+            }
+        }
+        long missing = allCards.stream().filter(no -> !doneCards.contains(no)).count();
+        if (missing > 0) {
+            throw BusinessException.badRequest("VALIDATION_FAILED",
+                    "BNT 图卡测试尚未完成，还有 " + missing + " 张图卡未作答，请继续测试完成全部图卡后再提交");
+        }
     }
 
     @Transactional

@@ -108,22 +108,29 @@
           <div>
             <p class="eyebrow">提交前检查</p>
             <h3 id="fill-validation-title" class="modal-title">
-              还有 {{ validationIssues.length }} 项未填写
+              {{
+                isBnt
+                  ? `还有 ${validationIssues.length} 张图卡尚未测试`
+                  : `还有 ${validationIssues.length} 项未填写`
+              }}
             </h3>
           </div>
           <button type="button" class="modal-close" aria-label="关闭" @click="validationOpen = false">×</button>
         </div>
+        <p v-if="isBnt" class="validation-tip">
+          请继续完成全部图卡测试后再提交，系统不会自动将未测试的图卡记为 NA。
+        </p>
         <ul class="validation-list">
-          <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
+          <li v-for="issue in visibleIssues" :key="issue.itemCode">
             {{ issue.message }}
           </li>
         </ul>
-        <p v-if="validationIssues.length > 8" class="validation-more">
-          另有 {{ validationIssues.length - 8 }} 项未列出。
+        <p v-if="hiddenIssueCount > 0" class="validation-more">
+          另有 {{ hiddenIssueCount }} 项未列出。
         </p>
         <div class="modal-foot">
           <button type="button" class="btn btn-primary btn-lg" @click="validationOpen = false">
-            返回检查
+            {{ isBnt ? '继续测试' : '返回检查' }}
           </button>
         </div>
       </div>
@@ -164,7 +171,7 @@ import { useScaleForm } from '../composables/useScaleForm'
 import { isInviteInvalid } from '../services/api'
 import { fillApi } from '../services/endpoints'
 import type { ItemResponse, SaveResponsesResult } from '../services/types'
-import { bntCards, bntMissingIssues, bntProgress, isBntScale, markBntNa } from '../utils/bnt'
+import { bntMissingIssues, bntProgress, isBntScale } from '../utils/bnt'
 import { FILLER_TYPE_LABELS } from '../utils/format'
 
 const props = defineProps<{
@@ -277,6 +284,13 @@ const displayProgress = computed(() =>
 const progressUnit = computed(() => (isBnt.value ? '张图卡' : '项必填'))
 const validationIssues = ref<AnswerIssue[]>([])
 const validationOpen = ref(false)
+const VALIDATION_LIMIT = 8
+const visibleIssues = computed(() =>
+  isBnt.value ? validationIssues.value : validationIssues.value.slice(0, VALIDATION_LIMIT)
+)
+const hiddenIssueCount = computed(() =>
+  isBnt.value ? 0 : Math.max(0, validationIssues.value.length - VALIDATION_LIMIT)
+)
 const paperRef = ref<{ expandIncomplete: () => void } | null>(null)
 const submitMessage = ref('')
 const confirmingSubmit = ref(false)
@@ -383,16 +397,6 @@ const runSubmitCheck = () => {
 
 const onRequestSubmit = () => {
   submitMessage.value = ''
-  if (isBnt.value) {
-    let normalized = answers.value
-    for (const card of bntCards(props.definition)) normalized = markBntNa(normalized, card)
-    if (normalized !== answers.value) {
-      // 未作答的图卡（如最后一张未等倒计时结束）提交时按 NA 记录
-      answers.value = normalized
-      void nextTick(runSubmitCheck)
-      return
-    }
-  }
   runSubmitCheck()
 }
 
@@ -528,6 +532,13 @@ const confirmSubmit = async () => {
   gap: 4px;
   min-width: 0;
   flex: 1;
+}
+
+.validation-tip {
+  margin: 0 0 10px;
+  color: var(--ink-600);
+  font-size: 17px;
+  line-height: 1.6;
 }
 
 .validation-list {
