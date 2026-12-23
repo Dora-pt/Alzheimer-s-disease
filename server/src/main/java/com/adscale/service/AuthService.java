@@ -10,17 +10,21 @@ import com.adscale.entity.SysUser;
 import com.adscale.mapper.SysUserMapper;
 import com.adscale.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * 自助注册：仅创建 ASSESSOR 账号，不自动登录，不开放 ADMIN；账号必须归属一个启用中的中心。
+ * 医院医护账号注册：仅创建 ASSESSOR 账号，不自动登录，不开放 ADMIN；账号必须归属一个启用中的中心。
+ * 注册必须携带服务端配置的医院注册码（APP_AUTH_REGISTER_CODE），未配置时关闭自助注册。
  */
 @Service
 @RequiredArgsConstructor
@@ -33,8 +37,12 @@ public class AuthService {
     private final SiteService siteService;
     private final AuditService auditService;
 
+    @Value("${app.auth.register-code:}")
+    private String expectedRegisterCode = "";
+
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
+        verifyRegisterCode(request.getRegisterCode());
         String username = request.getUsername().trim();
         String rawSiteCode = request.getSiteCode();
         if (rawSiteCode == null || rawSiteCode.isBlank()) {
@@ -111,6 +119,20 @@ public class AuthService {
             throw BusinessException.notFound("用户不存在");
         }
         return user;
+    }
+
+    private void verifyRegisterCode(String provided) {
+        String expected = expectedRegisterCode == null ? "" : expectedRegisterCode.trim();
+        if (expected.isEmpty()) {
+            throw BusinessException.badRequest("REGISTER_DISABLED", "自助注册未开启，请联系医院管理员创建账号");
+        }
+        String actual = provided == null ? "" : provided.trim();
+        boolean matches = actual.length() > 0 && MessageDigest.isEqual(
+                actual.getBytes(StandardCharsets.UTF_8),
+                expected.getBytes(StandardCharsets.UTF_8));
+        if (!matches) {
+            throw BusinessException.badRequest("REGISTER_CODE_INVALID", "医院注册码不正确");
+        }
     }
 
     private static String normalizeRealName(String realName) {

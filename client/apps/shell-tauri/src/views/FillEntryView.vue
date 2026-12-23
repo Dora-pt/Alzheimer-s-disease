@@ -406,13 +406,22 @@ const onInactivity = () => {
   step.value = 'code'
 }
 
-const onExit = () => {
+const onExit = async () => {
   active.value = null
-  invite.value = null
-  code.value = ''
-  submittedNotice.value = ''
-  inactivityNotice.value = '填写内容已保存，可重新输入邀请码继续填写。'
-  step.value = 'code'
+  enterError.value = ''
+  hardFailIssues.value = []
+  inactivityNotice.value = ''
+  if (!invite.value || !code.value.trim()) {
+    backToCode()
+    return
+  }
+  submittedNotice.value = '填写内容已保存，可继续选择量表填写。'
+  step.value = 'scale'
+  try {
+    invite.value = await inviteApi.validate(code.value.trim())
+  } catch (err) {
+    if (isInviteInvalid(err)) step.value = 'invalid'
+  }
 }
 
 const backToCode = () => {

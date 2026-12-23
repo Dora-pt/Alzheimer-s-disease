@@ -65,19 +65,6 @@
       </div>
     </header>
 
-    <div v-if="validationIssues.length" class="alert alert-danger validation-alert" role="alert">
-      <p class="validation-title">提交前校验未通过（{{ validationIssues.length }} 项）</p>
-      <ul class="validation-list">
-        <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
-          <code>{{ issue.itemCode }}</code>
-          <span>{{ issue.message }}</span>
-        </li>
-      </ul>
-      <p v-if="validationIssues.length > 8" class="validation-more">
-        另有 {{ validationIssues.length - 8 }} 项未列出，请补全后重新提交。
-      </p>
-    </div>
-
     <div
       v-if="submitMessage"
       class="alert banner"
@@ -159,6 +146,41 @@
       :subtitle="`${props.subjectName}${props.subjectNo ? ` · 编号 ${props.subjectNo}` : ''} · ${props.visitLabel}`"
       @update:model-value="onAnswersUpdate"
     />
+
+    <div
+      v-if="validationOpen && validationIssues.length"
+      class="modal-backdrop"
+      @click.self="validationOpen = false"
+    >
+      <div
+        class="modal narrow validation-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="editor-validation-title"
+      >
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">提交前检查</p>
+            <h3 id="editor-validation-title" class="modal-title">
+              {{ isBnt ? '还有图卡未判定' : '还有必填项未填写' }}（{{ validationIssues.length }} 项）
+            </h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="validationOpen = false">×</button>
+        </div>
+        <ul class="validation-list">
+          <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
+            <code>{{ issue.itemCode }}</code>
+            <span>{{ issue.message }}</span>
+          </li>
+        </ul>
+        <p v-if="validationIssues.length > 8" class="validation-more">
+          另有 {{ validationIssues.length - 8 }} 项未列出，请补全后重新提交。
+        </p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-primary" @click="validationOpen = false">返回检查</button>
+        </div>
+      </div>
+    </div>
 
     <div v-if="confirmingSubmit" class="modal-backdrop" @click.self="closeConfirm">
       <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title">
@@ -359,6 +381,7 @@ const displayProgress = computed(() =>
 const progressLabel = computed(() => (isBnt.value ? '已判定图卡' : '必填完成'))
 const fontSize = ref<'normal' | 'large'>('normal')
 const validationIssues = ref<AnswerIssue[]>([])
+const validationOpen = ref(false)
 const submitMessage = ref('')
 const submitOk = ref(true)
 const confirmingSubmit = ref(false)
@@ -393,6 +416,7 @@ watch(
   () => {
     if (!ready) return
     validationIssues.value = []
+    validationOpen.value = false
     submitMessage.value = ''
     noteChange()
   },
@@ -426,7 +450,10 @@ const onRequestSubmit = () => {
   validationIssues.value = isBnt.value
     ? bntJudgeIssues(props.definition, answers.value)
     : validate()
-  if (validationIssues.value.length > 0) return
+  if (validationIssues.value.length > 0) {
+    validationOpen.value = true
+    return
+  }
   confirmingSubmit.value = true
 }
 
@@ -519,32 +546,26 @@ const confirmSubmit = async () => {
   margin-bottom: 0;
 }
 
-.validation-alert {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.validation-title {
-  font-weight: 700;
-}
-
 .validation-list {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 22px;
   display: grid;
-  gap: 3px;
-  font-size: 12.5px;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-700);
 }
 
 .validation-list code {
   margin-right: 6px;
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .validation-more {
-  font-size: 12.5px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--ink-500);
 }
 
 /* ---------- 固定操作条 ---------- */

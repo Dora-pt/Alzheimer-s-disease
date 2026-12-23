@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -48,6 +49,7 @@ class AuthServiceTest {
         siteService = mock(SiteService.class);
         auditService = mock(AuditService.class);
         service = new AuthService(mapper, encoder, siteService, auditService);
+        ReflectionTestUtils.setField(service, "expectedRegisterCode", "HOSP-CODE");
     }
 
     @AfterEach
@@ -60,6 +62,7 @@ class AuthServiceTest {
         r.setUsername(username);
         r.setPassword(password);
         r.setSiteCode("demo");
+        r.setRegisterCode("HOSP-CODE");
         return r;
     }
 
@@ -157,6 +160,38 @@ class AuthServiceTest {
         assertThatThrownBy(() -> service.register(req))
                 .isInstanceOf(BusinessException.class)
                 .extracting("code").isEqualTo("SITE_REQUIRED");
+        verify(mapper, never()).insert(any(SysUser.class));
+    }
+
+    @Test
+    void wrongRegisterCodeIsRejected() {
+        RegisterRequest req = request("nurse01", "pass1234");
+        req.setRegisterCode("WRONG");
+
+        assertThatThrownBy(() -> service.register(req))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("REGISTER_CODE_INVALID");
+        verify(mapper, never()).insert(any(SysUser.class));
+    }
+
+    @Test
+    void missingRegisterCodeIsRejected() {
+        RegisterRequest req = request("nurse01", "pass1234");
+        req.setRegisterCode(null);
+
+        assertThatThrownBy(() -> service.register(req))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("REGISTER_CODE_INVALID");
+        verify(mapper, never()).insert(any(SysUser.class));
+    }
+
+    @Test
+    void registerDisabledWhenCodeNotConfigured() {
+        ReflectionTestUtils.setField(service, "expectedRegisterCode", "");
+
+        assertThatThrownBy(() -> service.register(request("nurse01", "pass1234")))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("REGISTER_DISABLED");
         verify(mapper, never()).insert(any(SysUser.class));
     }
 

@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <div class="controls">
+    <div v-if="props.controls" class="controls">
       <button type="button" class="btn btn-primary btn-compact" @click="toggle">
         {{ running ? '暂停' : started ? '继续' : '开始计时' }}
       </button>
@@ -39,8 +39,8 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 const props = withDefaults(
-  defineProps<{ durationSec?: number; autoStart?: boolean }>(),
-  { durationSec: 20, autoStart: false }
+  defineProps<{ durationSec?: number; autoStart?: boolean; controls?: boolean }>(),
+  { durationSec: 20, autoStart: false, controls: true }
 )
 const emit = defineEmits<{
   (e: 'update:modelValue', elapsedSec: number): void

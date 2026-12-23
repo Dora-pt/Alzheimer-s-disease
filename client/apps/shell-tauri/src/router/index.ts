@@ -74,9 +74,15 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
+  if (auth.isLoggedIn && auth.isSessionExpired()) {
+    auth.logout()
+    return { path: '/login', query: { expired: '1' } }
+  }
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    const redirect = to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : undefined
-    return { path: '/login', query: redirect }
+    const query: Record<string, string> = {}
+    if (to.fullPath && to.fullPath !== '/') query.redirect = to.fullPath
+    if (auth.restoreExpired) query.expired = '1'
+    return { path: '/login', query }
   }
   if (to.path === '/login' && auth.isLoggedIn) {
     return '/subjects'

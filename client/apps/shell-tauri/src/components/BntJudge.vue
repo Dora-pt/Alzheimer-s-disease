@@ -42,7 +42,8 @@
               <span class="card-word">{{ card.targetWord }}</span>
             </td>
             <td class="col-ans">
-              <span v-if="bntValue(props.modelValue, card.ansCode).trim()" class="ans-text">
+              <span v-if="bntIsNa(props.modelValue, card)" class="ans-na">NA</span>
+              <span v-else-if="bntValue(props.modelValue, card.ansCode).trim()" class="ans-text">
                 {{ bntValue(props.modelValue, card.ansCode) }}
               </span>
               <span v-else class="muted">未作答</span>
@@ -102,6 +103,7 @@ import {
   applyBntJudgment,
   bntCards,
   bntHintOpened,
+  bntIsNa,
   bntJudgment,
   bntValue,
   type BntCard,
@@ -293,6 +295,19 @@ const judge = (card: BntCard, judgment: BntJudgment) => {
 .ans-text {
   color: var(--ink-900);
   font-weight: 600;
+}
+
+.ans-na {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #f4f6f5;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .muted {

@@ -1,5 +1,6 @@
 // 统一 HTTP 客户端：信封拆包、Bearer 头、X-Request-Id、X-Invite-Code（只走请求头）、
-// 超时与断网分类、401 统一登出。访问令牌只保存在模块内存里，不落任何存储。
+// 超时与断网分类、401 统一登出。访问令牌仅保存在模块内存与 sessionStorage（当前标签页会话），
+// 不写 localStorage/配置文件。
 
 export type FieldViolation = { field: string; message: string }
 

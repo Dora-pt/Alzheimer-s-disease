@@ -1,6 +1,7 @@
 import type { AnswerIssue, AnswerMap, ScaleDefinition, ScaleOption } from '@r4/renderer'
 
 export const BNT_SCALE_CODE = 'H5-BNT'
+export const BNT_NA = 'NA'
 
 export function isBntScale(scaleCode?: string | null): boolean {
   return scaleCode === BNT_SCALE_CODE
@@ -67,6 +68,18 @@ export function bntValue(answers: AnswerMap, code: string): string {
 
 export function bntCardAnswered(answers: AnswerMap, card: BntCard): boolean {
   return bntValue(answers, card.ansCode).trim() !== '' || bntValue(answers, card.choCode) !== ''
+}
+
+export function bntIsNa(answers: AnswerMap, card: BntCard): boolean {
+  return bntValue(answers, card.ansCode).trim() === BNT_NA
+}
+
+export function markBntNa(answers: AnswerMap, card: BntCard): AnswerMap {
+  if (bntCardAnswered(answers, card)) return answers
+  const next: AnswerMap = { ...answers }
+  next[card.ansCode] = BNT_NA
+  if (next[card.hintCode] !== 'Y') next[card.hintCode] = 'N'
+  return next
 }
 
 export function bntHintOpened(answers: AnswerMap, card: BntCard): boolean {

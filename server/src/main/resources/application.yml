@@ -43,6 +43,9 @@ app:
   cards:
     # 正式 BNT 刺激图卡目录：部署机本地放入，不进入仓库与云端
     dir: ${APP_CARDS_DIR:../assets/scale-cards}
+  auth:
+    # 医院注册码：仅医院工作人员持码可注册；未配置时关闭自助注册
+    register-code: ${APP_AUTH_REGISTER_CODE:}
 
 # Swagger：生产环境设 SPRINGDOC_ENABLED=false 关闭
 springdoc:

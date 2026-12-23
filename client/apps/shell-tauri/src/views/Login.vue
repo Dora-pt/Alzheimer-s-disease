@@ -67,7 +67,7 @@
             <h2>选择所在医院</h2>
             <p class="card-sub">先选择您所在的医院机构，再使用本院医护账号登录；同一医院的医护共享本院受试者与评估数据</p>
 
-            <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
+            <p v-if="expired" class="form-error is-info" role="status">登录已过期或长时间未操作，请重新登录。</p>
             <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
             <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
@@ -155,7 +155,7 @@
               </label>
             </div>
 
-            <p v-if="expired" class="form-error is-info" role="status">登录已失效，请重新登录。</p>
+            <p v-if="expired" class="form-error is-info" role="status">登录已过期或长时间未操作，请重新登录。</p>
             <p v-if="notice" class="form-error is-info" role="status">{{ notice }}</p>
             <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
@@ -165,9 +165,9 @@
           </template>
 
           <p class="switch-line">
-            还没有账号？
+            本院工作人员没有账号？
             <button type="button" class="switch-link" :disabled="submitting" @click="switchMode('register')">
-              立即注册
+              医护注册
             </button>
           </p>
 
@@ -178,9 +178,9 @@
         </template>
 
         <template v-else>
-          <p class="eyebrow">注册账号</p>
-          <h2>创建评估账号</h2>
-          <p class="card-sub">注册成功后返回登录页，使用新账号登录</p>
+          <p class="eyebrow">医院医护账号注册</p>
+          <h2>注册医院工作人员账号</h2>
+          <p class="card-sub">仅限医院工作人员注册，需填写医院管理员提供的注册码；注册成功后返回登录</p>
 
           <label class="field">
             <span class="field-label">用户名</span>
@@ -221,6 +221,18 @@
               </button>
             </span>
             <span v-else class="field-hint">同一医院的医生选择同一中心，数据按中心共享</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">医院注册码<span class="req">*</span></span>
+            <input
+              v-model.trim="regCode"
+              type="text"
+              autocomplete="off"
+              maxlength="64"
+              placeholder="请向医院管理员索取注册码"
+            />
+            <span class="field-hint">为防止非医院人员注册，注册时必须填写管理员发放的医院注册码</span>
           </label>
 
           <label class="field">
@@ -317,6 +329,7 @@ const expired = ref(route.query.expired === '1')
 const regUsername = ref('')
 const regRealName = ref('')
 const regSiteCode = ref('')
+const regCode = ref('')
 const regPassword = ref('')
 const regConfirm = ref('')
 const showRegPassword = ref(false)
@@ -414,7 +427,7 @@ const onLogin = async () => {
     if (err instanceof ApiError && err.code === 'AUTH_SITE_MISMATCH') {
       error.value = describeError(err, '该账号不属于所选医院，请确认医院或账号后重试')
     } else if (err instanceof ApiError && (err.status === 401 || err.code === 'AUTH_BAD_CREDENTIALS')) {
-      error.value = '账号或密码错误，未注册请先注册'
+      error.value = '账号或密码错误，如无账号请联系医院管理员'
     } else {
       error.value = describeError(err, '登录失败，请稍后重试')
     }
@@ -436,6 +449,10 @@ const onRegister = async () => {
     error.value = '请选择所属中心。'
     return
   }
+  if (!regCode.value) {
+    error.value = '请输入医院管理员提供的注册码。'
+    return
+  }
   if (regPassword.value.length < 8 || regPassword.value.length > 64) {
     error.value = '密码长度须为 8-64 位。'
     return
@@ -451,13 +468,15 @@ const onRegister = async () => {
       username: usernameValue,
       password: regPassword.value,
       realName: regRealName.value.trim() || undefined,
-      siteCode: regSiteCode.value
+      siteCode: regSiteCode.value,
+      registerCode: regCode.value
     })
     username.value = result.username
     password.value = ''
     remember.value = true
     regPassword.value = ''
     regConfirm.value = ''
+    regCode.value = ''
     selectedSiteCode.value = regSiteCode.value
     loginStep.value = 'credentials'
     mode.value = 'login'

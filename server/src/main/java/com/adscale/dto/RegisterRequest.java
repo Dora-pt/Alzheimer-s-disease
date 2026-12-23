@@ -22,4 +22,7 @@ public class RegisterRequest {
     @NotBlank(message = "请选择所属中心")
     @Pattern(regexp = "^[A-Za-z0-9_-]{2,16}$", message = "中心编码须为 2-16 位字母、数字、下划线或连字符")
     private String siteCode;
+
+    /** 医院注册码：由服务端校验，防止非医院人员自助注册 */
+    private String registerCode;
 }

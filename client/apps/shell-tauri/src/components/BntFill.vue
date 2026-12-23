@@ -5,7 +5,7 @@
         <p class="eyebrow">受试者填写 · {{ props.definition.scaleCode }}</p>
         <h3 class="bnt-title">{{ props.definition.name }}</h3>
         <p class="bnt-guide">
-          请逐张看图片，在下方填写物品名称；不会时点击「提示」，在 A / B / C 中选择一个。每张图卡限时 20 秒。
+          请逐张看图片，在下方填写物品名称；不会时点击「提示」，在 A / B / C 中选择一个。每张图卡限时 30 秒，超时或未填写将记为 NA 并自动进入下一张，不能返回修改。
         </p>
       </div>
       <div class="bnt-meta">
@@ -15,28 +15,33 @@
       </div>
     </header>
 
-    <div class="bnt-steps" role="tablist" aria-label="图卡导航">
-      <button
+    <div class="bnt-steps" role="group" aria-label="图卡进度">
+      <span
         v-for="(card, index) in cards"
         :key="card.no"
-        type="button"
         class="step-chip"
         :class="{
           'is-current': index === currentIndex,
           'is-done': bntCardAnswered(props.modelValue, card)
         }"
         :aria-label="`图卡 ${card.labelNo}`"
-        @click="goTo(index)"
+        :aria-current="index === currentIndex ? 'step' : undefined"
       >
         {{ index + 1 }}
-      </button>
+      </span>
     </div>
 
     <div v-if="current" class="bnt-stage">
       <div class="stage-view">
         <p class="stage-label">第 {{ currentIndex + 1 }} 张 / 共 {{ cards.length }} 张 · 图卡 {{ current.labelNo }}</p>
         <CardViewer :src="cardSrc ?? undefined" :label="`图卡 ${current.labelNo}`" />
-        <Timer20s :key="current.no" :duration-sec="20" :auto-start="!props.readonly" />
+        <Timer20s
+          :key="current.no"
+          :duration-sec="30"
+          :auto-start="!props.readonly"
+          :controls="false"
+          @done="onTimerDone"
+        />
       </div>
 
       <div class="stage-answer">
@@ -83,19 +88,11 @@
         <div class="stage-nav">
           <button
             type="button"
-            class="btn btn-secondary btn-lg"
-            :disabled="currentIndex === 0"
-            @click="goTo(currentIndex - 1)"
-          >
-            上一张
-          </button>
-          <button
-            type="button"
             class="btn btn-primary btn-lg"
-            :disabled="currentIndex >= cards.length - 1"
-            @click="goTo(currentIndex + 1)"
+            :disabled="props.readonly || currentIndex >= cards.length - 1"
+            @click="onNext"
           >
-            下一张
+            {{ currentIndex >= cards.length - 1 ? '已是最后一张' : '下一张' }}
           </button>
         </div>
       </div>
@@ -113,6 +110,7 @@ import {
   bntCards,
   bntHintOpened,
   bntValue,
+  markBntNa,
   type BntCard
 } from '../utils/bnt'
 
@@ -131,7 +129,12 @@ const emit = defineEmits<{
 }>()
 
 const cards = computed(() => bntCards(props.definition))
-const currentIndex = ref(0)
+const initialIndex = () => {
+  const list = cards.value
+  const pending = list.findIndex((card) => !bntCardAnswered(props.modelValue, card))
+  return pending === -1 ? Math.max(0, list.length - 1) : pending
+}
+const currentIndex = ref(initialIndex())
 
 watch(
   () => cards.value.length,
@@ -182,9 +185,27 @@ onBeforeUnmount(() => {
   releaseCard()
 })
 
-const goTo = (index: number) => {
-  if (index < 0 || index >= cards.value.length) return
-  currentIndex.value = index
+const advance = () => {
+  if (currentIndex.value < cards.value.length - 1) currentIndex.value += 1
+}
+
+const leaveCurrentCard = () => {
+  const card = current.value
+  if (card && !bntCardAnswered(props.modelValue, card)) {
+    emit('update:modelValue', markBntNa(props.modelValue, card))
+  }
+}
+
+const onNext = () => {
+  if (props.readonly || currentIndex.value >= cards.value.length - 1) return
+  leaveCurrentCard()
+  advance()
+}
+
+const onTimerDone = (payload: { elapsedSec: number; timedOut: boolean }) => {
+  if (!payload.timedOut || props.readonly) return
+  leaveCurrentCard()
+  advance()
 }
 
 const onTextInput = (event: Event) => {

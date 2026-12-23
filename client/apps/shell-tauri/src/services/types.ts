@@ -15,6 +15,7 @@ export type RegisterPayload = {
   password: string
   realName?: string
   siteCode: string
+  registerCode: string
 }
 
 export type RegisterResult = {

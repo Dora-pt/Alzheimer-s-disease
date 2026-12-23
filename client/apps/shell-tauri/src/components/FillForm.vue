@@ -34,18 +34,6 @@
     <div v-if="restoreNotice" class="alert alert-info banner" role="status">{{ restoreNotice }}</div>
     <div v-if="hiddenNotice" class="alert alert-info banner" role="status">{{ hiddenNotice }}</div>
 
-    <div v-if="validationIssues.length" class="alert alert-danger validation-alert" role="alert">
-      <p class="validation-title">提交前请检查以下 {{ validationIssues.length }} 项</p>
-      <ul class="validation-list">
-        <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
-          {{ issue.message }}
-        </li>
-      </ul>
-      <p v-if="validationIssues.length > 8" class="validation-more">
-        另有 {{ validationIssues.length - 8 }} 项未列出。
-      </p>
-    </div>
-
     <div v-if="submitMessage" class="alert alert-danger banner" role="alert">{{ submitMessage }}</div>
 
     <BntFill
@@ -104,6 +92,42 @@
       </div>
     </footer>
 
+    <div
+      v-if="validationOpen && validationIssues.length"
+      class="modal-backdrop"
+      @click.self="validationOpen = false"
+    >
+      <div
+        class="modal narrow validation-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="fill-validation-title"
+      >
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">提交前检查</p>
+            <h3 id="fill-validation-title" class="modal-title">
+              还有 {{ validationIssues.length }} 项未填写
+            </h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="validationOpen = false">×</button>
+        </div>
+        <ul class="validation-list">
+          <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
+            {{ issue.message }}
+          </li>
+        </ul>
+        <p v-if="validationIssues.length > 8" class="validation-more">
+          另有 {{ validationIssues.length - 8 }} 项未列出。
+        </p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-primary btn-lg" @click="validationOpen = false">
+            返回检查
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div v-if="confirmingSubmit" class="modal-backdrop" @click.self="closeConfirm">
       <div class="modal narrow confirm-modal" role="dialog" aria-modal="true" aria-labelledby="fill-submit-title">
         <div class="modal-head">
@@ -139,7 +163,7 @@ import { useScaleForm } from '../composables/useScaleForm'
 import { isInviteInvalid } from '../services/api'
 import { fillApi } from '../services/endpoints'
 import type { ItemResponse, SaveResponsesResult } from '../services/types'
-import { bntMissingIssues, bntProgress, isBntScale } from '../utils/bnt'
+import { bntCards, bntMissingIssues, bntProgress, isBntScale, markBntNa } from '../utils/bnt'
 import { FILLER_TYPE_LABELS } from '../utils/format'
 
 const props = defineProps<{
@@ -251,6 +275,7 @@ const displayProgress = computed(() =>
 )
 const progressUnit = computed(() => (isBnt.value ? '张图卡' : '项必填'))
 const validationIssues = ref<AnswerIssue[]>([])
+const validationOpen = ref(false)
 const submitMessage = ref('')
 const confirmingSubmit = ref(false)
 const restoreNotice = ref('')
@@ -276,6 +301,7 @@ watch(
   () => {
     if (!ready) return
     validationIssues.value = []
+    validationOpen.value = false
     submitMessage.value = ''
     noteChange()
   },
@@ -341,13 +367,30 @@ const onExit = async () => {
   }
 }
 
-const onRequestSubmit = () => {
-  submitMessage.value = ''
+const runSubmitCheck = () => {
   validationIssues.value = isBnt.value
     ? bntMissingIssues(props.definition, answers.value)
     : validate()
-  if (validationIssues.value.length > 0) return
+  if (validationIssues.value.length > 0) {
+    validationOpen.value = true
+    return
+  }
   confirmingSubmit.value = true
+}
+
+const onRequestSubmit = () => {
+  submitMessage.value = ''
+  if (isBnt.value) {
+    let normalized = answers.value
+    for (const card of bntCards(props.definition)) normalized = markBntNa(normalized, card)
+    if (normalized !== answers.value) {
+      // 未作答的图卡（如最后一张未等倒计时结束）提交时按 NA 记录
+      answers.value = normalized
+      void nextTick(runSubmitCheck)
+      return
+    }
+  }
+  runSubmitCheck()
 }
 
 const closeConfirm = () => {
@@ -484,26 +527,20 @@ const confirmSubmit = async () => {
   flex: 1;
 }
 
-.validation-alert {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 19px;
-}
-
-.validation-title {
-  font-weight: 700;
-}
-
 .validation-list {
   margin: 0;
   padding-left: 22px;
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-700);
 }
 
 .validation-more {
-  font-size: 17px;
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--ink-500);
 }
 
 /* 填写模式字号 >= 20px */
