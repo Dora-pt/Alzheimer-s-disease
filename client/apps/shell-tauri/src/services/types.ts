@@ -184,8 +184,17 @@ export type SubjectPayload = {
   birthDate?: string | null
   idCardNo?: string | null
   phone?: string | null
+  phone2?: string | null
+  wechat?: string | null
   educationYears?: number | null
   eduLevel?: number | null
+  occupation?: number | null
+  workType?: number | null
+  maritalStatus?: number | null
+  address?: string | null
+  heightCm?: number | null
+  weightKg?: number | null
+  caseSource?: number | null
   diagnosisCode?: number | null
   subjectStatus?: number | null
   enrollDate?: string | null

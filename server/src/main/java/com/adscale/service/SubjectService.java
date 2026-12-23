@@ -86,6 +86,9 @@ public class SubjectService {
     public Subject update(String id, SubjectRequest req) {
         Subject s = requireOwned(id);
         apply(s, req, s.getIdCardNo());
+        if (req.subjectStatus() != null) {
+            s.setSubjectStatus(req.subjectStatus());
+        }
         s.setUpdatedBy(currentUserId());
         s.setUpdatedAt(LocalDateTime.now());
         subjectMapper.updateById(s);

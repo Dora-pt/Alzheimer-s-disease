@@ -11,12 +11,17 @@
       <header class="info-head panel">
         <div class="info-main">
           <p class="eyebrow">受试者档案 · {{ subject.subjectNo }}</p>
-          <h2 class="subject-name">
-            {{ subject.name }}
-            <span class="badge badge-idle">
-              {{ subject.subjectStatus ? SUBJECT_STATUS_LABELS[subject.subjectStatus] ?? '—' : '—' }}
-            </span>
-          </h2>
+          <div class="name-row">
+            <h2 class="subject-name">
+              {{ subject.name }}
+              <span class="badge badge-idle">
+                {{ subject.subjectStatus ? SUBJECT_STATUS_LABELS[subject.subjectStatus] ?? '—' : '—' }}
+              </span>
+            </h2>
+            <button type="button" class="btn btn-secondary btn-sm" @click="openEdit">
+              编辑个人信息
+            </button>
+          </div>
           <div class="info-chips">
             <span class="chip">{{ GENDER_LABELS[subject.gender] ?? '—' }}</span>
             <span class="chip">{{ subjectAge == null ? '年龄未知' : `${subjectAge} 岁` }}</span>
@@ -541,7 +546,9 @@
           </div>
           <button type="button" class="modal-close" aria-label="关闭" @click="showScaleModal = false">×</button>
         </div>
-        <p class="panel-hint modal-hint">仅列出评估者施测 / 混合多人的量表；按需勾选，未勾选的不会创建。</p>
+        <p class="panel-hint modal-hint">
+          仅列出评估者施测 / 混合多人的量表；每种量表每次访视只创建一份，已创建的不再列出。
+        </p>
         <p v-if="scaleError" class="alert alert-danger form-alert">{{ scaleError }}</p>
         <div v-if="availableAssessorScales.length" class="scale-pick-groups">
           <div v-for="group in availableAssessorGroups" :key="group.filler" class="scale-pick-group">
@@ -575,6 +582,109 @@
         </div>
       </div>
     </div>
+
+    <!-- 编辑受试者个人信息弹窗 -->
+    <div v-if="showEdit && subject" class="modal-backdrop" @click.self="closeEdit">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-subject-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">受试者档案 · {{ subject.subjectNo }}</p>
+            <h3 id="edit-subject-title" class="modal-title">编辑个人信息</h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="closeEdit">×</button>
+        </div>
+
+        <form class="edit-form" @submit.prevent="submitEdit">
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label">姓名<span class="req">*</span></span>
+              <input v-model.trim="editForm.name" class="input" type="text" placeholder="受试者姓名" />
+            </label>
+            <label class="field">
+              <span class="field-label">姓名拼音</span>
+              <input v-model.trim="editForm.namePy" class="input" type="text" placeholder="选填，用于拼音检索" />
+            </label>
+            <label class="field">
+              <span class="field-label">性别<span class="req">*</span></span>
+              <select v-model.number="editForm.gender" class="select">
+                <option :value="1">男</option>
+                <option :value="2">女</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">出生日期</span>
+              <input v-model="editForm.birthDate" class="input" type="date" />
+            </label>
+            <label class="field">
+              <span class="field-label">手机号</span>
+              <input v-model.trim="editForm.phone" class="input" type="tel" maxlength="11" placeholder="选填，11 位手机号" />
+            </label>
+            <label class="field">
+              <span class="field-label">证件号</span>
+              <input
+                v-model.trim="editForm.idCardNo"
+                class="input"
+                type="text"
+                maxlength="18"
+                :placeholder="
+                  subject.idCardNo
+                    ? `当前 ${subject.idCardNo}，留空保持不变`
+                    : '选填，保存时加密存储'
+                "
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">受教育年限</span>
+              <input
+                v-model="editForm.educationYears"
+                class="input"
+                type="number"
+                min="0"
+                max="30"
+                step="1"
+                placeholder="0–30"
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">教育程度</span>
+              <select v-model="editForm.eduLevel" class="select">
+                <option value="">未填写</option>
+                <option v-for="(label, code) in EDU_LABELS" :key="code" :value="Number(code)">{{ label }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">诊断代码</span>
+              <input v-model="editForm.diagnosisCode" class="input" type="number" min="0" step="1" placeholder="选填" />
+            </label>
+            <label class="field">
+              <span class="field-label">入组状态</span>
+              <select v-model.number="editForm.subjectStatus" class="select">
+                <option v-for="(label, code) in SUBJECT_STATUS_LABELS" :key="code" :value="Number(code)">{{ label }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">入组日期</span>
+              <input v-model="editForm.enrollDate" class="input" type="date" />
+            </label>
+            <label class="field span-2">
+              <span class="field-label">备注</span>
+              <textarea v-model.trim="editForm.remark" class="textarea" rows="2" placeholder="选填" />
+            </label>
+          </div>
+
+          <p v-if="editError" class="alert alert-danger form-alert" role="alert">{{ editError }}</p>
+
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" :disabled="editSaving" @click="closeEdit">
+              取消
+            </button>
+            <button type="submit" class="btn btn-primary" :disabled="editSaving">
+              {{ editSaving ? '保存中…' : '保存修改' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -596,6 +706,7 @@ import type {
   InviteGenerateResult,
   ScaleSummary,
   Subject,
+  SubjectPayload,
   Visit
 } from '../services/types'
 import { useAuthStore } from '../stores/auth'
@@ -831,6 +942,115 @@ const lockVisit = async () => {
     lockError.value = describeError(err, '锁定访视失败')
   } finally {
     lockSaving.value = false
+  }
+}
+
+// ---------- 编辑个人信息 ----------
+const showEdit = ref(false)
+const editSaving = ref(false)
+const editError = ref('')
+
+const editForm = reactive({
+  name: '',
+  namePy: '',
+  gender: 1,
+  birthDate: '',
+  phone: '',
+  idCardNo: '',
+  educationYears: '' as string | number,
+  eduLevel: '' as '' | number,
+  diagnosisCode: '' as string | number,
+  subjectStatus: 1,
+  enrollDate: '',
+  remark: ''
+})
+
+const openEdit = () => {
+  const s = subject.value
+  if (!s) return
+  editForm.name = s.name ?? ''
+  editForm.namePy = s.namePy ?? ''
+  editForm.gender = s.gender ?? 1
+  editForm.birthDate = s.birthDate ?? ''
+  editForm.phone = s.phone ?? ''
+  editForm.idCardNo = ''
+  editForm.educationYears = s.educationYears ?? ''
+  editForm.eduLevel = s.eduLevel ?? ''
+  editForm.diagnosisCode = s.diagnosisCode ?? ''
+  editForm.subjectStatus = s.subjectStatus ?? 1
+  editForm.enrollDate = s.enrollDate ?? ''
+  editForm.remark = s.remark ?? ''
+  editError.value = ''
+  showEdit.value = true
+}
+
+const closeEdit = () => {
+  if (editSaving.value) return
+  showEdit.value = false
+}
+
+const toOptionalNumber = (value: string | number): number | null => {
+  if (value === '' || value === null || value === undefined) return null
+  const num = Number(value)
+  return Number.isNaN(num) ? null : num
+}
+
+const submitEdit = async () => {
+  const current = subject.value
+  if (!current) return
+  editError.value = ''
+  if (!editForm.name) {
+    editError.value = '请填写受试者姓名。'
+    return
+  }
+  if (editForm.gender !== 1 && editForm.gender !== 2) {
+    editError.value = '请选择性别。'
+    return
+  }
+  if (editForm.phone && !/^1\d{10}$/.test(editForm.phone)) {
+    editError.value = '手机号应为 11 位数字。'
+    return
+  }
+  if (editForm.idCardNo && !/^\d{17}[\dXx]$/.test(editForm.idCardNo)) {
+    editError.value = '证件号应为 18 位（末位可为 X）。'
+    return
+  }
+  const educationYears = toOptionalNumber(editForm.educationYears)
+  if (educationYears != null && (educationYears < 0 || educationYears > 30)) {
+    editError.value = '受教育年限应在 0–30 之间。'
+    return
+  }
+  const payload: SubjectPayload = {
+    name: editForm.name,
+    namePy: editForm.namePy || null,
+    gender: editForm.gender,
+    birthDate: editForm.birthDate || null,
+    idCardNo: editForm.idCardNo || current.idCardNo || null,
+    phone: editForm.phone || null,
+    phone2: current.phone2 ?? null,
+    wechat: current.wechat ?? null,
+    educationYears,
+    eduLevel: editForm.eduLevel === '' ? null : Number(editForm.eduLevel),
+    occupation: current.occupation ?? null,
+    workType: current.workType ?? null,
+    maritalStatus: current.maritalStatus ?? null,
+    address: current.address ?? null,
+    heightCm: current.heightCm ?? null,
+    weightKg: current.weightKg ?? null,
+    caseSource: current.caseSource ?? null,
+    diagnosisCode: toOptionalNumber(editForm.diagnosisCode),
+    subjectStatus: editForm.subjectStatus,
+    enrollDate: editForm.enrollDate || null,
+    remark: editForm.remark || null
+  }
+  editSaving.value = true
+  try {
+    subject.value = await subjectApi.update(subjectId.value, payload)
+    showEdit.value = false
+  } catch (err) {
+    editError.value = describeError(err, '保存受试者信息失败，请稍后重试')
+  } finally {
+    editSaving.value = false
   }
 }
 
@@ -1091,11 +1311,20 @@ const inviteBadgeClass = (status: number): string => {
   color: var(--brand-700);
 }
 
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
 .subject-name {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 0;
   font-size: 25px;
   color: var(--ink-900);
 }

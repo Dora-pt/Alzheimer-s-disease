@@ -20,6 +20,7 @@
     </header>
 
     <MetadataTableForm
+      ref="formRef"
       :model-value="modelValue"
       :definition="definition"
       :is-item-visible="isItemVisible"
@@ -42,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { collectItems, type AnswerMap, type ScaleDefinition, type ScaleItem } from '@r4/renderer'
 import { MetadataTableForm } from '@r4/components'
 import ItemControl from './ItemControl.vue'
@@ -67,6 +68,12 @@ const emit = defineEmits<{
 
 const itemTotal = computed(() => collectItems(props.definition).length)
 const lockedSet = computed(() => new Set(props.lockedItemCodes))
+
+const formRef = ref<{ expandIncomplete: () => void } | null>(null)
+
+defineExpose({
+  expandIncomplete: () => formRef.value?.expandIncomplete()
+})
 </script>
 
 <style scoped>

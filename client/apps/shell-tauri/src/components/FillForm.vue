@@ -47,6 +47,7 @@
     />
     <ScalePaperForm
       v-else
+      ref="paperRef"
       class="fill-paper"
       :definition="props.definition"
       :model-value="answers"
@@ -276,6 +277,7 @@ const displayProgress = computed(() =>
 const progressUnit = computed(() => (isBnt.value ? '张图卡' : '项必填'))
 const validationIssues = ref<AnswerIssue[]>([])
 const validationOpen = ref(false)
+const paperRef = ref<{ expandIncomplete: () => void } | null>(null)
 const submitMessage = ref('')
 const confirmingSubmit = ref(false)
 const restoreNotice = ref('')
@@ -372,6 +374,7 @@ const runSubmitCheck = () => {
     ? bntMissingIssues(props.definition, answers.value)
     : validate()
   if (validationIssues.value.length > 0) {
+    paperRef.value?.expandIncomplete()
     validationOpen.value = true
     return
   }

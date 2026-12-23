@@ -1,132 +1,189 @@
 <template>
   <div class="metadata-form">
-    <template v-for="(section, sectionIndex) in viewSections" :key="section.code">
-      <table v-if="section.table" class="metadata-table">
-        <colgroup>
-          <col
-            v-for="(column, columnIndex) in section.table.columns"
-            :key="columnIndex"
-            :style="{ width: column.width }"
-          />
-        </colgroup>
-        <thead v-if="section.table.headerRows.length && (repeatHeader || sectionIndex === 0)">
-          <tr v-for="(row, rowIndex) in section.table.headerRows" :key="rowIndex">
-            <th
-              v-for="(cell, cellIndex) in row"
-              :key="cellIndex"
-              :colspan="cell.colspan ?? 1"
-              :rowspan="cell.rowspan ?? 1"
-            >
-              {{ cell.text ?? '' }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
-            <tr
-              v-if="isRowVisible(row)"
-              :class="{ 'row-subhead': isSubhead(row) }"
-            >
-              <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
-                <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
-                  <div v-show="isVisible(cell.itemDef)" class="cell-inner">
-                    <slot
-                      name="control"
-                      :item="cell.itemDef"
-                      :value="modelValue[cell.itemDef.code]"
-                      :in-table="true"
-                      :update="(value: unknown) => updateAnswer(cell.itemDef!.code, value)"
-                    >
-                      <span class="missing-control">未提供条目控件</span>
-                    </slot>
-                  </div>
-                </td>
-                <td
-                  v-else-if="cell.text"
-                  :colspan="cell.colspan ?? 1"
-                  :class="{
-                    'cell-note': (cell.colspan ?? 1) >= 3,
-                    'cell-code': cellIndex === 0 && (cell.colspan ?? 1) === 1,
-                    'cell-text': (cell.colspan ?? 1) < 3
-                  }"
-                >
-                  <svg
-                    v-if="isPentagonFigure(cell.text)"
-                    class="cell-figure"
-                    viewBox="0 0 160 104"
-                    role="img"
-                    :aria-label="cell.text"
-                  >
-                    <polygon
-                      points="16,44 42,22 66,36 60,64 26,64"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                    />
-                    <polygon
-                      points="62,28 98,30 106,62 78,74 56,54"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <template v-else>
-                    <div
-                      v-for="(line, lineIndex) in cellLines(cell.text)"
-                      :key="lineIndex"
-                      :class="{ 'cell-line-lead': lineIndex > 0 && cellLines(cell.text).length > 1 }"
-                    >
-                      {{ line }}
-                    </div>
-                  </template>
-                </td>
-                <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
-                  <span
-                    v-if="showScorePlaceholder && rowHasItem(row) && cellIndex === row.cells.length - 1"
-                    class="score-box"
-                    aria-hidden="true"
-                  />
-                </td>
-              </template>
-            </tr>
-          </template>
-        </tbody>
-      </table>
+    <div v-if="isCollapsible" class="collapse-bar">
+      <p class="collapse-summary">
+        共 {{ sectionStats.length }} 个部分 · 已填完
+        <strong>{{ completedCount }} / {{ sectionStats.length }}</strong>
+      </p>
+      <div class="collapse-actions">
+        <button type="button" class="collapse-btn" @click="expandAll">展开全部</button>
+        <button type="button" class="collapse-btn" @click="collapseAll">收起全部</button>
+      </div>
+    </div>
 
-      <section v-else class="plain-section">
-        <h3>{{ section.title }}</h3>
-        <p v-if="section.instruction" class="instruction">
-          {{ section.instruction }}
-        </p>
-        <div
-          v-for="item in section.items"
-          v-show="isVisible(item)"
-          :key="item.code"
-          class="plain-row"
+    <section
+      v-for="(section, sectionIndex) in viewSections"
+      :key="section.code"
+      class="form-section"
+      :class="{
+        'is-collapsible': isCollapsible,
+        'is-collapsed': isCollapsible && !isOpen(section.code)
+      }"
+    >
+      <button
+        v-if="isCollapsible"
+        type="button"
+        class="section-toggle"
+        :aria-expanded="isOpen(section.code)"
+        @click="toggleSection(section.code)"
+      >
+        <span class="toggle-chevron" aria-hidden="true" />
+        <span class="toggle-index">{{ sectionIndex + 1 }}</span>
+        <span class="toggle-title">{{ section.title || `第 ${sectionIndex + 1} 部分` }}</span>
+        <span
+          class="toggle-progress"
+          :class="{
+            'is-done': sectionStats[sectionIndex]?.complete,
+            'is-empty': sectionStats[sectionIndex]?.empty
+          }"
         >
-          <label class="plain-label">
-            {{ item.label }}
-            <span v-if="item.required" class="required">*</span>
-          </label>
-          <slot
-            name="control"
-            :item="item"
-            :value="modelValue[item.code]"
-            :update="(value: unknown) => updateAnswer(item.code, value)"
+          <template v-if="sectionStats[sectionIndex]?.complete">已完成</template>
+          <template v-else-if="sectionStats[sectionIndex]?.empty">无需填写</template>
+          <template v-else>
+            已填 {{ sectionStats[sectionIndex]?.answered }} / {{ sectionStats[sectionIndex]?.total }}
+          </template>
+        </span>
+      </button>
+
+      <div v-show="!isCollapsible || isOpen(section.code)" class="section-body">
+        <table v-if="section.table" class="metadata-table">
+          <colgroup>
+            <col
+              v-for="(column, columnIndex) in section.table.columns"
+              :key="columnIndex"
+              :style="{ width: column.width }"
+            />
+          </colgroup>
+          <thead
+            v-if="
+              section.table.headerRows.length &&
+              (repeatHeader || sectionIndex === 0 || isCollapsible)
+            "
           >
-            <span class="missing-control">未提供条目控件</span>
-          </slot>
-        </div>
-      </section>
-    </template>
+            <tr v-for="(row, rowIndex) in section.table.headerRows" :key="rowIndex">
+              <th
+                v-for="(cell, cellIndex) in row"
+                :key="cellIndex"
+                :colspan="cell.colspan ?? 1"
+                :rowspan="cell.rowspan ?? 1"
+              >
+                {{ cell.text ?? '' }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+              <tr
+                v-if="isRowVisible(row)"
+                :class="{ 'row-subhead': isSubhead(row) }"
+              >
+                <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
+                  <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
+                    <div v-show="isVisible(cell.itemDef)" class="cell-inner">
+                      <slot
+                        name="control"
+                        :item="cell.itemDef"
+                        :value="modelValue[cell.itemDef.code]"
+                        :in-table="true"
+                        :update="(value: unknown) => updateAnswer(cell.itemDef!.code, value)"
+                      >
+                        <span class="missing-control">未提供条目控件</span>
+                      </slot>
+                    </div>
+                  </td>
+                  <td
+                    v-else-if="cell.text"
+                    :colspan="cell.colspan ?? 1"
+                    :class="{
+                      'cell-note': (cell.colspan ?? 1) >= 3,
+                      'cell-code': cellIndex === 0 && (cell.colspan ?? 1) === 1,
+                      'cell-text': (cell.colspan ?? 1) < 3
+                    }"
+                  >
+                    <svg
+                      v-if="isPentagonFigure(cell.text)"
+                      class="cell-figure"
+                      viewBox="0 0 160 104"
+                      role="img"
+                      :aria-label="cell.text"
+                    >
+                      <polygon
+                        points="16,44 42,22 66,36 60,64 26,64"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                      <polygon
+                        points="62,28 98,30 106,62 78,74 56,54"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <template v-else>
+                      <div
+                        v-for="(line, lineIndex) in cellLines(cell.text)"
+                        :key="lineIndex"
+                        :class="{
+                          'cell-line-lead': lineIndex > 0 && cellLines(cell.text).length > 1
+                        }"
+                      >
+                        {{ line }}
+                      </div>
+                    </template>
+                  </td>
+                  <td v-else :colspan="cell.colspan ?? 1" class="cell-empty">
+                    <span
+                      v-if="
+                        showScorePlaceholder &&
+                        rowHasItem(row) &&
+                        cellIndex === row.cells.length - 1
+                      "
+                      class="score-box"
+                      aria-hidden="true"
+                    />
+                  </td>
+                </template>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+
+        <section v-else class="plain-section">
+          <h3 v-if="!isCollapsible">{{ section.title }}</h3>
+          <p v-if="section.instruction" class="instruction">
+            {{ section.instruction }}
+          </p>
+          <div
+            v-for="item in section.items"
+            v-show="isVisible(item)"
+            :key="item.code"
+            class="plain-row"
+          >
+            <label class="plain-label">
+              {{ item.label }}
+              <span v-if="item.required" class="required">*</span>
+            </label>
+            <slot
+              name="control"
+              :item="item"
+              :value="modelValue[item.code]"
+              :update="(value: unknown) => updateAnswer(item.code, value)"
+            >
+              <span class="missing-control">未提供条目控件</span>
+            </slot>
+          </div>
+        </section>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { ScaleDefinition, ScaleItem, TableCell } from '@r4/renderer'
+import { computed, reactive } from 'vue'
+import { isEmptyAnswer, type ScaleDefinition, type ScaleItem, type TableCell } from '@r4/renderer'
 
 export type AnswerMap = Record<string, unknown>
 
@@ -145,11 +202,13 @@ const props = withDefaults(
     isItemVisible?: (item: ScaleItem) => boolean
     repeatHeader?: boolean
     showScorePlaceholder?: boolean
+    collapsible?: boolean
   }>(),
   {
     isItemVisible: () => true,
     repeatHeader: false,
-    showScorePlaceholder: true
+    showScorePlaceholder: true,
+    collapsible: true
   }
 )
 
@@ -198,11 +257,63 @@ const viewSections = computed(() =>
   })
 )
 
+const isCollapsible = computed(() => props.collapsible && viewSections.value.length > 1)
+const isVisible = (item: ScaleItem) => props.isItemVisible(item)
+
+const sectionStats = computed(() =>
+  viewSections.value.map((section) => {
+    const visible = section.items.filter((item) => isVisible(item))
+    const required = visible.filter((item) => item.required)
+    const pool = required.length > 0 ? required : visible
+    const answered = pool.filter(
+      (item) => !isEmptyAnswer(item, props.modelValue[item.code])
+    ).length
+    const total = pool.length
+    return {
+      code: section.code,
+      answered,
+      total,
+      complete: total > 0 && answered === total,
+      empty: total === 0
+    }
+  })
+)
+
+const completedCount = computed(
+  () => sectionStats.value.filter((stat) => stat.complete).length
+)
+
+const openSections = reactive<Record<string, boolean>>({})
+for (const stat of sectionStats.value) {
+  openSections[stat.code] = stat.total > 0 && !stat.complete
+}
+
+const isOpen = (code: string) => !isCollapsible.value || openSections[code] !== false
+
+const toggleSection = (code: string) => {
+  openSections[code] = !isOpen(code)
+}
+
+const expandAll = () => {
+  for (const stat of sectionStats.value) openSections[stat.code] = true
+}
+
+const collapseAll = () => {
+  for (const stat of sectionStats.value) openSections[stat.code] = false
+}
+
+const expandIncomplete = () => {
+  for (const stat of sectionStats.value) {
+    openSections[stat.code] = stat.total > 0 && !stat.complete
+  }
+}
+
+defineExpose({ expandAll, collapseAll, expandIncomplete })
+
 const updateAnswer = (itemCode: string, value: unknown) => {
   emit('update:modelValue', { ...props.modelValue, [itemCode]: value })
 }
 
-const isVisible = (item: ScaleItem) => props.isItemVisible(item)
 const rowHasItem = (row: ViewRow) => row.cells.some((cell) => !!cell.itemDef)
 const isRowVisible = (row: ViewRow) => {
   const itemCells = row.cells.filter((cell) => cell.itemDef)
@@ -219,6 +330,157 @@ const isPentagonFigure = (text: string) => text.startsWith('（图示：')
   overflow-x: auto;
 }
 
+.collapse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.collapse-summary {
+  color: var(--ink-500, #52615c);
+  font-size: 13px;
+}
+
+.collapse-summary strong {
+  color: var(--ink-900, #1a2523);
+  font-variant-numeric: tabular-nums;
+}
+
+.collapse-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.collapse-btn {
+  padding: 4px 12px;
+  border: 1px solid #c6d6d1;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--brand-800, #0d4f48);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.collapse-btn:hover {
+  background: #eef6f4;
+  border-color: #9dc0b8;
+}
+
+.form-section.is-collapsible {
+  border: 1px solid #cfdcd8;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.form-section.is-collapsible + .form-section.is-collapsible {
+  margin-top: 12px;
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  background: #f3f9f7;
+  color: #1a2523;
+  font-family: var(--font-serif, serif);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-toggle:hover {
+  background: #e8f3f0;
+}
+
+.form-section.is-collapsed .section-toggle {
+  border-bottom: 0;
+}
+
+.toggle-chevron {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  border-right: 2px solid var(--brand-700, #11645b);
+  border-bottom: 2px solid var(--brand-700, #11645b);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.section-toggle[aria-expanded='true'] .toggle-chevron {
+  transform: rotate(45deg);
+}
+
+.toggle-index {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-700, #11645b);
+  color: #fff;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toggle-progress {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid #c6d6d1;
+  color: var(--ink-500, #52615c);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.toggle-progress.is-done {
+  border-color: #9dc0b8;
+  background: #e3f2ee;
+  color: var(--brand-800, #0d4f48);
+}
+
+.toggle-progress.is-empty {
+  border-color: #dde5e2;
+  background: #f6f8f7;
+  color: var(--ink-400, #6f7d78);
+}
+
+.form-section.is-collapsible .section-body {
+  padding: 10px;
+  border-top: 1px solid #dbe6e2;
+}
+
+.form-section.is-collapsible .plain-section {
+  margin: 0;
+  padding: 4px 2px;
+}
+
+.form-section:not(.is-collapsible) + .form-section:not(.is-collapsible) .metadata-table {
+  margin-top: -1px;
+}
+
 .metadata-table {
   width: 100%;
   min-width: 620px;
@@ -228,10 +490,6 @@ const isPentagonFigure = (text: string) => text.startsWith('（图示：')
   font-size: var(--paper-font, 15px);
   color: #1a2523;
   background: #fff;
-}
-
-.metadata-table + .metadata-table {
-  margin-top: -1px;
 }
 
 .metadata-table th,
@@ -364,5 +622,15 @@ const isPentagonFigure = (text: string) => text.startsWith('（图示：')
 .missing-control {
   color: var(--danger, #b42318);
   font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .section-toggle {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .toggle-title {
+    flex-basis: calc(100% - 60px);
+  }
 }
 </style>

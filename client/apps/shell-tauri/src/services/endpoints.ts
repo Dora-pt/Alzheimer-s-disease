@@ -121,7 +121,9 @@ export const subjectApi = {
   },
   get: (id: string) => apiRequest<Subject>(`/api/v1/subjects/${enc(id)}`),
   create: (payload: SubjectPayload) =>
-    apiRequest<Subject>('/api/v1/subjects', { method: 'POST', body: payload })
+    apiRequest<Subject>('/api/v1/subjects', { method: 'POST', body: payload }),
+  update: (id: string, payload: SubjectPayload) =>
+    apiRequest<Subject>(`/api/v1/subjects/${enc(id)}`, { method: 'PUT', body: payload })
 }
 
 export const visitApi = {
@@ -167,6 +169,11 @@ export const assessmentApi = {
     }),
   returnForSupplement: (id: string, assessmentVersion: number) =>
     apiRequest<SaveResponsesResult>(`/api/v1/assessments/${enc(id)}/return-for-supplement`, {
+      method: 'POST',
+      body: { assessmentVersion }
+    }),
+  reopen: (id: string, assessmentVersion: number) =>
+    apiRequest<SaveResponsesResult>(`/api/v1/assessments/${enc(id)}/reopen`, {
       method: 'POST',
       body: { assessmentVersion }
     }),

@@ -67,7 +67,7 @@ public class AssessmentService {
         Long dup = assessmentMapper.selectCount(new LambdaQueryWrapper<Assessment>()
                 .eq(Assessment::getVisitId, visitId).eq(Assessment::getScaleId, scale.getId()));
         if (dup != null && dup > 0) {
-            throw BusinessException.badRequest("BAD_REQUEST", "该访视已存在此量表实例");
+            throw BusinessException.badRequest("BAD_REQUEST", "该访视已存在此量表（每次访视同一量表只需填写一份，如需修改请打回）");
         }
 
         int role = resolveFilledByRole(scale, req.filledByRole());
@@ -254,6 +254,71 @@ public class AssessmentService {
         result.put("assessmentVersion", requestVersion + 1);
         result.put("status", 0);
         result.put("expiresAt", ic.getExpiresAt());
+        return result;
+    }
+
+    /**
+     * 打回修改：仅已完成计分（status=2）的量表；保留全部作答仍为同一份记录，
+     * 撤回计分结果与统一结果库记录。评估者施测量表回到草稿由评估者修改后重新提交；
+     * 受邀填写量表恢复原邀请码并续期，由原受邀者用原码修改重新提交后再确认评分。
+     */
+    @Transactional
+    public Map<String, Object> reopen(String id, Integer requestVersion) {
+        Assessment a = requireOwned(id);
+        Visit visit = visitService.requireOwned(a.getVisitId());
+        if (visit.getStatus() != null && visit.getStatus() == 3) {
+            throw BusinessException.visitLocked();
+        }
+        if (a.getStatus() == null || a.getStatus() != 2) {
+            throw BusinessException.badRequest("ASSESSMENT_NOT_READY", "仅已完成计分的量表可打回修改");
+        }
+        if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
+            throw BusinessException.versionConflict(a.getVersion());
+        }
+        boolean inviteBased = a.getInviteCodeId() != null;
+        InviteCode ic = null;
+        if (inviteBased) {
+            ic = inviteCodeMapper.selectById(a.getInviteCodeId());
+            if (ic == null || (ic.getStatus() != null && ic.getStatus() == 4)) {
+                throw BusinessException.inviteCodeInvalid();
+            }
+        }
+        LocalDateTime now = LocalDateTime.now();
+        int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
+                .eq(Assessment::getId, id)
+                .eq(Assessment::getVersion, requestVersion)
+                .set(Assessment::getVersion, requestVersion + 1)
+                .set(Assessment::getStatus, 0)
+                .set(Assessment::getSupplementRequired, inviteBased)
+                .set(Assessment::getTotalScore, null)
+                .set(Assessment::getCalcDetail, null)
+                .set(Assessment::getCalcStatus, null)
+                .set(Assessment::getEndedAt, null)
+                .set(Assessment::getUpdatedAt, now));
+        if (updated == 0) {
+            throw BusinessException.versionConflict(latestVersion(id));
+        }
+        unifiedResultService.removeOnReopen(a);
+        Map<String, Object> result = new HashMap<>();
+        if (ic != null) {
+            if (ic.getExpiresAt() == null || !ic.getExpiresAt().isAfter(now.plusHours(24))) {
+                ic.setExpiresAt(now.plusHours(24));
+            }
+            ic.setStatus(1);
+            ic.setUpdatedAt(now);
+            inviteCodeMapper.updateById(ic);
+            result.put("expiresAt", ic.getExpiresAt());
+        }
+        a.setStatus(0);
+        a.setSupplementRequired(inviteBased);
+        a.setTotalScore(null);
+        a.setCalcDetail(null);
+        a.setCalcStatus(null);
+        a.setEndedAt(null);
+        a.setVersion(requestVersion + 1);
+        auditService.recordAccount("assessment", a.getId(), "REOPEN", null, a);
+        result.put("assessmentVersion", requestVersion + 1);
+        result.put("status", 0);
         return result;
     }
 

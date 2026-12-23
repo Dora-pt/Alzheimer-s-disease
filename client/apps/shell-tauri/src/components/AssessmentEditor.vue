@@ -107,6 +107,15 @@
           打回补填
         </button>
         <button
+          v-if="props.canReopen"
+          type="button"
+          class="btn btn-secondary"
+          :disabled="submitting || reopening"
+          @click="confirmingReopen = true"
+        >
+          打回修改
+        </button>
+        <button
           v-if="!isReadonly && !fillerLocked"
           type="button"
           class="btn btn-secondary"
@@ -136,6 +145,7 @@
     />
     <ScalePaperForm
       v-else
+      ref="paperRef"
       :definition="props.definition"
       :model-value="answers"
       :is-item-visible="isVisible"
@@ -246,6 +256,32 @@
         </div>
       </div>
     </div>
+
+    <div v-if="confirmingReopen" class="modal-backdrop" @click.self="closeReopen">
+      <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="reopen-confirm-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">打回修改确认</p>
+            <h3 id="reopen-confirm-title" class="modal-title">
+              {{ props.reopenInviteBased ? '确认打回给填写者修改？' : '确认打回修改该量表？' }}
+            </h3>
+          </div>
+          <button type="button" class="modal-close" aria-label="关闭" @click="closeReopen">×</button>
+        </div>
+        <p class="confirm-text">
+          {{ reopenConfirmText }}
+        </p>
+        <p v-if="reopenError" class="alert alert-danger" role="alert">{{ reopenError }}</p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" :disabled="reopening" @click="closeReopen">
+            取消
+          </button>
+          <button type="button" class="btn btn-primary" :disabled="reopening" @click="confirmReopen">
+            {{ reopening ? '打回中…' : '确认打回修改' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -279,6 +315,8 @@ const props = withDefaults(
     readonlyReason?: string
     answersLocked?: boolean
     canReturnSupplement?: boolean
+    canReopen?: boolean
+    reopenInviteBased?: boolean
   }>(),
   {
     subjectNo: '',
@@ -287,7 +325,9 @@ const props = withDefaults(
     readonly: false,
     readonlyReason: '',
     answersLocked: false,
-    canReturnSupplement: false
+    canReturnSupplement: false,
+    canReopen: false,
+    reopenInviteBased: false
   }
 )
 
@@ -295,7 +335,10 @@ const emit = defineEmits<{
   (e: 'reload'): void
   (e: 'submitted'): void
   (e: 'returned'): void
+  (e: 'reopened'): void
 }>()
+
+const paperRef = ref<{ expandIncomplete: () => void } | null>(null)
 
 const isBnt = computed(() => isBntScale(props.scaleCode))
 
@@ -451,6 +494,7 @@ const onRequestSubmit = () => {
     ? bntJudgeIssues(props.definition, answers.value)
     : validate()
   if (validationIssues.value.length > 0) {
+    paperRef.value?.expandIncomplete()
     validationOpen.value = true
     return
   }
@@ -483,6 +527,36 @@ const confirmReturn = async () => {
     returnError.value = describeError(err, '打回补填失败，请稍后重试')
   } finally {
     returning.value = false
+  }
+}
+
+const confirmingReopen = ref(false)
+const reopening = ref(false)
+const reopenError = ref('')
+
+const reopenConfirmText = computed(() =>
+  props.reopenInviteBased
+    ? '打回后保留已提交的全部作答（仍为同一份量表，不会新建记录），原邀请码恢复可用并延长有效至至少 24 小时；受邀者用原邀请码进入修改并重新提交后，你再确认评分。'
+    : '打回后保留已填写的全部作答（仍为同一份量表，不会新建记录），本次计分结果与统一结果库记录将撤回，量表回到草稿状态；修改完成后重新提交，系统将按最新作答重新计分。'
+)
+
+const closeReopen = () => {
+  if (reopening.value) return
+  confirmingReopen.value = false
+}
+
+const confirmReopen = async () => {
+  if (reopening.value) return
+  reopening.value = true
+  reopenError.value = ''
+  try {
+    await assessmentApi.reopen(props.assessmentId, props.initialVersion)
+    confirmingReopen.value = false
+    emit('reopened')
+  } catch (err) {
+    reopenError.value = describeError(err, '打回修改失败，请稍后重试')
+  } finally {
+    reopening.value = false
   }
 }
 

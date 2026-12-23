@@ -77,9 +77,12 @@
         :readonly-reason="readonlyReason"
         :answers-locked="answersLocked"
         :can-return-supplement="canReturnSupplement"
+        :can-reopen="canReopen"
+        :reopen-invite-based="reopenInviteBased"
         @reload="reloadLatest"
         @submitted="reloadLatest"
         @returned="reloadLatest"
+        @reopened="reloadLatest"
       />
     </template>
   </div>
@@ -149,6 +152,12 @@ const answersLocked = computed(() => pendingInviteConfirm.value)
 const canReturnSupplement = computed(
   () => pendingInviteConfirm.value && visit.value?.status !== 3
 )
+
+const canReopen = computed(
+  () => assessment.value?.status === 2 && visit.value?.status !== 3
+)
+
+const reopenInviteBased = computed(() => !!assessment.value?.inviteCodeId)
 
 type ScoreBanner = {
   tone: 'ok' | 'warn' | 'info'

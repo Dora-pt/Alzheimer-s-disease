@@ -119,6 +119,26 @@ public class UnifiedResultService {
         }
     }
 
+    /** 打回修改时撤回该量表已写入的统一结果库记录，重新提交后再按最新作答写入。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void removeOnReopen(Assessment assessment) {
+        Subject subject = subjectMapper.selectById(assessment.getSubjectId());
+        if (subject == null || subject.getSiteId() == null) {
+            return;
+        }
+        List<String> siteCodes = jdbcTemplate.queryForList(
+                "SELECT site_code FROM site WHERE id = CAST(? AS uuid)", String.class, subject.getSiteId());
+        String hospitalId = siteCodes.isEmpty() ? null : siteCodes.get(0);
+        if (hospitalId == null) {
+            return;
+        }
+        String responseId = assessment.getId();
+        jdbcTemplate.update("DELETE FROM scale_result WHERE hospital_id = ? AND response_id = ?",
+                hospitalId, responseId);
+        jdbcTemplate.update("DELETE FROM scale_response WHERE hospital_id = ? AND response_id = ?",
+                hospitalId, responseId);
+    }
+
     private LocalAnswer toLocalAnswer(ItemResponse response) {
         boolean isNa = Boolean.TRUE.equals(response.getIsNa());
         JsonNode value = null;
