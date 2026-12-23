@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import type { Role } from '../stores/auth'
 import { useAuthStore } from '../stores/auth'
+import { readLastRoute, saveLastRoute } from '../utils/lastRoute'
 
 const routes = [
   {
@@ -72,8 +73,12 @@ const router = createRouter({
   routes
 })
 
+let initialNavigation = true
+
 router.beforeEach((to) => {
   const auth = useAuthStore()
+  const first = initialNavigation
+  initialNavigation = false
   if (auth.isLoggedIn && auth.isSessionExpired()) {
     auth.logout()
     return { path: '/login', query: { expired: '1' } }
@@ -85,13 +90,28 @@ router.beforeEach((to) => {
     return { path: '/login', query }
   }
   if (to.path === '/login' && auth.isLoggedIn) {
+    if (first) {
+      const last = readLastRoute()
+      if (last) return last
+    }
     return '/subjects'
+  }
+  if (first && auth.isLoggedIn && to.path === '/subjects') {
+    const last = readLastRoute()
+    if (last && last !== '/subjects') return last
   }
   const roles = to.meta.roles as Role[] | undefined
   if (roles && roles.length > 0 && (!auth.role || !roles.includes(auth.role))) {
     return '/subjects'
   }
   return true
+})
+
+router.afterEach((to) => {
+  if (!to.meta.requiresAuth) return
+  const auth = useAuthStore()
+  if (!auth.isLoggedIn) return
+  saveLastRoute(to.fullPath)
 })
 
 export default router

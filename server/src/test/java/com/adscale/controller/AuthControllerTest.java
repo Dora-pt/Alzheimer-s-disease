@@ -6,6 +6,7 @@ import com.adscale.dto.MeResponse;
 import com.adscale.dto.RegisterResponse;
 import com.adscale.entity.Site;
 import com.adscale.security.JwtUtil;
+import com.adscale.security.RememberSession;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.adscale.service.AuthService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +42,7 @@ class AuthControllerTest {
     private JwtUtil jwtUtil;
     private UserDetailsServiceImpl userDetailsService;
     private AuthService authService;
+    private RememberSession rememberSession;
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -49,8 +51,9 @@ class AuthControllerTest {
         jwtUtil = mock(JwtUtil.class);
         userDetailsService = mock(UserDetailsServiceImpl.class);
         authService = mock(AuthService.class);
+        rememberSession = mock(RememberSession.class);
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new AuthController(authenticationManager, jwtUtil, userDetailsService, authService))
+                .standaloneSetup(new AuthController(authenticationManager, jwtUtil, userDetailsService, authService, rememberSession))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }

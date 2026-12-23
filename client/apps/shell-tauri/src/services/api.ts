@@ -1,6 +1,6 @@
 // 统一 HTTP 客户端：信封拆包、Bearer 头、X-Request-Id、X-Invite-Code（只走请求头）、
 // 超时与断网分类、401 统一登出。访问令牌仅保存在模块内存与 sessionStorage（当前标签页会话），
-// 不写 localStorage/配置文件。
+// 不写 localStorage/配置文件；短时免登录凭据只存在于服务端下发的 HttpOnly Cookie。
 
 export type FieldViolation = { field: string; message: string }
 
@@ -127,6 +127,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
+      credentials: 'include',
       body: formBody ? body : body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal
     })
@@ -185,6 +186,7 @@ export async function apiRequestBlob(path: string, options: RequestOptions = {})
     response = await fetch(`${API_BASE}${path}`, {
       method: 'GET',
       headers,
+      credentials: 'include',
       signal: controller.signal
     })
   } catch (error) {

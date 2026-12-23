@@ -843,9 +843,52 @@ const selectedVisit = computed(
   () => visits.value.find((visit) => visit.id === selectedVisitId.value) ?? null
 )
 
-const openPanels = reactive({ assessor: false, invitee: false })
-const togglePanel = (panel: 'assessor' | 'invitee') => {
+type PanelKey = 'assessor' | 'invitee'
+const PANEL_STATE_KEY = 'adscale.ui.subject-panels'
+const PANEL_STATE_TTL_MS = 2 * 60 * 60 * 1000
+
+const readPanelState = (owner: string): Record<PanelKey, boolean> | null => {
+  try {
+    const raw = localStorage.getItem(PANEL_STATE_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw) as {
+      owner?: unknown
+      savedAt?: unknown
+      open?: { assessor?: unknown; invitee?: unknown }
+    } | null
+    if (!data || data.owner !== owner || typeof data.savedAt !== 'number') return null
+    if (Date.now() - data.savedAt >= PANEL_STATE_TTL_MS) {
+      localStorage.removeItem(PANEL_STATE_KEY)
+      return null
+    }
+    const { assessor, invitee } = data.open ?? {}
+    if (typeof assessor !== 'boolean' || typeof invitee !== 'boolean') return null
+    return { assessor, invitee }
+  } catch {
+    return null
+  }
+}
+
+const openPanels = reactive<Record<PanelKey, boolean>>({ assessor: false, invitee: false })
+const restoredPanels = readPanelState(auth.username)
+if (restoredPanels) Object.assign(openPanels, restoredPanels)
+
+// 展开状态随账号暂存，短时间退出再进入仍保持；超过有效期恢复默认收起
+const persistPanelState = () => {
+  if (!auth.username) return
+  try {
+    localStorage.setItem(
+      PANEL_STATE_KEY,
+      JSON.stringify({ owner: auth.username, savedAt: Date.now(), open: { ...openPanels } })
+    )
+  } catch {
+    // 存储不可用时仅当前页面内生效
+  }
+}
+
+const togglePanel = (panel: PanelKey) => {
   openPanels[panel] = !openPanels[panel]
+  persistPanelState()
 }
 const subjectAge = computed(() =>
   subject.value ? calcAge(subject.value.birthDate, selectedVisit.value?.visitDate ?? null) : null
@@ -992,12 +1035,13 @@ watch(selectedVisitId, () => {
   confirmingLock.value = false
   lockError.value = ''
   deletingAssessorId.value = ''
-  openPanels.assessor = false
-  openPanels.invitee = false
   void loadAssessments().then(() => resetInviteAllowed())
 })
 
-onMounted(() => void loadAll())
+onMounted(() => {
+  if (restoredPanels) persistPanelState()
+  void loadAll()
+})
 
 // ---------- 新建访视 ----------
 const showVisitForm = ref(false)

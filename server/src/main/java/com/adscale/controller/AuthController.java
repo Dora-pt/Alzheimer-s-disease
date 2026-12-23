@@ -10,14 +10,19 @@ import com.adscale.dto.RegisterRequest;
 import com.adscale.dto.RegisterResponse;
 import com.adscale.entity.Site;
 import com.adscale.security.JwtUtil;
+import com.adscale.security.RememberSession;
 import com.adscale.security.UserDetailsServiceImpl;
 import com.adscale.service.AuthService;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,8 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 认证：注册 / 登录 / 当前用户 / 修改密码。
- * TODO(下一迭代): 实现 refresh（轮换）、logout；见《接口清单 v0.4》§1。
+ * 认证：注册 / 登录 / 短时免登录恢复 / 退出 / 当前用户 / 修改密码。
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -40,6 +44,7 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     private final UserDetailsServiceImpl userDetailsService;
     private final AuthService authService;
+    private final RememberSession rememberSession;
 
     @PostMapping("/register")
     public ApiResponse<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -47,7 +52,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ApiResponse<LoginResponse> login(HttpServletRequest servletRequest,
+                                            HttpServletResponse servletResponse,
+                                            @Valid @RequestBody LoginRequest request) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
@@ -69,8 +76,67 @@ public class AuthController {
         userDetailsService.recordLogin(username);
 
         String token = jwtUtil.generateToken(username, roles, siteId);
+        rememberSession.issue(servletRequest, servletResponse, jwtUtil.generateRememberToken(username, siteId));
         return ApiResponse.ok(new LoginResponse(token, username, realName, roles, siteId,
                 site.getSiteCode(), site.getSiteName()));
+    }
+
+    /**
+     * 短时免登录恢复：凭 HttpOnly 记住登录 Cookie 换发新访问令牌；无 Cookie 返回空，
+     * Cookie 无效或过期返回 401 提示重新登录。
+     */
+    @PostMapping("/restore")
+    public ApiResponse<LoginResponse> restore(HttpServletRequest servletRequest,
+                                              HttpServletResponse servletResponse) {
+        String remember = rememberSession.read(servletRequest);
+        if (!StringUtils.hasText(remember)) {
+            return ApiResponse.ok(null);
+        }
+        String username;
+        try {
+            Claims claims = jwtUtil.parseToken(remember);
+            if (!"remember".equals(claims.get("tokenType", String.class))
+                    || !StringUtils.hasText(claims.getSubject())) {
+                throw new IllegalArgumentException("invalid remember token");
+            }
+            username = claims.getSubject();
+        } catch (Exception e) {
+            rememberSession.clear(servletRequest, servletResponse);
+            throw BusinessException.unauthorized("AUTH_UNAUTHORIZED", "登录状态已过期，请重新登录");
+        }
+        UserDetails details;
+        try {
+            details = userDetailsService.loadUserByUsername(username);
+        } catch (Exception e) {
+            rememberSession.clear(servletRequest, servletResponse);
+            throw BusinessException.unauthorized("AUTH_UNAUTHORIZED", "登录状态已过期，请重新登录");
+        }
+        if (details == null || !details.isEnabled()) {
+            rememberSession.clear(servletRequest, servletResponse);
+            throw BusinessException.unauthorized("AUTH_UNAUTHORIZED", "登录状态已过期，请重新登录");
+        }
+        List<String> roles = details.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(a -> a.replace("ROLE_", ""))
+                .toList();
+        String siteId = userDetailsService.siteIdOf(username);
+        Site site = authService.siteOf(siteId);
+        if (site == null || site.getStatus() == null || site.getStatus() != 1) {
+            rememberSession.clear(servletRequest, servletResponse);
+            throw BusinessException.unauthorized("AUTH_UNAUTHORIZED", "登录状态已过期，请重新登录");
+        }
+        String realName = userDetailsService.realNameOf(username);
+        String token = jwtUtil.generateToken(username, roles, siteId);
+        rememberSession.issue(servletRequest, servletResponse, jwtUtil.generateRememberToken(username, siteId));
+        return ApiResponse.ok(new LoginResponse(token, username, realName, roles, siteId,
+                site.getSiteCode(), site.getSiteName()));
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(HttpServletRequest servletRequest,
+                                    HttpServletResponse servletResponse) {
+        rememberSession.clear(servletRequest, servletResponse);
+        return ApiResponse.ok(null);
     }
 
     @GetMapping("/me")

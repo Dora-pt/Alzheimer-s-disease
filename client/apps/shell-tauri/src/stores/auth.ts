@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { setAuthToken } from '../services/api'
+import { ApiError, setAuthToken } from '../services/api'
 import { authApi } from '../services/endpoints'
-import type { MeProfile, Role } from '../services/types'
+import type { LoginResult, MeProfile, Role } from '../services/types'
 
 export type { Role }
 
@@ -72,6 +72,8 @@ const clearSnapshot = () => {
 
 // 会话保存在 sessionStorage（仅当前标签页，刷新可恢复、关闭标签页即清除），
 // 不写 localStorage/配置文件；令牌另有 JWT 过期时间，空闲超过 2 小时需重新登录。
+// 短时间关闭/离开后回来：凭服务端下发的 HttpOnly 记住登录 Cookie 自动恢复会话，
+// 超过 remember-ms（默认 2 小时，随使用滑动续期）后需重新输入账号密码。
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: null as string | null,
@@ -105,8 +107,7 @@ export const useAuthStore = defineStore('auth', {
         // sessionStorage 不可用时忽略：刷新后需重新登录
       }
     },
-    async login(username: string, password: string, siteCode: string) {
-      const result = await authApi.login(username.trim(), password, siteCode)
+    applyLoginResult(result: LoginResult) {
       this.token = result.token
       this.username = result.username
       this.realName = result.realName
@@ -120,6 +121,10 @@ export const useAuthStore = defineStore('auth', {
       setAuthToken(result.token)
       this.persist()
     },
+    async login(username: string, password: string, siteCode: string) {
+      const result = await authApi.login(username.trim(), password, siteCode)
+      this.applyLoginResult(result)
+    },
     applyProfile(profile: MeProfile) {
       this.username = profile.username
       this.realName = profile.realName
@@ -129,27 +134,37 @@ export const useAuthStore = defineStore('auth', {
       this.siteName = profile.siteName
       this.persist()
     },
-    restoreSession(): boolean {
+    async restoreSession(): Promise<boolean> {
       const snapshot = readSnapshot()
-      if (!snapshot) return false
       const now = Date.now()
-      const expiresAt = snapshot.expiresAt || readJwtExp(snapshot.token) || 0
-      if (!expiresAt || now >= expiresAt || now - snapshot.lastActiveAt >= IDLE_MS) {
-        clearSnapshot()
-        this.restoreExpired = true
+      if (snapshot) {
+        const expiresAt = snapshot.expiresAt || readJwtExp(snapshot.token) || 0
+        if (!expiresAt || now >= expiresAt || now - snapshot.lastActiveAt >= IDLE_MS) {
+          clearSnapshot()
+          this.restoreExpired = true
+        } else {
+          this.token = snapshot.token
+          this.username = snapshot.username
+          this.realName = snapshot.realName
+          this.roles = snapshot.roles
+          this.siteId = snapshot.siteId
+          this.siteCode = snapshot.siteCode
+          this.siteName = snapshot.siteName
+          this.lastActiveAt = snapshot.lastActiveAt
+          this.expiresAt = expiresAt
+          setAuthToken(snapshot.token)
+          return true
+        }
+      }
+      try {
+        const result = await authApi.restore()
+        if (!result || !result.token) return false
+        this.applyLoginResult(result)
+        return true
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) this.restoreExpired = true
         return false
       }
-      this.token = snapshot.token
-      this.username = snapshot.username
-      this.realName = snapshot.realName
-      this.roles = snapshot.roles
-      this.siteId = snapshot.siteId
-      this.siteCode = snapshot.siteCode
-      this.siteName = snapshot.siteName
-      this.lastActiveAt = snapshot.lastActiveAt
-      this.expiresAt = expiresAt
-      setAuthToken(snapshot.token)
-      return true
     },
     isSessionExpired(): boolean {
       if (!this.token) return false
@@ -165,6 +180,9 @@ export const useAuthStore = defineStore('auth', {
       this.persist()
     },
     logout() {
+      void authApi.logout().catch(() => {
+        // 退出接口不可用时仍清空本地会话
+      })
       clearSnapshot()
       this.$reset()
       this.restoreExpired = false

@@ -10,8 +10,6 @@ const pinia = createPinia()
 app.use(pinia)
 
 const auth = useAuthStore(pinia)
-auth.restoreSession()
-app.use(router)
 
 // 统一 401 处理：清空会话并回到登录页（带会话失效提示）
 onUnauthorized(() => {
@@ -34,11 +32,16 @@ const onActivity = () => {
   auth.touchActivity()
 }
 
-window.addEventListener('pointerdown', onActivity, { passive: true })
-window.addEventListener('keydown', onActivity)
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) expireIfNeeded()
-})
-window.setInterval(expireIfNeeded, 30_000)
+const bootstrap = async () => {
+  await auth.restoreSession()
+  app.use(router)
+  window.addEventListener('pointerdown', onActivity, { passive: true })
+  window.addEventListener('keydown', onActivity)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) expireIfNeeded()
+  })
+  window.setInterval(expireIfNeeded, 30_000)
+  app.mount('#app')
+}
 
-app.mount('#app')
+void bootstrap()

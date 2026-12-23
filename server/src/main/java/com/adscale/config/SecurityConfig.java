@@ -70,6 +70,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
+                                "/api/v1/auth/restore",
+                                "/api/v1/auth/logout",
                                 "/api/v1/health",
                                 "/api/v1/sites/options",
                                 "/api/v1/invite-codes/validate",
@@ -86,7 +88,7 @@ public class SecurityConfig {
 
     /**
      * 跨域：仅前端开发服务器（Vite）需要；生产 Electron 由 file:// 加载，不依赖 CORS。
-     * 通过 APP_CORS_ORIGINS 覆盖，禁止 "*" + 携带凭据的组合。
+     * 通过 APP_CORS_ORIGINS 覆盖，允许携带凭据（HttpOnly 记住登录 Cookie），禁止通配 "*" 源。
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -95,7 +97,7 @@ public class SecurityConfig {
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Request-Id", "X-Invite-Code"));
         config.setExposedHeaders(List.of("X-Request-Id"));
-        config.setAllowCredentials(false);
+        config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;

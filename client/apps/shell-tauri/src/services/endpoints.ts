@@ -48,6 +48,13 @@ export const authApi = {
       auth: false
     }),
   me: () => apiRequest<MeProfile>('/api/v1/auth/me'),
+  restore: () =>
+    apiRequest<LoginResult | null>('/api/v1/auth/restore', {
+      method: 'POST',
+      auth: false,
+      timeoutMs: 5000
+    }),
+  logout: () => apiRequest<void>('/api/v1/auth/logout', { method: 'POST', auth: false }),
   changePassword: (payload: ChangePasswordPayload) =>
     apiRequest<void>('/api/v1/auth/change-password', { method: 'POST', body: payload })
 }

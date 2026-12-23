@@ -295,6 +295,7 @@ import { authApi, siteApi } from '../services/endpoints'
 import type { SiteOption } from '../services/types'
 import { useAuthStore } from '../stores/auth'
 import { describeError } from '../utils/format'
+import { readLastRoute } from '../utils/lastRoute'
 
 const REMEMBER_KEY = 'adscale.rememberedUsername'
 const USERNAME_RE = /^[A-Za-z0-9_]{3,32}$/
@@ -421,7 +422,7 @@ const onLogin = async () => {
       route.query.redirect.startsWith('/') &&
       !route.query.redirect.startsWith('//')
         ? route.query.redirect
-        : '/subjects'
+        : readLastRoute() ?? '/subjects'
     await router.replace(redirect)
   } catch (err) {
     if (err instanceof ApiError && err.code === 'AUTH_SITE_MISMATCH') {

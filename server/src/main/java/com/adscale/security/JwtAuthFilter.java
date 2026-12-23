@@ -24,6 +24,7 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final RememberSession rememberSession;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -33,6 +34,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtUtil.parseToken(header.substring(7));
+                if ("remember".equals(claims.get("tokenType", String.class))) {
+                    throw new IllegalArgumentException("remember token not allowed as access token");
+                }
                 String username = claims.getSubject();
                 String siteId = claims.get("siteId", String.class);
                 List<String> roles = claims.get("roles", List.class);
@@ -42,6 +46,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(principal, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(auth);
+                rememberSession.issue(request, response, jwtUtil.generateRememberToken(username, siteId));
             } catch (Exception ignored) {
                 // token 无效则保持未认证，交由后续安全链处理
             }

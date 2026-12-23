@@ -27,6 +27,9 @@ public class JwtUtil {
     @Value("${jwt.expiration-ms}")
     private long expirationMs;
 
+    @Value("${jwt.remember-ms:7200000}")
+    private long rememberMs;
+
     @PostConstruct
     void validateSecret() {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
@@ -44,8 +47,21 @@ public class JwtUtil {
                 .subject(username)
                 .claim("roles", roles)
                 .claim("siteId", siteId)
+                .claim("tokenType", "access")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .signWith(key())
+                .compact();
+    }
+
+    /** 仅用于 HttpOnly 记住登录 Cookie 的短时凭据，不能作为访问令牌使用。 */
+    public String generateRememberToken(String username, String siteId) {
+        return Jwts.builder()
+                .subject(username)
+                .claim("siteId", siteId)
+                .claim("tokenType", "remember")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + rememberMs))
                 .signWith(key())
                 .compact();
     }
