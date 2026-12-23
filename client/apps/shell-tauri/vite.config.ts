@@ -19,6 +19,8 @@ export default defineConfig(() => ({
     port: 1420,
     strictPort: true,
     host: host || "::",
+    // 局域网用 电脑名.local 固定地址访问，不受 Wi-Fi 重新分配 IP 影响
+    allowedHosts: [".local", "laptop-3urf1kv8", "laptop-3urf1kv8.local"],
     hmr: host
       ? {
           protocol: "ws",
