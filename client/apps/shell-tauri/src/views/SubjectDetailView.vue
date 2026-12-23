@@ -1135,7 +1135,9 @@ const assessorAssessments = computed(() =>
   assessments.value.filter((item) => (item.filledByRole ?? 3) === 3)
 )
 const inviteeAssessments = computed(() =>
-  assessments.value.filter((item) => item.filledByRole === 1 || item.filledByRole === 2)
+  assessments.value.filter(
+    (item) => (item.filledByRole === 1 || item.filledByRole === 2) && (item.status ?? 0) >= 1
+  )
 )
 
 const showScaleModal = ref(false)

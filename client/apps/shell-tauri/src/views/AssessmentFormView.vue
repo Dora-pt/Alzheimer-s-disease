@@ -125,7 +125,9 @@ const isReadonly = computed(() => {
   if (!a || !v) return false
   if (v.status === 3) return true
   if ((a.status ?? 0) >= 2) return true
-  return !!a.inviteCodeId && (a.status ?? 0) === 0
+  if (!a.inviteCodeId) return false
+  if ((a.status ?? 0) === 0) return true
+  return a.status === 1 && !!a.supplementRequired
 })
 
 const readonlyReason = computed(() => {
@@ -135,6 +137,9 @@ const readonlyReason = computed(() => {
   if (v.status === 3) return '访视已锁定'
   if (a.status === 3) return '量表已锁定'
   if (a.status === 2) return '量表已完成'
+  if (a.inviteCodeId && a.status === 1 && a.supplementRequired) {
+    return '已打回补填，等待受邀者补填后重新提交；评估者不能改写'
+  }
   if (a.inviteCodeId && (a.status ?? 0) === 0) {
     return a.supplementRequired
       ? '已打回补填，等待受邀者补填后重新提交；评估者不能改写'
@@ -144,7 +149,10 @@ const readonlyReason = computed(() => {
 })
 
 const pendingInviteConfirm = computed(
-  () => assessment.value?.status === 1 && !!assessment.value?.inviteCodeId
+  () =>
+    assessment.value?.status === 1 &&
+    !!assessment.value?.inviteCodeId &&
+    !assessment.value?.supplementRequired
 )
 
 const answersLocked = computed(() => pendingInviteConfirm.value)
@@ -154,7 +162,10 @@ const canReturnSupplement = computed(
 )
 
 const canReopen = computed(
-  () => assessment.value?.status === 2 && visit.value?.status !== 3
+  () =>
+    assessment.value?.status === 2 &&
+    !assessment.value?.inviteCodeId &&
+    visit.value?.status !== 3
 )
 
 const reopenInviteBased = computed(() => !!assessment.value?.inviteCodeId)

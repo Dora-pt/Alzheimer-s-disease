@@ -167,7 +167,9 @@ public class AssessmentService {
     public Map<String, Object> submit(String id, Integer requestVersion) {
         Assessment a = requireOwned(id);
         ensureWritable(a);
-        if (a.getInviteCodeId() != null && (a.getStatus() == null || a.getStatus() != 1)) {
+        if (a.getInviteCodeId() != null
+                && ((a.getStatus() == null || a.getStatus() != 1)
+                    || Boolean.TRUE.equals(a.getSupplementRequired()))) {
             throw BusinessException.badRequest("ASSESSMENT_NOT_READY",
                     "受邀者尚未提交或已打回补填，评估者暂不能确认评分");
         }
@@ -222,6 +224,9 @@ public class AssessmentService {
         if (a.getStatus() == null || a.getStatus() != 1) {
             throw BusinessException.badRequest("ASSESSMENT_NOT_READY", "仅待评估的已提交量表可打回补填");
         }
+        if (Boolean.TRUE.equals(a.getSupplementRequired())) {
+            throw BusinessException.badRequest("ASSESSMENT_NOT_READY", "该量表已打回，等待受邀者补填后重新提交");
+        }
         if (requestVersion == null || !a.getVersion().equals(requestVersion)) {
             throw BusinessException.versionConflict(a.getVersion());
         }
@@ -234,7 +239,6 @@ public class AssessmentService {
                 .eq(Assessment::getId, id)
                 .eq(Assessment::getVersion, requestVersion)
                 .set(Assessment::getVersion, requestVersion + 1)
-                .set(Assessment::getStatus, 0)
                 .set(Assessment::getSupplementRequired, true)
                 .set(Assessment::getUpdatedAt, now));
         if (updated == 0) {
@@ -246,13 +250,12 @@ public class AssessmentService {
         ic.setStatus(1);
         ic.setUpdatedAt(now);
         inviteCodeMapper.updateById(ic);
-        a.setStatus(0);
         a.setSupplementRequired(true);
         a.setVersion(requestVersion + 1);
         auditService.recordAccount("assessment", a.getId(), "RETURN", null, a);
         Map<String, Object> result = new HashMap<>();
         result.put("assessmentVersion", requestVersion + 1);
-        result.put("status", 0);
+        result.put("status", 1);
         result.put("expiresAt", ic.getExpiresAt());
         return result;
     }
@@ -276,13 +279,10 @@ public class AssessmentService {
             throw BusinessException.versionConflict(a.getVersion());
         }
         boolean inviteBased = a.getInviteCodeId() != null;
-        InviteCode ic = null;
         if (inviteBased) {
-            ic = inviteCodeMapper.selectById(a.getInviteCodeId());
-            if (ic == null || (ic.getStatus() != null && ic.getStatus() == 4)) {
-                throw BusinessException.inviteCodeInvalid();
-            }
+            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "受邀填写的量表完成后不可再修改");
         }
+        InviteCode ic = null;
         LocalDateTime now = LocalDateTime.now();
         int updated = assessmentMapper.update(null, new LambdaUpdateWrapper<Assessment>()
                 .eq(Assessment::getId, id)
@@ -433,6 +433,9 @@ public class AssessmentService {
         }
         if (a.getStatus() != null && a.getStatus() >= 2) {
             throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已完成或已锁定，禁止修改");
+        }
+        if (a.getInviteCodeId() != null && Boolean.TRUE.equals(a.getSupplementRequired())) {
+            throw BusinessException.badRequest("ASSESSMENT_LOCKED", "已打回补填，等待受邀者补填后重新提交");
         }
     }
 

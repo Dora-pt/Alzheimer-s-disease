@@ -213,7 +213,7 @@ public class InviteCodeService {
                     .eq(Assessment::getVisitId, ic.getVisitId())
                     .eq(Assessment::getScaleId, scale.getId()));
             if (existing != null && ic.getId().equals(existing.getInviteCodeId())
-                    && existing.getStatus() != null && existing.getStatus() == 0
+                    && existing.getStatus() != null && existing.getStatus() == 1
                     && Boolean.TRUE.equals(existing.getSupplementRequired())) {
                 result.add(section);
             }
@@ -234,7 +234,8 @@ public class InviteCodeService {
             Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
                     .eq(Assessment::getVisitId, ic.getVisitId())
                     .eq(Assessment::getScaleId, scale.getId()));
-            if (existing != null && existing.getStatus() != null && existing.getStatus() >= 1) {
+            if (existing != null && existing.getStatus() != null && existing.getStatus() >= 1
+                    && !(existing.getStatus() == 1 && Boolean.TRUE.equals(existing.getSupplementRequired()))) {
                 submitted.add(section);
             }
         }
@@ -361,7 +362,10 @@ public class InviteCodeService {
             boolean stillOpen = existing == null
                     || (existing.getStatus() != null && existing.getStatus() < 1
                         && (existing.getInviteCodeId() == null
-                            || existing.getInviteCodeId().equals(ic.getId())));
+                            || existing.getInviteCodeId().equals(ic.getId())))
+                    || (existing.getStatus() != null && existing.getStatus() == 1
+                        && Boolean.TRUE.equals(existing.getSupplementRequired())
+                        && ic.getId().equals(existing.getInviteCodeId()));
             if (stillOpen) {
                 remaining.add(section);
             }
@@ -426,8 +430,14 @@ public class InviteCodeService {
                 .eq(Assessment::getVisitId, ic.getVisitId())
                 .eq(Assessment::getScaleId, scale.getId()));
         if (existing != null) {
-            if (existing.getStatus() != null && existing.getStatus() >= 1) {
+            boolean supplementOpen = existing.getStatus() != null && existing.getStatus() == 1
+                    && Boolean.TRUE.equals(existing.getSupplementRequired())
+                    && ic.getId().equals(existing.getInviteCodeId());
+            if (existing.getStatus() != null && existing.getStatus() >= 1 && !supplementOpen) {
                 throw BusinessException.badRequest("ASSESSMENT_SUBMITTED", "该量表已提交，无需重复填写");
+            }
+            if (supplementOpen) {
+                return existing;
             }
             if (existing.getInviteCodeId() != null
                     && !existing.getInviteCodeId().equals(ic.getId())) {
@@ -484,7 +494,10 @@ public class InviteCodeService {
         if (visit.getStatus() != null && visit.getStatus() == 3) {
             throw BusinessException.visitLocked();
         }
-        if (a.getStatus() != null && a.getStatus() >= 1) {
+        boolean supplementOpen = a.getStatus() != null && a.getStatus() == 1
+                && Boolean.TRUE.equals(a.getSupplementRequired())
+                && ic.getId().equals(a.getInviteCodeId());
+        if (a.getStatus() != null && a.getStatus() >= 1 && !supplementOpen) {
             throw BusinessException.badRequest("ASSESSMENT_LOCKED", "量表已提交，等待评估者确认，不能修改");
         }
     }

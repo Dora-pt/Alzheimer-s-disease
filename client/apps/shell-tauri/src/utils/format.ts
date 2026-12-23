@@ -71,7 +71,7 @@ export function assessmentStatus(
   if (assessment.status === 3) return { text: '已锁定', tone: 'locked' }
   if (assessment.status === 2) return { text: '已完成', tone: 'done' }
   if (assessment.status === 1 && assessment.inviteCodeId) {
-    return { text: '待评', tone: 'draft' }
+    return { text: '待评估', tone: 'draft' }
   }
   if (assessment.status === 0 && assessment.inviteCodeId && assessment.supplementRequired) {
     return { text: '待补填', tone: 'draft' }
