@@ -1,8 +1,10 @@
 <template>
   <div
     v-if="item.type === 'radio'"
-    class="options radio-group"
+    class="options"
     :class="{
+      'radio-group': variant === 'paper-table' || (item.options?.length ?? 0) <= 2,
+      'radio-plain-multi': variant !== 'paper-table' && (item.options?.length ?? 0) > 2,
       'paper-radio': variant === 'paper-table',
       'paper-radio-multi': variant === 'paper-table' && (item.options?.length ?? 0) > 2
     }"
@@ -395,6 +397,23 @@ const timerDuration = computed(() => {
   grid-template-columns: 12fr 13fr;
   gap: 0;
   justify-items: center;
+}
+
+/* 非表格的多选项单选（如 HAMD/HAMA 0–4 级）：按行排列、可换行，避免两列网格把长选项压成竖排 */
+.options.radio-plain-multi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-plain-multi .option {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 14px;
+  white-space: normal;
+  text-align: left;
 }
 
 .radio-group .option {
