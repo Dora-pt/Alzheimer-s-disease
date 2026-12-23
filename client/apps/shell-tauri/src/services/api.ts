@@ -11,8 +11,16 @@ type Envelope<T> = {
   fieldErrors?: FieldViolation[] | null
 }
 
+const defaultApiBase = (): string => {
+  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+  if (!isTauri && typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)) {
+    return `${window.location.protocol}//${window.location.hostname}:8080`
+  }
+  return 'http://localhost:8080'
+}
+
 const API_BASE = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://localhost:8080'
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) || defaultApiBase()
 ).replace(/\/+$/, '')
 
 export class ApiError extends Error {
