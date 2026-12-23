@@ -451,6 +451,10 @@ a {
   background: #fafcfb;
 }
 
+.data-table td .link {
+  white-space: nowrap;
+}
+
 .empty-state {
   padding: 32px 16px;
   text-align: center;
@@ -536,6 +540,9 @@ a {
 @media (max-width: 640px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+  .table-wrap .data-table {
+    min-width: 560px;
   }
 }
 </style>

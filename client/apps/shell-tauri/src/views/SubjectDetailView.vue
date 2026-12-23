@@ -1546,5 +1546,11 @@ const inviteBadgeClass = (status: number): string => {
   .detail-grid {
     grid-template-columns: 1fr;
   }
+  .panel-head {
+    flex-wrap: wrap;
+  }
+  .panel-head .panel-title {
+    white-space: nowrap;
+  }
 }
 </style>

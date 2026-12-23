@@ -522,6 +522,21 @@ const onLogout = () => {
 }
 
 @media (max-width: 860px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 14px 20px;
+  }
+  .topbar-title {
+    min-width: 0;
+  }
+  .crumb {
+    word-break: keep-all;
+  }
+  .topbar-side {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
   .sidebar {
     width: 76px;
     padding: 20px 12px 16px;
@@ -548,6 +563,39 @@ const onLogout = () => {
   }
   .user {
     flex: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    width: 62px;
+    padding: 16px 8px 12px;
+  }
+  .brand {
+    padding-bottom: 14px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .nav {
+    padding-top: 14px;
+  }
+  .nav-item.router-link-active::before {
+    left: -8px;
+  }
+  .topbar {
+    padding: 12px 14px;
+  }
+  .topbar h1 {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .today {
+    display: none;
+  }
+  .content {
+    padding: 16px 14px 40px;
   }
 }
 </style>

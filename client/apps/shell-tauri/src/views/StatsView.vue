@@ -826,16 +826,30 @@ onMounted(async () => {
 
 @media (max-width: 980px) {
   .overview-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .stat-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .action-hint {
     margin-left: 0;
     width: 100%;
+  }
+
+  .detail-head {
+    align-items: stretch;
+  }
+
+  .head-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .detail-scale {
+    flex: 1 1 200px;
+    min-width: 0;
   }
 }
 </style>

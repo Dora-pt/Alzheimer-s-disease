@@ -718,10 +718,23 @@ const confirmSubmit = async () => {
 @media (max-width: 720px) {
   .action-bar {
     top: 0;
+    padding: 10px 12px;
+    gap: 10px 12px;
   }
   .bar-left {
+    flex: 1 1 100%;
     flex-wrap: wrap;
-    gap: 10px 16px;
+    gap: 8px 14px;
+  }
+  .bar-right {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .save-status {
+    min-width: 0;
+  }
+  .progress-block {
+    min-width: 140px;
   }
 }
 </style>
