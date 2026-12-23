@@ -429,7 +429,7 @@
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
                   <p v-if="inviteScales.length" class="panel-hint">
-                    仅列出本访视尚未创建 / 填写的受试者自评、知情者填写量表；每种量表每次访视只保留一份，已填写或填写中的量表不再列出。与所选填写者类型一致的量表已默认勾选（高亮项），可按需勾选或取消。
+                    仅列出受试者自评、知情者填写的量表；每种量表每次访视只保留一份，本访视已填写或填写中的量表置灰不可选。与所选填写者类型一致的量表已默认勾选（高亮项），可按需勾选或取消。
                   </p>
                   <div v-if="inviteScales.length" class="scale-group-list">
                     <div v-for="group in inviteScaleGroups" :key="group.filler" class="scale-group">
@@ -441,20 +441,33 @@
                           v-for="scale in group.scales"
                           :key="scale.scaleCode"
                           class="scale-check"
-                          :class="{ 'is-default': isDefaultInviteScale(scale) }"
+                          :class="{
+                            'is-default': isDefaultInviteScale(scale),
+                            'is-used': isUsedInviteScale(scale)
+                          }"
                         >
-                          <input v-model="inviteForm.allowed" type="checkbox" :value="scale.scaleCode" />
+                          <input
+                            v-model="inviteForm.allowed"
+                            type="checkbox"
+                            :value="scale.scaleCode"
+                            :disabled="isUsedInviteScale(scale)"
+                          />
                           <span>
                             {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
                             <em class="filler-tag">{{ FILLER_ROLE_LABELS[group.filler] ?? '评估者施测' }}</em>
+                            <em v-if="isUsedInviteScale(scale)" class="used-tag">
+                              {{ inviteUsedLabel(scale) }}
+                            </em>
                           </span>
                         </label>
                       </div>
                     </div>
                   </div>
-                  <p v-else-if="!scales.length" class="panel-hint">暂无量表定义。</p>
-                  <p v-else class="panel-hint">本访视的受试者 / 知情者量表均已创建或填写，无可再授权的量表。</p>
-                  <p v-if="inviteScales.length && !hasDefaultInviteScale" class="panel-hint">
+                  <p v-else class="panel-hint">暂无量表定义。</p>
+                  <p v-if="inviteScales.length && !hasAvailableInviteScale" class="panel-hint">
+                    本访视的受试者 / 知情者量表均已创建或填写，无可再授权的量表。
+                  </p>
+                  <p v-else-if="inviteScales.length && !hasDefaultInviteScale" class="panel-hint">
                     当前量表库暂无{{ FILLER_TYPE_LABELS[inviteForm.fillerType] ?? '' }}默认量表，可手动勾选需要其填写的量表。
                   </p>
                 </div>
@@ -464,7 +477,7 @@
                 <button
                   type="submit"
                   class="btn btn-primary btn-sm"
-                  :disabled="inviteSaving || isVisitLocked(selectedVisit)"
+                  :disabled="inviteSaving || isVisitLocked(selectedVisit) || !hasAvailableInviteScale"
                 >
                   {{ inviteSaving ? '生成中…' : '生成邀请码' }}
                 </button>
@@ -841,20 +854,32 @@ const isInviteFiller = (filler: number): boolean => filler === 1 || filler === 2
 const usedScaleCodes = computed(() => new Set(assessments.value.map((item) => item.scaleCode)))
 
 const inviteScales = computed(() =>
-  scales.value.filter(
-    (scale) =>
-      isInviteFiller(scaleFiller(scale)) && !usedScaleCodes.value.has(scale.scaleCode)
-  )
+  scales.value.filter((scale) => isInviteFiller(scaleFiller(scale)))
+)
+
+const isUsedInviteScale = (scale: ScaleSummary): boolean =>
+  usedScaleCodes.value.has(scale.scaleCode)
+
+const inviteUsedLabel = (scale: ScaleSummary): string => {
+  const item = assessments.value.find((entry) => entry.scaleCode === scale.scaleCode)
+  if (!item) return ''
+  return (item.status ?? 0) === 0 ? '填写中' : '已填写'
+}
+
+const hasAvailableInviteScale = computed(() =>
+  inviteScales.value.some((scale) => !isUsedInviteScale(scale))
 )
 
 const isDefaultInviteScale = (scale: ScaleSummary): boolean =>
-  scaleFiller(scale) === inviteForm.fillerType
+  scaleFiller(scale) === inviteForm.fillerType && !isUsedInviteScale(scale)
 
-const hasDefaultInviteScale = computed(() => inviteScales.value.some(isDefaultInviteScale))
+const hasDefaultInviteScale = computed(() =>
+  inviteScales.value.some((scale) => isDefaultInviteScale(scale))
+)
 
 const defaultInviteCodes = (fillerType: number): string[] =>
   inviteScales.value
-    .filter((scale) => scaleFiller(scale) === fillerType)
+    .filter((scale) => scaleFiller(scale) === fillerType && !isUsedInviteScale(scale))
     .map((scale) => scale.scaleCode)
 
 const resetInviteAllowed = () => {
@@ -1820,6 +1845,26 @@ const inviteBadgeClass = (status: number): string => {
 .scale-check.is-default {
   border-color: var(--brand-300);
   background: var(--brand-50);
+}
+
+.scale-check.is-used {
+  border-color: #e0e6e4;
+  background: #f3f5f4;
+  color: var(--ink-400);
+  cursor: not-allowed;
+}
+
+.scale-check.is-used input {
+  cursor: not-allowed;
+}
+
+.scale-check .used-tag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #e9edec;
+  color: var(--ink-500);
+  font-size: 11px;
 }
 
 .scale-check .filler-tag {
