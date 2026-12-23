@@ -138,6 +138,7 @@
 
     <BntJudge
       v-if="isBnt"
+      ref="bntRef"
       :definition="props.definition"
       :model-value="answers"
       :readonly="isReadonly"
@@ -178,14 +179,19 @@
           <button type="button" class="modal-close" aria-label="关闭" @click="validationOpen = false">×</button>
         </div>
         <ul class="validation-list">
-          <li v-for="issue in validationIssues.slice(0, 8)" :key="issue.itemCode">
-            <code>{{ issue.itemCode }}</code>
-            <span>{{ issue.message }}</span>
+          <li v-for="(issue, index) in validationIssues" :key="`${issue.itemCode}-${index}`">
+            <button
+              type="button"
+              class="validation-item"
+              :title="`定位到 ${issue.itemCode}`"
+              @click="focusIssue(issue.itemCode)"
+            >
+              <code>{{ issue.itemCode }}</code>
+              <span class="validation-msg">{{ issue.message }}</span>
+              <span class="validation-jump">定位</span>
+            </button>
           </li>
         </ul>
-        <p v-if="validationIssues.length > 8" class="validation-more">
-          另有 {{ validationIssues.length - 8 }} 项未列出，请补全后重新提交。
-        </p>
         <div class="modal-foot">
           <button type="button" class="btn btn-primary" @click="validationOpen = false">返回检查</button>
         </div>
@@ -338,7 +344,11 @@ const emit = defineEmits<{
   (e: 'reopened'): void
 }>()
 
-const paperRef = ref<{ expandIncomplete: () => void } | null>(null)
+const paperRef = ref<{
+  expandIncomplete: () => void
+  focusItem: (code: string) => void
+} | null>(null)
+const bntRef = ref<{ focusCard: (code: string) => void } | null>(null)
 
 const isBnt = computed(() => isBntScale(props.scaleCode))
 
@@ -506,6 +516,14 @@ const closeConfirm = () => {
   confirmingSubmit.value = false
 }
 
+const focusIssue = (itemCode: string) => {
+  validationOpen.value = false
+  nextTick(() => {
+    if (isBnt.value) bntRef.value?.focusCard(itemCode)
+    else paperRef.value?.focusItem(itemCode)
+  })
+}
+
 const confirmingReturn = ref(false)
 const returning = ref(false)
 const returnError = ref('')
@@ -622,24 +640,60 @@ const confirmSubmit = async () => {
 
 .validation-list {
   margin: 0;
-  padding-left: 22px;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
   font-size: 15px;
   line-height: 1.6;
   color: var(--ink-700);
 }
 
-.validation-list code {
-  margin-right: 6px;
+.validation-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.validation-item:hover,
+.validation-item:focus-visible {
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  outline: none;
+}
+
+.validation-item code {
+  flex: none;
   font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
 }
 
-.validation-more {
-  margin-top: 8px;
-  font-size: 13.5px;
-  color: var(--ink-500);
+.validation-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.validation-jump {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px solid var(--brand-300, #8fc9c1);
+  border-radius: 99px;
+  background: var(--brand-50, #eef7f5);
+  color: var(--brand-800, #0d4f48);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* ---------- 固定操作条 ---------- */

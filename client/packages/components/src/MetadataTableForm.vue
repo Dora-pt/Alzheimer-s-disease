@@ -1,5 +1,5 @@
 <template>
-  <div class="metadata-form">
+  <div ref="rootRef" class="metadata-form">
     <div v-if="isCollapsible" class="collapse-bar">
       <p class="collapse-summary">
         共 {{ sectionStats.length }} 个部分 · 已填完
@@ -78,7 +78,13 @@
                 :class="{ 'row-subhead': isSubhead(row) }"
               >
                 <template v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
-                  <td v-if="cell.itemDef" :colspan="cell.colspan ?? 1" class="cell-control">
+                  <td
+                    v-if="cell.itemDef"
+                    :colspan="cell.colspan ?? 1"
+                    class="cell-control"
+                    :class="{ 'is-focused': focusedCode === cell.itemDef.code }"
+                    :data-item-code="cell.itemDef.code"
+                  >
                     <div v-show="isVisible(cell.itemDef)" class="cell-inner">
                       <slot
                         name="control"
@@ -161,6 +167,8 @@
             v-show="isVisible(item)"
             :key="item.code"
             class="plain-row"
+            :class="{ 'is-focused': focusedCode === item.code }"
+            :data-item-code="item.code"
           >
             <label class="plain-label">
               {{ item.label }}
@@ -182,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { isEmptyAnswer, type ScaleDefinition, type ScaleItem, type TableCell } from '@r4/renderer'
 
 export type AnswerMap = Record<string, unknown>
@@ -308,7 +316,31 @@ const expandIncomplete = () => {
   }
 }
 
-defineExpose({ expandAll, collapseAll, expandIncomplete })
+const rootRef = ref<HTMLElement | null>(null)
+const focusedCode = ref('')
+let focusTimer: ReturnType<typeof setTimeout> | undefined
+
+const focusItem = async (code: string) => {
+  const section = viewSections.value.find((entry) =>
+    entry.table
+      ? entry.table.rows.some((row) => row.cells.some((cell) => cell.itemDef?.code === code))
+      : entry.items.some((item) => item.code === code)
+  )
+  if (!section) return
+  openSections[section.code] = true
+  await nextTick()
+  const escaped = code.replace(/["\\]/g, '\\$&')
+  const target = rootRef.value?.querySelector<HTMLElement>(`[data-item-code="${escaped}"]`)
+  if (!target) return
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  focusedCode.value = code
+  if (focusTimer) clearTimeout(focusTimer)
+  focusTimer = setTimeout(() => {
+    if (focusedCode.value === code) focusedCode.value = ''
+  }, 2600)
+}
+
+defineExpose({ expandAll, collapseAll, expandIncomplete, focusItem })
 
 const updateAnswer = (itemCode: string, value: unknown) => {
   emit('update:modelValue', { ...props.modelValue, [itemCode]: value })
@@ -607,8 +639,24 @@ const isPentagonFigure = (text: string) => text.startsWith('（图示：')
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 0;
+  padding: 10px 6px;
   border-bottom: 1px dashed var(--line, #d8dfdc);
+  border-radius: 6px;
+}
+
+.is-focused {
+  animation: item-focus-flash 2.6s ease-out;
+}
+
+@keyframes item-focus-flash {
+  0%,
+  55% {
+    background: #fff3cf;
+    box-shadow: inset 0 0 0 3px #e2a126;
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(226, 161, 38, 0);
+  }
 }
 
 .plain-label {

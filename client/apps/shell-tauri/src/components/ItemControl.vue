@@ -428,15 +428,30 @@ const timerDuration = computed(() => {
   justify-items: stretch;
 }
 
-/* 超过 2 个选项时按表头列宽等分 */
+/* 超过 2 个选项时按表头列宽等分，长选项文字换行不互相覆盖 */
 .radio-group.paper-radio.paper-radio-multi {
   display: flex;
 }
 
 .paper-radio-multi .option {
   flex: 1 1 0;
+  min-width: 0;
   width: auto;
-  white-space: nowrap;
+  padding: 4px 4px;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.paper-radio.paper-radio-multi .paper-digit {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .paper-radio .option {

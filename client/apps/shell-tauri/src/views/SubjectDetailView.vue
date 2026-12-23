@@ -595,27 +595,43 @@
           <button type="button" class="modal-close" aria-label="关闭" @click="showScaleModal = false">×</button>
         </div>
         <p class="panel-hint modal-hint">
-          仅列出评估者施测 / 混合多人的量表；每种量表每次访视只创建一份，已创建的不再列出。
+          仅列出评估者施测 / 混合多人的量表；每种量表每次访视只创建一份，本访视已创建的量表置灰不可选。
         </p>
         <p v-if="scaleError" class="alert alert-danger form-alert">{{ scaleError }}</p>
-        <div v-if="availableAssessorScales.length" class="scale-pick-groups">
-          <div v-for="group in availableAssessorGroups" :key="group.filler" class="scale-pick-group">
+        <div v-if="assessorScales.length" class="scale-pick-groups">
+          <div v-for="group in assessorGroups" :key="group.filler" class="scale-pick-group">
             <p class="scale-group-label">
               {{ group.label }} <em>{{ group.scales.length }} 份</em>
             </p>
             <div class="scale-checks">
-              <label v-for="scale in group.scales" :key="scale.scaleCode" class="scale-check">
-                <input v-model="selectedScaleCodes" type="checkbox" :value="scale.scaleCode" />
+              <label
+                v-for="scale in group.scales"
+                :key="scale.scaleCode"
+                class="scale-check"
+                :class="{ 'is-used': isUsedInviteScale(scale) }"
+              >
+                <input
+                  v-model="selectedScaleCodes"
+                  type="checkbox"
+                  :value="scale.scaleCode"
+                  :disabled="isUsedInviteScale(scale)"
+                />
                 <span>
                   {{ scale.scaleName }} <em>{{ scale.scaleCode }}</em>
                   <em class="filler-tag">{{ scale.itemCount }} 项</em>
+                  <em v-if="isUsedInviteScale(scale)" class="used-tag">
+                    {{ assessorUsedLabel(scale) }}
+                  </em>
                 </span>
               </label>
             </div>
           </div>
         </div>
-        <p v-else class="empty-state">本访视已包含全部评估者施测量表。</p>
-        <div v-if="availableAssessorScales.length" class="form-actions">
+        <p v-else class="empty-state">暂无评估者施测 / 混合多人的量表。</p>
+        <p v-if="assessorScales.length && !hasAvailableAssessorScale" class="panel-hint modal-hint">
+          本访视评估者施测量表均已创建，可在列表中查看或继续填写。
+        </p>
+        <div v-if="assessorScales.length" class="form-actions">
           <button type="button" class="btn btn-ghost btn-sm" :disabled="creatingAssessment" @click="showScaleModal = false">
             取消
           </button>
@@ -1147,14 +1163,24 @@ const selectedScaleCodes = ref<string[]>([])
 
 const isAssessorFiller = (filler: number): boolean => filler === 3 || filler === 4
 
-const availableAssessorScales = computed(() => {
-  const used = new Set(assessments.value.map((item) => item.scaleCode))
-  return scales.value.filter(
-    (scale) => isAssessorFiller(scaleFiller(scale)) && !used.has(scale.scaleCode)
-  )
-})
+const assessorScales = computed(() =>
+  scales.value.filter((scale) => isAssessorFiller(scaleFiller(scale)))
+)
 
-const availableAssessorGroups = computed(() => groupScalesByFiller(availableAssessorScales.value))
+const assessorGroups = computed(() => groupScalesByFiller(assessorScales.value))
+
+const hasAvailableAssessorScale = computed(() =>
+  assessorScales.value.some((scale) => !isUsedInviteScale(scale))
+)
+
+const assessorUsedLabel = (scale: ScaleSummary): string => {
+  const item = assessments.value.find((entry) => entry.scaleCode === scale.scaleCode)
+  if (!item) return ''
+  const status = item.status ?? 0
+  if (status >= 2) return '已完成'
+  if (status === 1) return '待评估'
+  return '草稿'
+}
 
 const openScaleModal = () => {
   scaleError.value = ''
@@ -1184,7 +1210,9 @@ const createSelectedAssessments = async () => {
     if (failures.length) {
       scaleError.value = failures.join('；')
       selectedScaleCodes.value = selectedScaleCodes.value.filter((code) =>
-        availableAssessorScales.value.some((scale) => scale.scaleCode === code)
+        assessorScales.value.some(
+          (scale) => scale.scaleCode === code && !isUsedInviteScale(scale)
+        )
       )
     } else {
       showScaleModal.value = false

@@ -69,10 +69,14 @@ const emit = defineEmits<{
 const itemTotal = computed(() => collectItems(props.definition).length)
 const lockedSet = computed(() => new Set(props.lockedItemCodes))
 
-const formRef = ref<{ expandIncomplete: () => void } | null>(null)
+const formRef = ref<{
+  expandIncomplete: () => void
+  focusItem: (code: string) => void
+} | null>(null)
 
 defineExpose({
-  expandIncomplete: () => formRef.value?.expandIncomplete()
+  expandIncomplete: () => formRef.value?.expandIncomplete(),
+  focusItem: (code: string) => formRef.value?.focusItem(code)
 })
 </script>
 

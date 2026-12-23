@@ -1,5 +1,5 @@
 <template>
-  <article class="bnt-paper" :class="{ 'is-readonly': props.readonly }">
+  <article ref="rootRef" class="bnt-paper" :class="{ 'is-readonly': props.readonly }">
     <header class="bnt-head">
       <div>
         <p class="eyebrow">评估者判定 · {{ props.definition.scaleCode }}</p>
@@ -35,7 +35,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(card, index) in cards" :key="card.no" :class="{ 'is-judged': bntJudgment(props.modelValue, card) }">
+          <tr
+            v-for="(card, index) in cards"
+            :key="card.no"
+            :class="{
+              'is-judged': bntJudgment(props.modelValue, card),
+              'is-focused': focusedCode === card.namCode
+            }"
+          >
             <td class="col-no">{{ index + 1 }}</td>
             <td class="col-card">
               <span class="card-no">图卡 {{ card.labelNo }}</span>
@@ -97,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import type { AnswerMap, ScaleDefinition } from '@r4/renderer'
 import {
   applyBntJudgment,
@@ -147,6 +154,27 @@ const judge = (card: BntCard, judgment: BntJudgment) => {
   if (props.readonly) return
   emit('update:modelValue', applyBntJudgment(props.modelValue, card, judgment))
 }
+
+const rootRef = ref<HTMLElement | null>(null)
+const focusedCode = ref('')
+let focusTimer: ReturnType<typeof setTimeout> | undefined
+
+const focusCard = async (namCode: string) => {
+  const card = cards.value.find((entry) => entry.namCode === namCode)
+  if (!card) return
+  await nextTick()
+  const rows = rootRef.value?.querySelectorAll<HTMLElement>('.judge-table tbody tr')
+  const row = rows?.[cards.value.indexOf(card)]
+  if (!row) return
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  focusedCode.value = namCode
+  if (focusTimer) clearTimeout(focusTimer)
+  focusTimer = setTimeout(() => {
+    if (focusedCode.value === namCode) focusedCode.value = ''
+  }, 2600)
+}
+
+defineExpose({ focusCard })
 </script>
 
 <style scoped>
@@ -267,6 +295,20 @@ const judge = (card: BntCard, judgment: BntJudgment) => {
 
 .judge-table tbody tr.is-judged td {
   background: #fbfdfc;
+}
+
+.judge-table tbody tr.is-focused td {
+  animation: bnt-focus-flash 2.6s ease-out;
+}
+
+@keyframes bnt-focus-flash {
+  0%,
+  55% {
+    background: #fff3cf;
+  }
+  100% {
+    background: transparent;
+  }
 }
 
 .col-no {
