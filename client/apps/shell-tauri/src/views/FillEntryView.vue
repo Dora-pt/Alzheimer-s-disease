@@ -93,9 +93,10 @@
               class="scale-option"
               :class="{
                 'is-submitted': isSubmittedScale(scaleCode),
+                'is-unavailable': isUnavailableScale(scaleCode),
                 'is-supplement': isSupplementScale(scaleCode)
               }"
-              :disabled="entering || isSubmittedScale(scaleCode)"
+              :disabled="entering || isSubmittedScale(scaleCode) || isUnavailableScale(scaleCode)"
               @click="chooseScale(scaleCode)"
             >
               <span class="scale-option-main">
@@ -113,11 +114,13 @@
                 {{
                   isSubmittedScale(scaleCode)
                     ? '已提交'
-                    : entering
-                      ? '正在进入…'
-                      : isSupplementScale(scaleCode)
-                        ? '待补填 →'
-                        : '开始填写 →'
+                    : isUnavailableScale(scaleCode)
+                      ? '其他邀请码填写中'
+                      : entering
+                        ? '正在进入…'
+                        : isSupplementScale(scaleCode)
+                          ? '待补填 →'
+                          : '开始填写 →'
                 }}
               </span>
             </button>
@@ -227,6 +230,9 @@ const isSubmittedScale = (scaleCode: string): boolean =>
 
 const isSupplementScale = (scaleCode: string): boolean =>
   (invite.value?.supplementSections ?? []).includes(scaleCode)
+
+const isUnavailableScale = (scaleCode: string): boolean =>
+  (invite.value?.unavailableSections ?? []).includes(scaleCode)
 
 const supplementCount = computed(
   () => (invite.value?.supplementSections ?? []).filter((s) => !isSubmittedScale(s)).length
@@ -655,12 +661,17 @@ const backToCode = () => {
   cursor: not-allowed;
 }
 
-.scale-option.is-submitted {
+.scale-option.is-submitted,
+.scale-option.is-unavailable {
   background: #f3f6f5;
 }
 
 .scale-option.is-submitted .scale-option-arrow {
   color: var(--success);
+}
+
+.scale-option.is-unavailable .scale-option-arrow {
+  color: var(--ink-400);
 }
 
 .scale-option.is-supplement {

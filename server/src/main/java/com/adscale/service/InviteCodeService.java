@@ -70,6 +70,7 @@ public class InviteCodeService {
         if (req.allowedSections() == null || req.allowedSections().isEmpty()) {
             throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能为空");
         }
+        List<String> occupied = new java.util.ArrayList<>();
         for (String section : req.allowedSections()) {
             if (section == null || section.isBlank()) {
                 throw BusinessException.badRequest("VALIDATION_FAILED", "allowedSections 不能包含空值");
@@ -85,6 +86,17 @@ public class InviteCodeService {
                 throw BusinessException.badRequest("VALIDATION_FAILED",
                         "量表「" + scale.getScaleName() + "」为评估者施测/混合填写量表，应由评估者在「新增量表」中直接录入，不能通过邀请码授权");
             }
+            Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                    .eq(Assessment::getVisitId, req.visitId())
+                    .eq(Assessment::getScaleId, scale.getId()));
+            if (existing != null) {
+                occupied.add(scale.getScaleName());
+            }
+        }
+        if (!occupied.isEmpty()) {
+            throw BusinessException.badRequest("VALIDATION_FAILED",
+                    "本访视已存在量表「" + String.join("」「", occupied)
+                            + "」的记录（已填写或填写中），每种量表每次访视只需一份，不能重复通过邀请码授权");
         }
         InviteCode ic = new InviteCode();
         ic.setCode(generateCode());
@@ -180,6 +192,7 @@ public class InviteCodeService {
         result.put("allowedScales", allowedScales);
         result.put("submittedSections", submittedSections(ic));
         result.put("supplementSections", supplementSections(ic));
+        result.put("unavailableSections", unavailableSections(ic));
         result.put("fillerType", ic.getFillerType());
         result.put("expiresAt", ic.getExpiresAt());
         result.put("valid", true);
@@ -226,6 +239,28 @@ public class InviteCodeService {
             }
         }
         return submitted;
+    }
+
+    /** 已由其他邀请码填写中（草稿绑定在其他码上）的量表编码，本码不能再进入填写。 */
+    private List<String> unavailableSections(InviteCode ic) {
+        List<String> result = new java.util.ArrayList<>();
+        for (String section : parseJsonList(ic.getAllowedSections())) {
+            Scale scale;
+            try {
+                scale = scaleService.resolve(section, null);
+            } catch (BusinessException e) {
+                continue;
+            }
+            Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
+                    .eq(Assessment::getVisitId, ic.getVisitId())
+                    .eq(Assessment::getScaleId, scale.getId()));
+            if (existing != null && existing.getStatus() != null && existing.getStatus() == 0
+                    && existing.getInviteCodeId() != null
+                    && !existing.getInviteCodeId().equals(ic.getId())) {
+                result.add(section);
+            }
+        }
+        return result;
     }
 
     @Transactional
@@ -323,7 +358,11 @@ public class InviteCodeService {
             Assessment existing = assessmentMapper.selectOne(new LambdaQueryWrapper<Assessment>()
                     .eq(Assessment::getVisitId, ic.getVisitId())
                     .eq(Assessment::getScaleId, scale.getId()));
-            if (existing == null || existing.getStatus() == null || existing.getStatus() < 1) {
+            boolean stillOpen = existing == null
+                    || (existing.getStatus() != null && existing.getStatus() < 1
+                        && (existing.getInviteCodeId() == null
+                            || existing.getInviteCodeId().equals(ic.getId())));
+            if (stillOpen) {
                 remaining.add(section);
             }
         }
@@ -389,6 +428,11 @@ public class InviteCodeService {
         if (existing != null) {
             if (existing.getStatus() != null && existing.getStatus() >= 1) {
                 throw BusinessException.badRequest("ASSESSMENT_SUBMITTED", "该量表已提交，无需重复填写");
+            }
+            if (existing.getInviteCodeId() != null
+                    && !existing.getInviteCodeId().equals(ic.getId())) {
+                throw BusinessException.badRequest("ASSESSMENT_LOCKED",
+                        "该量表已由其他邀请码填写中，不能重复填写");
             }
             if (existing.getInviteCodeId() == null) {
                 existing.setInviteCodeId(ic.getId());

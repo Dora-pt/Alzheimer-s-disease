@@ -313,6 +313,7 @@ export type InviteValidateResult = {
   allowedScales?: InviteAllowedScale[]
   submittedSections?: string[]
   supplementSections?: string[]
+  unavailableSections?: string[]
   fillerType: number
   expiresAt?: string | null
   valid: boolean

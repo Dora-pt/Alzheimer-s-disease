@@ -242,12 +242,27 @@
 
           </section>
 
-          <section v-if="selectedVisit" class="panel assessor-panel">
+          <section
+            v-if="selectedVisit"
+            class="panel assessor-panel"
+            :class="{ 'is-collapsed': !openPanels.assessor }"
+          >
             <div class="panel-head assessment-head">
-              <div>
-                <h3 class="panel-title">评估者施测量表</h3>
-                <p class="panel-hint">由医护直接施测/评定。按需勾选本次需要测试的量表，未勾选的不会出现在列表中。</p>
-              </div>
+              <button
+                type="button"
+                class="panel-toggle"
+                :aria-expanded="openPanels.assessor"
+                @click="togglePanel('assessor')"
+              >
+                <span class="panel-chevron" aria-hidden="true" />
+                <span class="panel-toggle-main">
+                  <span class="panel-title">
+                    评估者施测量表
+                    <em class="panel-count">{{ assessorAssessments.length }} 份</em>
+                  </span>
+                  <span class="panel-hint">由医护直接施测/评定。按需勾选本次需要测试的量表，未勾选的不会出现在列表中。</span>
+                </span>
+              </button>
               <button
                 type="button"
                 class="btn btn-primary btn-sm"
@@ -258,102 +273,121 @@
               </button>
             </div>
 
-            <div v-if="assessmentsError" class="alert alert-danger">{{ assessmentsError }}</div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>量表</th>
-                    <th>状态</th>
-                    <th>完成度</th>
-                    <th>得分</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody v-if="assessorAssessments.length">
-                  <tr v-for="item in assessorAssessments" :key="item.id">
-                    <td>
-                      <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
-                      <span class="cell-sub">
-                        {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
-                        <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
-                      </span>
-                    </td>
-                    <td>
-                      <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
-                        {{ assessmentStatus(item).text }}
-                      </span>
-                    </td>
-                    <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
-                    <td>
-                      <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
-                      <span v-else class="cell-sub">—</span>
-                    </td>
-                    <td>
-                      <router-link :to="`/assessments/${item.id}`" class="link">
-                        {{ assessmentActionLabel(item) }}
-                      </router-link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
-              <p v-else-if="!assessorAssessments.length" class="empty-state">
-                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建评估者施测量表。' : '尚未选择题测量表，点击「+ 选择题测量表」勾选需要施测的量表。' }}
-              </p>
+            <div v-show="openPanels.assessor">
+              <div v-if="assessmentsError" class="alert alert-danger">{{ assessmentsError }}</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>量表</th>
+                      <th>状态</th>
+                      <th>完成度</th>
+                      <th>得分</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody v-if="assessorAssessments.length">
+                    <tr v-for="item in assessorAssessments" :key="item.id">
+                      <td>
+                        <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
+                        <span class="cell-sub">
+                          {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
+                          <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
+                          {{ assessmentStatus(item).text }}
+                        </span>
+                      </td>
+                      <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
+                      <td>
+                        <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
+                        <span v-else class="cell-sub">—</span>
+                      </td>
+                      <td>
+                        <router-link :to="`/assessments/${item.id}`" class="link">
+                          {{ assessmentActionLabel(item) }}
+                        </router-link>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
+                <p v-else-if="!assessorAssessments.length" class="empty-state">
+                  {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建评估者施测量表。' : '尚未选择题测量表，点击「+ 选择题测量表」勾选需要施测的量表。' }}
+                </p>
+              </div>
             </div>
           </section>
 
-          <section v-if="selectedVisit" class="panel invitee-panel">
+          <section
+            v-if="selectedVisit"
+            class="panel invitee-panel"
+            :class="{ 'is-collapsed': !openPanels.invitee }"
+          >
             <div class="panel-head">
-              <div>
-                <h3 class="panel-title">受试者 / 知情者填写量表</h3>
-                <p class="panel-hint">由受试者本人或知情者凭邀请码填写，可在下方「邀请码」中生成。</p>
-              </div>
+              <button
+                type="button"
+                class="panel-toggle"
+                :aria-expanded="openPanels.invitee"
+                @click="togglePanel('invitee')"
+              >
+                <span class="panel-chevron" aria-hidden="true" />
+                <span class="panel-toggle-main">
+                  <span class="panel-title">
+                    受试者 / 知情者填写量表
+                    <em class="panel-count">{{ inviteeAssessments.length }} 份</em>
+                  </span>
+                  <span class="panel-hint">由受试者本人或知情者凭邀请码填写，可在下方「邀请码」中生成。</span>
+                </span>
+              </button>
             </div>
 
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>量表</th>
-                    <th>状态</th>
-                    <th>完成度</th>
-                    <th>得分</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody v-if="inviteeAssessments.length">
-                  <tr v-for="item in inviteeAssessments" :key="item.id">
-                    <td>
-                      <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
-                      <span class="cell-sub">
-                        {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
-                        <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
-                      </span>
-                    </td>
-                    <td>
-                      <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
-                        {{ assessmentStatus(item).text }}
-                      </span>
-                    </td>
-                    <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
-                    <td>
-                      <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
-                      <span v-else class="cell-sub">—</span>
-                    </td>
-                    <td>
-                      <router-link :to="`/assessments/${item.id}`" class="link">
-                        {{ assessmentActionLabel(item) }}
-                      </router-link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
-              <p v-else-if="!inviteeAssessments.length" class="empty-state">
-                {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建受试者/知情者量表。' : '暂无受试者/知情者填写量表，请在下方生成邀请码后由受邀者填写。' }}
-              </p>
+            <div v-show="openPanels.invitee">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>量表</th>
+                      <th>状态</th>
+                      <th>完成度</th>
+                      <th>得分</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody v-if="inviteeAssessments.length">
+                    <tr v-for="item in inviteeAssessments" :key="item.id">
+                      <td>
+                        <strong>{{ item.scaleName || item.scaleCode || '量表' }}</strong>
+                        <span class="cell-sub">
+                          {{ item.scaleCode }} · v{{ item.scaleVersion }} · {{ assessmentFilledByText(item) }}
+                          <template v-if="item.raterName"> · 评估负责人 {{ item.raterName }}</template>
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" :class="`badge-${assessmentStatus(item).tone}`">
+                          {{ assessmentStatus(item).text }}
+                        </span>
+                      </td>
+                      <td>{{ item.itemDoneCount ?? 0 }} / {{ item.itemTotalCount ?? 0 }}</td>
+                      <td>
+                        <span v-if="assessmentScoreText(item)">{{ assessmentScoreText(item) }}</span>
+                        <span v-else class="cell-sub">—</span>
+                      </td>
+                      <td>
+                        <router-link :to="`/assessments/${item.id}`" class="link">
+                          {{ assessmentActionLabel(item) }}
+                        </router-link>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-if="assessmentsLoading" class="empty-state">正在加载量表…</p>
+                <p v-else-if="!inviteeAssessments.length" class="empty-state">
+                  {{ isVisitLocked(selectedVisit) ? '该访视已锁定，未创建受试者/知情者量表。' : '暂无受试者/知情者填写量表，请在下方生成邀请码后由受邀者填写。' }}
+                </p>
+              </div>
             </div>
           </section>
 
@@ -394,10 +428,10 @@
                 </label>
                 <div class="field span-2">
                   <span class="field-label">允许填写的量表<span class="req">*</span></span>
-                  <p v-if="scales.length" class="panel-hint">
-                    仅列出受试者自评 / 知情者填写的量表；与所选填写者类型一致的量表已默认勾选（高亮项），可按需勾选或取消。
+                  <p v-if="inviteScales.length" class="panel-hint">
+                    仅列出本访视尚未创建 / 填写的受试者自评、知情者填写量表；每种量表每次访视只保留一份，已填写或填写中的量表不再列出。与所选填写者类型一致的量表已默认勾选（高亮项），可按需勾选或取消。
                   </p>
-                  <div v-if="scales.length" class="scale-group-list">
+                  <div v-if="inviteScales.length" class="scale-group-list">
                     <div v-for="group in inviteScaleGroups" :key="group.filler" class="scale-group">
                       <p class="scale-group-label">
                         {{ group.label }} <em>{{ group.scales.length }} 份</em>
@@ -418,8 +452,9 @@
                       </div>
                     </div>
                   </div>
-                  <p v-else class="panel-hint">暂无量表定义。</p>
-                  <p v-if="scales.length && !hasDefaultInviteScale" class="panel-hint">
+                  <p v-else-if="!scales.length" class="panel-hint">暂无量表定义。</p>
+                  <p v-else class="panel-hint">本访视的受试者 / 知情者量表均已创建或填写，无可再授权的量表。</p>
+                  <p v-if="inviteScales.length && !hasDefaultInviteScale" class="panel-hint">
                     当前量表库暂无{{ FILLER_TYPE_LABELS[inviteForm.fillerType] ?? '' }}默认量表，可手动勾选需要其填写的量表。
                   </p>
                 </div>
@@ -750,6 +785,11 @@ const codesError = ref('')
 const selectedVisit = computed(
   () => visits.value.find((visit) => visit.id === selectedVisitId.value) ?? null
 )
+
+const openPanels = reactive({ assessor: false, invitee: false })
+const togglePanel = (panel: 'assessor' | 'invitee') => {
+  openPanels[panel] = !openPanels[panel]
+}
 const subjectAge = computed(() =>
   subject.value ? calcAge(subject.value.birthDate, selectedVisit.value?.visitDate ?? null) : null
 )
@@ -798,7 +838,14 @@ const groupScalesByFiller = (list: ScaleSummary[]): ScaleGroup[] => {
 /** 邀请码只用于受试者自评（filler=1）与知情者填写（filler=2）量表；评估者施测/混合填写量表由评估者直接录入。 */
 const isInviteFiller = (filler: number): boolean => filler === 1 || filler === 2
 
-const inviteScales = computed(() => scales.value.filter((scale) => isInviteFiller(scaleFiller(scale))))
+const usedScaleCodes = computed(() => new Set(assessments.value.map((item) => item.scaleCode)))
+
+const inviteScales = computed(() =>
+  scales.value.filter(
+    (scale) =>
+      isInviteFiller(scaleFiller(scale)) && !usedScaleCodes.value.has(scale.scaleCode)
+  )
+)
 
 const isDefaultInviteScale = (scale: ScaleSummary): boolean =>
   scaleFiller(scale) === inviteForm.fillerType
@@ -809,6 +856,10 @@ const defaultInviteCodes = (fillerType: number): string[] =>
   inviteScales.value
     .filter((scale) => scaleFiller(scale) === fillerType)
     .map((scale) => scale.scaleCode)
+
+const resetInviteAllowed = () => {
+  inviteForm.allowed = defaultInviteCodes(inviteForm.fillerType)
+}
 
 const inviteScaleGroups = computed(() => groupScalesByFiller(inviteScales.value))
 
@@ -856,13 +907,11 @@ const loadAll = async () => {
     visits.value = v
     informants.value = inf
     scales.value = sc
-    if (!inviteForm.allowed.length) {
-      inviteForm.allowed = defaultInviteCodes(inviteForm.fillerType)
-    }
     if (!selectedVisitId.value || !v.some((visit) => visit.id === selectedVisitId.value)) {
       selectedVisitId.value = v.length ? v[v.length - 1].id : ''
     }
     await Promise.all([loadAssessments(), loadInviteCodes()])
+    resetInviteAllowed()
   } catch (err) {
     pageError.value = describeError(err, '加载受试者详情失败')
   } finally {
@@ -873,7 +922,9 @@ const loadAll = async () => {
 watch(selectedVisitId, () => {
   confirmingLock.value = false
   lockError.value = ''
-  void loadAssessments()
+  openPanels.assessor = false
+  openPanels.invitee = false
+  void loadAssessments().then(() => resetInviteAllowed())
 })
 
 onMounted(() => void loadAll())
@@ -1185,25 +1236,54 @@ const copiedKey = ref('')
 const revokingId = ref('')
 watch(
   () => inviteForm.fillerType,
-  (fillerType) => {
-    inviteForm.allowed = defaultInviteCodes(fillerType)
+  () => {
+    resetInviteAllowed()
     inviteError.value = ''
   }
 )
 const revoking = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
-const copyCode = async (key: string, code: string) => {
+const fallbackCopy = (text: string): boolean => {
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.setAttribute('readonly', '')
+  ta.style.position = 'fixed'
+  ta.style.top = '-9999px'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  let ok = false
   try {
-    await navigator.clipboard.writeText(code)
-    copiedKey.value = key
-    if (copyTimer) clearTimeout(copyTimer)
-    copyTimer = setTimeout(() => {
-      copiedKey.value = ''
-    }, 2000)
+    ok = document.execCommand('copy')
   } catch {
-    copiedKey.value = ''
+    ok = false
   }
+  document.body.removeChild(ta)
+  return ok
+}
+
+const copyCode = async (key: string, code: string) => {
+  let ok = false
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(code)
+      ok = true
+    } catch {
+      ok = false
+    }
+  }
+  if (!ok) ok = fallbackCopy(code)
+  if (!ok) {
+    copiedKey.value = ''
+    inviteError.value = '浏览器未允许自动复制，请长按或手动选中邀请码复制。'
+    return
+  }
+  copiedKey.value = key
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copiedKey.value = ''
+  }, 2000)
 }
 
 const generateInvite = async () => {
@@ -1387,6 +1467,67 @@ const inviteBadgeClass = (status: number): string => {
 
 .panel-head .panel-title {
   margin-bottom: 0;
+}
+
+.panel-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-toggle-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panel-toggle .panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-chevron {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-right: 2px solid var(--brand-700);
+  border-bottom: 2px solid var(--brand-700);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.panel-toggle[aria-expanded='true'] .panel-chevron {
+  transform: rotate(45deg);
+}
+
+.panel-count {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink-500);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel.is-collapsed .panel-head {
+  margin-bottom: 0;
+}
+
+.panel-toggle:hover .panel-title {
+  color: var(--brand-700);
 }
 
 .panel-hint {
@@ -1605,6 +1746,7 @@ const inviteBadgeClass = (status: number): string => {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12.5px;
   color: var(--ink-700);
+  user-select: all;
 }
 
 .table-wrap {
@@ -1714,6 +1856,7 @@ const inviteBadgeClass = (status: number): string => {
   font-size: 24px;
   letter-spacing: 0.16em;
   color: var(--brand-900);
+  user-select: all;
 }
 
 .created-exp {
@@ -1779,7 +1922,7 @@ const inviteBadgeClass = (status: number): string => {
     flex-wrap: wrap;
   }
   .panel-head .panel-title {
-    white-space: nowrap;
+    white-space: normal;
   }
 }
 </style>
